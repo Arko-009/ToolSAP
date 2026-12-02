@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Search,
   Copy,
@@ -47,8 +48,37 @@ import {
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+export const XPATH_TESTER_FAQS = [
+  {
+    question: 'Should I use XPath 1.0 or XPath 3.1 for SAP Cloud Integration (CPI)?',
+    answer:
+      'Use XPath 1.0 (CPI) mode when testing conditions for SAP Cloud Integration Content-Based Routers, Splitters, or Content Modifiers, because SAP CPI uses XPath 1.0 natively. Use XPath 3.1 mode for modern string, regex (matches), and sequence functions.',
+  },
+  {
+    question: 'Why does my XPath return 0 matches when the XML has a default namespace (xmlns="...")?',
+    answer:
+      'In XPath 1.0, unprefixed tag names only match elements without a namespace. ToolSAP automatically registers default namespaces under the dft: prefix (e.g., //dft:Item), or you can click "Namespace-Agnostic" to rewrite the query using local-name().',
+  },
+  {
+    question: 'How do I test XPath expressions on SAP IDoc XML or SOAP envelopes?',
+    answer:
+      'Select the built-in SAP Purchase Order IDoc or SOAP Envelope preset, or paste your own XML payload. Enter expressions like //E1EDP01[number(MENGE) > 10] and click Evaluate to inspect matched nodes in Inspector, Raw XML, or JSON format.',
+  },
+  {
+    question: 'Can I extract XPath results as JSON or Raw XML?',
+    answer:
+      'Yes. Switch between the Inspector, Raw XML, and JSON tabs in the results pane to view tree details, copy matched XML nodes, or export extracted node values as a JSON array.',
+  },
+  {
+    question: 'Is my XML document uploaded to a server during XPath testing?',
+    answer:
+      'No. All XPath 1.0 and 3.1 parsing and evaluation execute 100% locally in your browser using FontoXPath. Your SAP payloads, customer records, and XML data never leave your device.',
+  },
+];
+
 export function XPathTesterPage() {
   const { addToast } = useToastContext();
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Selected preset
   const [selectedPresetId, setSelectedPresetId] = useState<string>('sap-purchase-order');
@@ -935,17 +965,20 @@ export function XPathTesterPage() {
   return (
     <>
       <SEOHead
-        title="XPath Tester & Evaluator — Test XPath 3.1 & 1.0 Online | ToolSAP"
-        description="Free online XPath tester and evaluator with full namespace support. Test XPath 3.1 and 1.0 expressions against SAP CPI IDocs, SOAP messages, and XML payloads."
+        title="Free XPath 3.1 & 1.0 Tester for SAP CPI & XML Online | ToolSAP"
+        description="Evaluate XPath 3.1 and 1.0 expressions against XML payloads with full namespace support. Built for SAP Cloud Integration (CPI) Content-Based Routers and splitters — 100% in-browser."
+        canonical="/tools/xpath-tester"
         keywords={[
           'xpath tester',
           'xpath evaluator',
           'test xpath online',
           'sap xpath tester',
-          'cpi xpath',
+          'sap cpi xpath tester',
           'xpath 3.1 online',
           'xpath 1.0 tester',
-          'toolsap xpath',
+          'xpath namespace tester',
+          'xpath tool sap',
+          'toolsap',
         ]}
       />
 
@@ -1165,6 +1198,131 @@ export function XPathTesterPage() {
                   Click the <strong>Namespace-Agnostic</strong> button to automatically convert any query into this universal format.
                 </p>
               </Card>
+            </div>
+
+            {/* 3-Step How-To Guide */}
+            <div className="pt-6 border-t border-neutral-200/80">
+              <div className="max-w-3xl mb-6">
+                <Badge variant="neutral" size="sm" className="mb-2">
+                  Step-by-Step Guide
+                </Badge>
+                <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  How to Test XPath Expressions Online in 3 Steps
+                </h2>
+                <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
+                  Debug SAP Cloud Integration routing conditions, splitter paths, and XML node extractions with zero server uploads.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center mb-3">
+                    1
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Load XML or Pick a Preset</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Choose a built-in SAP Purchase Order IDoc or SOAP payload, paste your XML, or upload an <code className="bg-neutral-100 px-1 py-0.5 rounded text-primary-700">.xml</code> file up to 5 MB.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-sm flex items-center justify-center mb-3">
+                    2
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Choose XPath 1.0 or 3.1 &amp; Run</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Type your expression in the query bar, toggle between <strong>XPath 3.1</strong> or <strong>XPath 1.0 (CPI)</strong>, and press Enter or click <strong>Evaluate</strong>.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-sm flex items-center justify-center mb-3">
+                    3
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Inspect XML, JSON &amp; Namespaces</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Review matched nodes in the visual Inspector, copy Raw XML or JSON output, and auto-resolve default <code className="bg-neutral-100 px-1 py-0.5 rounded text-primary-700">xmlns</code> prefixes.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Frequently Asked Questions */}
+            <div className="pt-6 border-t border-neutral-200/80">
+              <div className="max-w-3xl mb-6">
+                <Badge variant="neutral" size="sm" className="mb-2">
+                  Frequently Asked Questions
+                </Badge>
+                <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  SAP &amp; XPath Tester FAQs
+                </h2>
+                <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
+                  Common questions about XPath 1.0 vs 3.1 in SAP CPI, namespace prefixes, and client-side privacy.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {XPATH_TESTER_FAQS.map((faq, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-neutral-200 bg-white shadow-2xs overflow-hidden transition-colors"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="w-full py-4 px-5 text-left flex items-center justify-between gap-4 font-semibold text-sm text-neutral-900 hover:text-primary-600 transition-colors cursor-pointer"
+                        aria-expanded={isOpen}
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-primary-600' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-5 pb-5 text-xs text-neutral-600 leading-relaxed border-t border-neutral-100 pt-3 animate-fade-in">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Cross-Links to Companion Tools */}
+            <div className="p-6 rounded-xl bg-neutral-50 border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900">Explore More Free SAP &amp; XML Developer Tools</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Format payloads, validate XSD schemas, generate XSLT mappings, or test CPI Groovy scripts.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link to="/tools/xml-formatter">
+                  <Button variant="secondary" size="sm">
+                    XML Formatter
+                  </Button>
+                </Link>
+                <Link to="/tools/xml-validator">
+                  <Button variant="secondary" size="sm">
+                    XML Validator
+                  </Button>
+                </Link>
+                <Link to="/tools/xslt-generator">
+                  <Button variant="secondary" size="sm">
+                    XSLT Generator
+                  </Button>
+                </Link>
+                <Link to="/tools">
+                  <Button variant="primary" size="sm">
+                    All Tools
+                  </Button>
+                </Link>
+              </div>
             </div>
           </div>
         }

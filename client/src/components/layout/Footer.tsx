@@ -5,6 +5,8 @@ import {
   FileCode,
   FileOutput,
   ShieldCheck,
+  Terminal,
+  Wand2,
   LayoutGrid,
 } from 'lucide-react';
 import { Container } from './Container';
@@ -241,13 +243,38 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
-                    to="/tools#xpath-tester"
+                    to="/tools/xpath-tester"
+                    title="Free XPath 3.1 & 1.0 Tester for SAP CPI & XML Online"
                     className="flex items-center gap-3 text-sm text-neutral-700 hover:text-neutral-900 transition-colors group"
                   >
                     <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700 shrink-0 group-hover:bg-slate-200 transition-colors">
                       <span className="font-mono text-[11px] font-bold">&lt;/&gt;</span>
                     </div>
                     <span>XPath Tester</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/tools/xslt-generator"
+                    title="Free XSLT Generator & Tester for SAP CPI & XML Online"
+                    className="flex items-center gap-3 text-sm text-neutral-700 hover:text-amber-700 transition-colors group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-100/80 flex items-center justify-center text-amber-600 shrink-0 group-hover:bg-amber-100 transition-colors">
+                      <Wand2 className="h-4 w-4 stroke-[2]" />
+                    </div>
+                    <span>XSLT Generator</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/tools/groovy-tester"
+                    title="Free SAP CPI Groovy Script Tester & Simulator Online"
+                    className="flex items-center gap-3 text-sm text-neutral-700 hover:text-teal-700 transition-colors group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-100/80 flex items-center justify-center text-teal-600 shrink-0 group-hover:bg-teal-100 transition-colors">
+                      <Terminal className="h-4 w-4 stroke-[2]" />
+                    </div>
+                    <span>Groovy Script Tester</span>
                   </Link>
                 </li>
                 <li>

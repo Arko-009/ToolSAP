@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Wand2,
   Copy,
@@ -17,6 +18,10 @@ import {
   Search,
   Eye,
   X,
+  ChevronDown,
+  Shield,
+  Layers,
+  Database,
 } from 'lucide-react';
 import { SEOHead } from '@/components/common/SEOHead';
 import { Button } from '@/components/ui/Button';
@@ -43,8 +48,37 @@ const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
 type ToolMode = 'smart-mapping' | 'recipes' | 'direct-tester';
 
+export const XSLT_GENERATOR_FAQS = [
+  {
+    question: 'How does the Smart XML-to-XSLT Generator work?',
+    answer:
+      'Provide a Source XML sample and a Target XML structure. ToolSAP automatically analyzes field names, nested hierarchies, and attributes, infers matching XPath mappings with confidence scores, and generates a clean XSLT 1.0, 2.0, or 3.0 stylesheet.',
+  },
+  {
+    question: 'Can I use these XSLT stylesheets in SAP Cloud Integration (CPI)?',
+    answer:
+      'Yes. ToolSAP includes SAP IDoc-to-Order mapping presets and 12 enterprise CPI XSLT recipes (including namespace stripping, empty tag removal, grouping, and sorting) ready to import into SAP Integration Suite XSLT Mapping steps.',
+  },
+  {
+    question: 'How can I strip XML namespaces with XSLT in SAP CPI?',
+    answer:
+      'Switch to the Recipes mode or open the SAP CPI Recipes catalog and select "Strip Namespaces". You can test the stylesheet live against your XML payload in-browser before deploying to SAP CPI.',
+  },
+  {
+    question: 'Can I test my own custom XSLT stylesheet directly?',
+    answer:
+      'Yes. Switch to Direct Tester mode, paste your Source XML and custom XSLT code, and click "Run Transform Now" to preview the transformed XML output immediately.',
+  },
+  {
+    question: 'Is my XML or XSLT data sent to an external server?',
+    answer:
+      'Never. Both XSLT generation and live XSLT execution run 100% client-side inside your browser. Sensitive ERP IDocs, SOAP envelopes, and business payloads stay completely private.',
+  },
+];
+
 export function XsltGeneratorPage() {
   const { addToast } = useToastContext();
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Mode state
   const [activeMode, setActiveMode] = useState<ToolMode>('smart-mapping');
@@ -894,27 +928,191 @@ export function XsltGeneratorPage() {
   return (
     <>
       <SEOHead
-        title="XSLT Generator & Transformer — Online XML Transformation Tool | ToolSAP"
-        description="Generate XSLT stylesheets from XML samples with live in-browser testing, 12 enterprise SAP CPI recipes, and namespace stripping."
+        title="Free XSLT Generator & Tester for SAP CPI & XML Online | ToolSAP"
+        description="Generate XSLT transformations from source and target XML samples with live in-browser testing, 12 enterprise SAP CPI recipes, and namespace stripping."
+        canonical="/tools/xslt-generator"
         keywords={[
           'xslt generator',
           'generate xslt online',
           'xslt tester',
           'xml to xslt',
           'sap cpi xslt',
-          'xslt mapping',
+          'sap integration suite xslt',
+          'xslt mapping generator',
           'strip namespaces xslt',
-          'xslt 1.0 2.0',
+          'xslt tool sap',
+          'toolsap',
         ]}
       />
 
       <ToolWorkspaceLayout
         toolName="XSLT Generator"
-        toolDescription="Generate XSLT stylesheets from Source & Target XML samples, apply 12 production-grade enterprise recipes, or test transformations directly in-browser with zero latency."
+        toolDescription="Generate XSLT stylesheets from Source & Target XML samples, apply 12 production-grade SAP CPI enterprise recipes, or test transformations directly in-browser with zero latency."
         badgeLabel="Privacy-First · 100% In-Browser"
         toolbarActions={toolbarActions}
         leftPane={leftPane}
         rightPane={rightPane}
+        infoSection={
+          <div className="border-t border-neutral-200/80 pt-12 space-y-12">
+            {/* 3-Step Guide */}
+            <div>
+              <div className="max-w-3xl mb-6">
+                <Badge variant="neutral" size="sm" className="mb-2">
+                  Step-by-Step Guide
+                </Badge>
+                <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  How to Generate &amp; Test XSLT Online in 3 Steps
+                </h2>
+                <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
+                  Transform XML structures for SAP Cloud Integration (CPI), SOAP interfaces, and B2B mappings without external servers.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center mb-3">
+                    1
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Provide Source &amp; Target XML</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Paste or upload your Source XML and desired Target XML structure, or choose an SAP IDoc sample pair in Smart Mapping mode.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-sm flex items-center justify-center mb-3">
+                    2
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Generate XSLT or Pick a CPI Recipe</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Click <strong>Generate XSLT</strong> to build an inferred stylesheet and field mapping table, or load one of 12 enterprise SAP CPI XSLT recipes.
+                  </p>
+                </div>
+
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-sm flex items-center justify-center mb-3">
+                    3
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Run Live Transform &amp; Export</h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed">
+                    Preview the transformed XML immediately in the Preview tab, verify field confidence scores, and download your <code className="bg-neutral-100 px-1 py-0.5 rounded text-primary-700">.xsl</code> file.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            {/* Key Capabilities */}
+            <div className="grid md:grid-cols-3 gap-6">
+              <Card padding="md" className="bg-white border-neutral-200">
+                <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+                  <Database className="h-4 w-4" />
+                </div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1">SAP CPI &amp; Integration Suite Ready</h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Includes production patterns for stripping namespaces, sorting IDoc line items, removing empty nodes, and restructuring SOAP/OData payloads.
+                </p>
+              </Card>
+
+              <Card padding="md" className="bg-white border-neutral-200">
+                <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                  <Layers className="h-4 w-4" />
+                </div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1">Visual Mapping Confidence Table</h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Inspect exact target-to-source XPath field matches, match types, confidence percentages, and any unmapped target elements needing constants.
+                </p>
+              </Card>
+
+              <Card padding="md" className="bg-white border-neutral-200">
+                <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mb-3">
+                  <Shield className="h-4 w-4" />
+                </div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1">100% Client-Side Privacy</h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Every XSLT inference and live transformation runs strictly inside your browser memory — zero corporate payloads leave your machine.
+                </p>
+              </Card>
+            </div>
+
+            {/* FAQs */}
+            <div>
+              <div className="max-w-3xl mb-6">
+                <Badge variant="neutral" size="sm" className="mb-2">
+                  Frequently Asked Questions
+                </Badge>
+                <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  SAP &amp; XSLT Generator FAQs
+                </h2>
+                <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
+                  Answers on generating XSLT stylesheets from XML, SAP CPI recipes, namespace stripping, and privacy.
+                </p>
+              </div>
+
+              <div className="space-y-3">
+                {XSLT_GENERATOR_FAQS.map((faq, idx) => {
+                  const isOpen = openFaqIndex === idx;
+                  return (
+                    <div
+                      key={idx}
+                      className="rounded-xl border border-neutral-200 bg-white shadow-2xs overflow-hidden transition-colors"
+                    >
+                      <button
+                        type="button"
+                        onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                        className="w-full py-4 px-5 text-left flex items-center justify-between gap-4 font-semibold text-sm text-neutral-900 hover:text-primary-600 transition-colors cursor-pointer"
+                        aria-expanded={isOpen}
+                      >
+                        <span>{faq.question}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${
+                            isOpen ? 'rotate-180 text-primary-600' : ''
+                          }`}
+                        />
+                      </button>
+                      {isOpen && (
+                        <div className="px-5 pb-5 text-xs text-neutral-600 leading-relaxed border-t border-neutral-100 pt-3 animate-fade-in">
+                          {faq.answer}
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Cross-Links */}
+            <div className="p-6 rounded-xl bg-neutral-50 border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900">Complete Your SAP XML Transformation Stack</h3>
+                <p className="text-xs text-neutral-500 mt-0.5">
+                  Test XPath expressions, validate transformed XML against XSD, or simulate CPI Groovy scripts.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center gap-3">
+                <Link to="/tools/xpath-tester">
+                  <Button variant="secondary" size="sm">
+                    XPath Tester
+                  </Button>
+                </Link>
+                <Link to="/tools/xml-validator">
+                  <Button variant="secondary" size="sm">
+                    XML Validator
+                  </Button>
+                </Link>
+                <Link to="/tools/groovy-tester">
+                  <Button variant="secondary" size="sm">
+                    Groovy Tester
+                  </Button>
+                </Link>
+                <Link to="/tools">
+                  <Button variant="primary" size="sm">
+                    All Tools
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          </div>
+        }
       />
 
       {/* ─── RECIPES CATALOG MODAL ───────────────────────────────────────────── */}

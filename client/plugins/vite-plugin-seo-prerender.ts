@@ -574,6 +574,374 @@ export function seoPrerenderPlugin(): Plugin {
                 },
               ],
             };
+          } else if (route.canonical === '/tools/xpath-tester') {
+            structuredData = {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'WebApplication',
+                  name: 'Free XPath 3.1 & 1.0 Tester for SAP CPI & XML Online | ToolSAP',
+                  alternateName: [
+                    'XPath Tester',
+                    'XPath Evaluator',
+                    'SAP XPath Tester',
+                    'SAP CPI XPath Tester',
+                    'XPath 3.1 Online',
+                    'XPath 1.0 Tester',
+                  ],
+                  url: fullCanonical,
+                  description: route.description,
+                  applicationCategory: 'DeveloperApplication',
+                  operatingSystem: 'All (Windows, macOS, Linux, ChromeOS, iOS, Android)',
+                  browserRequirements: 'Requires any modern web browser with JavaScript enabled',
+                  offers: {
+                    '@type': 'Offer',
+                    price: '0',
+                    priceCurrency: 'USD',
+                  },
+                  featureList: [
+                    'Dual XPath 3.1 (FontoXPath) and XPath 1.0 (SAP CPI compatible) evaluation modes',
+                    'Automatic default namespace (dft:) handling and 1-click namespace-agnostic conversion',
+                    'Built-in SAP IDoc Purchase Order and SOAP Envelope test presets',
+                    'Visual Inspector, Raw XML, JSON array export, and interactive XPath Cheat Sheet',
+                    '100% client-side privacy — zero payload upload to external servers',
+                  ],
+                  creator: {
+                    '@type': 'Organization',
+                    name: 'ToolSAP',
+                    url: 'https://tool-sap.vercel.app/',
+                  },
+                },
+                {
+                  '@type': 'HowTo',
+                  name: 'How to Test XPath Expressions Online in 3 Steps',
+                  description:
+                    'Step-by-step guide to evaluating XPath 3.1 and 1.0 expressions against XML and SAP CPI payloads locally in your browser.',
+                  step: [
+                    {
+                      '@type': 'HowToStep',
+                      position: 1,
+                      name: 'Load XML or Pick a Preset',
+                      text: 'Choose a built-in SAP Purchase Order IDoc or SOAP payload, paste your XML, or upload an .xml file up to 5 MB.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 2,
+                      name: 'Choose XPath 1.0 or 3.1 & Run',
+                      text: 'Enter your XPath expression, select XPath 3.1 or XPath 1.0 (CPI), and click Evaluate.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 3,
+                      name: 'Inspect XML, JSON & Namespaces',
+                      text: 'Review matched nodes in the visual Inspector, copy Raw XML or JSON output, and inspect declared XML namespaces.',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tool-sap.vercel.app/' },
+                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://tool-sap.vercel.app/tools' },
+                    {
+                      '@type': 'ListItem',
+                      position: 3,
+                      name: 'XPath 3.1 & 1.0 Tester for SAP CPI',
+                      item: 'https://tool-sap.vercel.app/tools/xpath-tester',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: [
+                    {
+                      '@type': 'Question',
+                      name: 'Should I use XPath 1.0 or XPath 3.1 for SAP Cloud Integration (CPI)?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Use XPath 1.0 (CPI) mode when testing conditions for SAP Cloud Integration Content-Based Routers, Splitters, or Content Modifiers, because SAP CPI uses XPath 1.0 natively. Use XPath 3.1 mode for modern string, regex (matches), and sequence functions.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Why does my XPath return 0 matches when the XML has a default namespace (xmlns="...")?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'In XPath 1.0, unprefixed tag names only match elements without a namespace. ToolSAP automatically registers default namespaces under the dft: prefix (e.g., //dft:Item), or you can click "Namespace-Agnostic" to rewrite the query using local-name().',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'How do I test XPath expressions on SAP IDoc XML or SOAP envelopes?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Select the built-in SAP Purchase Order IDoc or SOAP Envelope preset, or paste your own XML payload. Enter expressions like //E1EDP01[number(MENGE) > 10] and click Evaluate to inspect matched nodes in Inspector, Raw XML, or JSON format.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I extract XPath results as JSON or Raw XML?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. Switch between the Inspector, Raw XML, and JSON tabs in the results pane to view tree details, copy matched XML nodes, or export extracted node values as a JSON array.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Is my XML document uploaded to a server during XPath testing?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'No. All XPath 1.0 and 3.1 parsing and evaluation execute 100% locally in your browser using FontoXPath. Your SAP payloads, customer records, and XML data never leave your device.',
+                      },
+                    },
+                  ],
+                },
+              ],
+            };
+          } else if (route.canonical === '/tools/xslt-generator') {
+            structuredData = {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'WebApplication',
+                  name: 'Free XSLT Generator & Tester for SAP CPI & XML Online | ToolSAP',
+                  alternateName: [
+                    'XSLT Generator',
+                    'XSLT Tester',
+                    'Generate XSLT Online',
+                    'SAP CPI XSLT Generator',
+                    'XML to XSLT Mapping',
+                  ],
+                  url: fullCanonical,
+                  description: route.description,
+                  applicationCategory: 'DeveloperApplication',
+                  operatingSystem: 'All (Windows, macOS, Linux, ChromeOS, iOS, Android)',
+                  browserRequirements: 'Requires any modern web browser with JavaScript enabled',
+                  offers: {
+                    '@type': 'Offer',
+                    price: '0',
+                    priceCurrency: 'USD',
+                  },
+                  featureList: [
+                    'Smart XML-to-XSLT mapping generation from Source and Target XML samples',
+                    '12 production-ready SAP CPI XSLT recipes including namespace stripping and sorting',
+                    'Live in-browser XSLT execution preview and mapping confidence breakdown',
+                    '100% client-side privacy — zero payload upload to external servers',
+                  ],
+                  creator: {
+                    '@type': 'Organization',
+                    name: 'ToolSAP',
+                    url: 'https://tool-sap.vercel.app/',
+                  },
+                },
+                {
+                  '@type': 'HowTo',
+                  name: 'How to Generate & Test XSLT Online in 3 Steps',
+                  description:
+                    'Step-by-step guide to generating and testing XSLT mappings from XML samples in your browser for SAP Cloud Integration (CPI).',
+                  step: [
+                    {
+                      '@type': 'HowToStep',
+                      position: 1,
+                      name: 'Provide Source & Target XML',
+                      text: 'Paste or upload your Source XML and desired Target XML structure, or choose an SAP IDoc sample pair in Smart Mapping mode.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 2,
+                      name: 'Generate XSLT or Pick a CPI Recipe',
+                      text: 'Click Generate XSLT to build an inferred stylesheet and field mapping table, or load one of 12 enterprise SAP CPI XSLT recipes.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 3,
+                      name: 'Run Live Transform & Export',
+                      text: 'Preview the transformed XML immediately in the Preview tab, verify field confidence scores, and download your .xsl file.',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tool-sap.vercel.app/' },
+                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://tool-sap.vercel.app/tools' },
+                    {
+                      '@type': 'ListItem',
+                      position: 3,
+                      name: 'XSLT Generator & Tester for SAP CPI',
+                      item: 'https://tool-sap.vercel.app/tools/xslt-generator',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: [
+                    {
+                      '@type': 'Question',
+                      name: 'How does the Smart XML-to-XSLT Generator work?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Provide a Source XML sample and a Target XML structure. ToolSAP automatically analyzes field names, nested hierarchies, and attributes, infers matching XPath mappings with confidence scores, and generates a clean XSLT 1.0, 2.0, or 3.0 stylesheet.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I use these XSLT stylesheets in SAP Cloud Integration (CPI)?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. ToolSAP includes SAP IDoc-to-Order mapping presets and 12 enterprise CPI XSLT recipes (including namespace stripping, empty tag removal, grouping, and sorting) ready to import into SAP Integration Suite XSLT Mapping steps.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'How can I strip XML namespaces with XSLT in SAP CPI?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Switch to the Recipes mode or open the SAP CPI Recipes catalog and select "Strip Namespaces". You can test the stylesheet live against your XML payload in-browser before deploying to SAP CPI.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I test my own custom XSLT stylesheet directly?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. Switch to Direct Tester mode, paste your Source XML and custom XSLT code, and click "Run Transform Now" to preview the transformed XML output immediately.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Is my XML or XSLT data sent to an external server?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Never. Both XSLT generation and live XSLT execution run 100% client-side inside your browser. Sensitive ERP IDocs, SOAP envelopes, and business payloads stay completely private.',
+                      },
+                    },
+                  ],
+                },
+              ],
+            };
+          } else if (route.canonical === '/tools/groovy-tester') {
+            structuredData = {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'WebApplication',
+                  name: 'Free SAP CPI Groovy Script Tester & Simulator Online | ToolSAP',
+                  alternateName: [
+                    'Groovy Script Tester',
+                    'SAP CPI Groovy Tester',
+                    'SAP Integration Suite Groovy Simulator',
+                    'CPI Groovy Online',
+                  ],
+                  url: fullCanonical,
+                  description: route.description,
+                  applicationCategory: 'DeveloperApplication',
+                  operatingSystem: 'All (Windows, macOS, Linux, ChromeOS, iOS, Android)',
+                  browserRequirements: 'Requires any modern web browser with JavaScript enabled',
+                  offers: {
+                    '@type': 'Offer',
+                    price: '0',
+                    priceCurrency: 'USD',
+                  },
+                  featureList: [
+                    'Authentic simulation of SAP CPI com.sap.gateway.ip.core.customdev.util.Message',
+                    'In-browser XmlSlurper, XmlParser, JsonSlurper, MarkupBuilder, and messageLogFactory',
+                    'Side-by-side Headers & Exchange Properties diff viewer (ADDED/MODIFIED/DELETED)',
+                    'Groovy 2.4 vs 4.0 upgrade readiness linter and tenant-only API diagnostics',
+                    '100% client-side privacy — zero script or payload ingestion',
+                  ],
+                  creator: {
+                    '@type': 'Organization',
+                    name: 'ToolSAP',
+                    url: 'https://tool-sap.vercel.app/',
+                  },
+                },
+                {
+                  '@type': 'HowTo',
+                  name: 'How to Test SAP CPI Groovy Scripts Online in 3 Steps',
+                  description:
+                    'Step-by-step guide to simulating SAP Cloud Integration Groovy scripts, Camel headers, and exchange properties locally in your browser.',
+                  step: [
+                    {
+                      '@type': 'HowToStep',
+                      position: 1,
+                      name: 'Choose a Template or Paste Script',
+                      text: 'Load a ready-to-run SAP CPI Groovy template or paste your processData script into the editor.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 2,
+                      name: 'Set Payload, Headers & Properties',
+                      text: 'Configure test XML/JSON body data, Camel headers, and Exchange Properties, and choose Groovy 4.0.29 or 2.4.21.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 3,
+                      name: 'Inspect Output, Diffs & Logs',
+                      text: 'Click Run Script to inspect the transformed body, header/property diffs, console logs, and Groovy 4.0 upgrade diagnostics.',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tool-sap.vercel.app/' },
+                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://tool-sap.vercel.app/tools' },
+                    {
+                      '@type': 'ListItem',
+                      position: 3,
+                      name: 'SAP CPI Groovy Script Tester',
+                      item: 'https://tool-sap.vercel.app/tools/groovy-tester',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: [
+                    {
+                      '@type': 'Question',
+                      name: 'How does the SAP CPI Groovy Script Tester simulate the Message object?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'ToolSAP provides an in-browser mock of com.sap.gateway.ip.core.customdev.util.Message supporting getBody(), setBody(), getHeaders(), setHeader(), getProperties(), setProperty(), and messageLogFactory attachments without needing an SAP CPI tenant.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Does it support XmlSlurper, XmlParser, and JsonSlurper in-browser?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. You can test XML parsing with XmlSlurper/XmlParser, JSON transformations with JsonSlurper/JsonOutput/JsonBuilder, MarkupBuilder XML generation, and date formatting directly inside your browser.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I check Groovy 2.4 to Groovy 4.0 upgrade readiness for SAP Integration Suite?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. Select Groovy 4.0.29 or 2.4.21 runtime mode and inspect the Diagnostics tab to catch deprecated APIs, tenant-only services (like Value Mapping or Partner Directory), and compatibility warnings before upgrading iFlows.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'How can I see what headers or exchange properties my Groovy script changed?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'After clicking Run Script, open the "Headers & Properties Diff" or "Changes" tab in the right pane to see exact ADDED, MODIFIED, DELETED, and UNCHANGED headers and exchange properties side by side.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Are my SAP CPI Groovy scripts and payloads kept private?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes, 100% private. Script execution happens completely client-side inside a browser sandbox. Proprietary integration logic, payloads, and headers never leave your device.',
+                      },
+                    },
+                  ],
+                },
+              ],
+            };
           } else {
             structuredData = route.structuredDataType === 'WebApplication'
               ? {
@@ -840,6 +1208,133 @@ export function seoPrerenderPlugin(): Plugin {
       </main>
       <p>ToolSAP provides developer tools and practical learning for SAP developers. Please enable JavaScript to run this application.</p>
     </noscript>`;
+        } else if (route.canonical === '/tools/xpath-tester') {
+          noscriptContent = `
+    <noscript>
+      <header>
+        <h1>Free XPath 3.1 &amp; 1.0 Tester for SAP CPI &amp; XML Online | ToolSAP</h1>
+        <p>Evaluate XPath 3.1 and 1.0 expressions against XML payloads with full namespace support. Built for SAP Cloud Integration (CPI) Content-Based Routers and splitters — 100% in-browser.</p>
+      </header>
+      <main>
+        <section>
+          <h2>How to Test XPath Expressions Online in 3 Steps</h2>
+          <ol>
+            <li><strong>Step 1: Load XML or Pick a Preset:</strong> Choose an SAP Purchase Order IDoc or SOAP payload, paste XML, or upload an .xml file up to 5 MB.</li>
+            <li><strong>Step 2: Choose XPath 1.0 or 3.1 &amp; Run:</strong> Enter your expression, select XPath 3.1 or XPath 1.0 (CPI), and click Evaluate.</li>
+            <li><strong>Step 3: Inspect XML, JSON &amp; Namespaces:</strong> Review matched nodes in Inspector, Raw XML, or JSON format and resolve xmlns namespaces.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Frequently Asked Questions (FAQ)</h2>
+          <dl>
+            <dt><strong>Should I use XPath 1.0 or XPath 3.1 for SAP Cloud Integration (CPI)?</strong></dt>
+            <dd>Use XPath 1.0 (CPI) mode for Content-Based Routers and Splitters; use XPath 3.1 for modern string and regex functions.</dd>
+            <dt><strong>Why does my XPath return 0 matches when the XML has a default namespace?</strong></dt>
+            <dd>Use ToolSAP’s auto-registered dft: prefix or the 1-click Namespace-Agnostic converter using local-name().</dd>
+            <dt><strong>Is my XML document uploaded to a server during XPath testing?</strong></dt>
+            <dd>No. All evaluation runs 100% client-side in your browser.</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Explore More Free SAP &amp; XML Developer Tools</h2>
+          <nav>
+            <a href="/">ToolSAP Home</a> |
+            <a href="/tools">All Tools</a> |
+            <a href="/tools/xml-formatter">XML Formatter</a> |
+            <a href="/tools/xml-validator">XML Validator</a> |
+            <a href="/tools/xml-to-xsd">XML to XSD Generator</a> |
+            <a href="/tools/xslt-generator">XSLT Generator</a> |
+            <a href="/tools/groovy-tester">Groovy Script Tester</a> |
+            <a href="/learning">SAP Learning Hub</a>
+          </nav>
+        </section>
+      </main>
+      <p>ToolSAP provides developer tools and practical learning for SAP developers. Please enable JavaScript to run this application.</p>
+    </noscript>`;
+        } else if (route.canonical === '/tools/xslt-generator') {
+          noscriptContent = `
+    <noscript>
+      <header>
+        <h1>Free XSLT Generator &amp; Tester for SAP CPI &amp; XML Online | ToolSAP</h1>
+        <p>Generate XSLT transformations from source and target XML samples with live in-browser testing, 12 enterprise SAP CPI recipes, and namespace stripping.</p>
+      </header>
+      <main>
+        <section>
+          <h2>How to Generate &amp; Test XSLT Online in 3 Steps</h2>
+          <ol>
+            <li><strong>Step 1: Provide Source &amp; Target XML:</strong> Paste Source and Target XML samples or load an SAP IDoc mapping pair.</li>
+            <li><strong>Step 2: Generate XSLT or Pick a CPI Recipe:</strong> Generate an inferred XSLT 1.0/2.0/3.0 stylesheet or pick from 12 enterprise SAP CPI recipes.</li>
+            <li><strong>Step 3: Run Live Transform &amp; Export:</strong> Preview transformed XML in-browser and download the .xsl stylesheet.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Frequently Asked Questions (FAQ)</h2>
+          <dl>
+            <dt><strong>Can I use these XSLT stylesheets in SAP Cloud Integration (CPI)?</strong></dt>
+            <dd>Yes. Includes SAP IDoc presets and 12 enterprise CPI recipes including Strip Namespaces, Sorting, and Empty Tag Removal.</dd>
+            <dt><strong>Is my XML or XSLT data sent to an external server?</strong></dt>
+            <dd>Never. Both XSLT generation and live execution run 100% client-side in your browser.</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Explore More Free SAP &amp; XML Developer Tools</h2>
+          <nav>
+            <a href="/">ToolSAP Home</a> |
+            <a href="/tools">All Tools</a> |
+            <a href="/tools/xml-formatter">XML Formatter</a> |
+            <a href="/tools/xml-validator">XML Validator</a> |
+            <a href="/tools/xml-to-xsd">XML to XSD Generator</a> |
+            <a href="/tools/xpath-tester">XPath Tester</a> |
+            <a href="/tools/groovy-tester">Groovy Script Tester</a> |
+            <a href="/learning">SAP Learning Hub</a>
+          </nav>
+        </section>
+      </main>
+      <p>ToolSAP provides developer tools and practical learning for SAP developers. Please enable JavaScript to run this application.</p>
+    </noscript>`;
+        } else if (route.canonical === '/tools/groovy-tester') {
+          noscriptContent = `
+    <noscript>
+      <header>
+        <h1>Free SAP CPI Groovy Script Tester &amp; Simulator Online | ToolSAP</h1>
+        <p>Test and debug SAP Cloud Integration (CPI) Groovy scripts locally in your browser. Simulate Message bodies, headers, exchange properties, XmlSlurper, JsonSlurper, and upgrade linting.</p>
+      </header>
+      <main>
+        <section>
+          <h2>How to Test SAP CPI Groovy Scripts Online in 3 Steps</h2>
+          <ol>
+            <li><strong>Step 1: Choose a Template or Paste Script:</strong> Load an SAP CPI Groovy template or paste your processData(Message message) script.</li>
+            <li><strong>Step 2: Set Payload, Headers &amp; Properties:</strong> Configure XML/JSON body data, Camel headers, and Exchange Properties.</li>
+            <li><strong>Step 3: Inspect Output, Diffs &amp; Logs:</strong> Run the script to view transformed output, header/property diffs, and Groovy 4.0 upgrade diagnostics.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Frequently Asked Questions (FAQ)</h2>
+          <dl>
+            <dt><strong>How does the SAP CPI Groovy Script Tester simulate the Message object?</strong></dt>
+            <dd>Mocks com.sap.gateway.ip.core.customdev.util.Message (getBody, setBody, getHeaders, setHeader, getProperties, setProperty, messageLogFactory) in-browser.</dd>
+            <dt><strong>Can I check Groovy 2.4 to Groovy 4.0 upgrade readiness?</strong></dt>
+            <dd>Yes. Toggle runtime versions and review the Diagnostics tab for deprecated APIs and tenant-only service warnings.</dd>
+            <dt><strong>Are my SAP CPI Groovy scripts and payloads kept private?</strong></dt>
+            <dd>Yes, 100% private. Script execution happens completely client-side inside your browser sandbox.</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Explore More Free SAP &amp; XML Developer Tools</h2>
+          <nav>
+            <a href="/">ToolSAP Home</a> |
+            <a href="/tools">All Tools</a> |
+            <a href="/tools/xml-formatter">XML Formatter</a> |
+            <a href="/tools/xml-validator">XML Validator</a> |
+            <a href="/tools/xml-to-xsd">XML to XSD Generator</a> |
+            <a href="/tools/xpath-tester">XPath Tester</a> |
+            <a href="/tools/xslt-generator">XSLT Generator</a> |
+            <a href="/learning">SAP Learning Hub</a>
+          </nav>
+        </section>
+      </main>
+      <p>ToolSAP provides developer tools and practical learning for SAP developers. Please enable JavaScript to run this application.</p>
+    </noscript>`;
         } else {
           noscriptContent = `
     <noscript>
@@ -854,9 +1349,12 @@ export function seoPrerenderPlugin(): Plugin {
           <nav>
             <a href="/">ToolSAP Home</a>
             <a href="/tools">All Developer Tools</a>
+            <a href="/tools/xml-formatter">XML Formatter</a>
             <a href="/tools/xml-validator">XML Validator</a>
             <a href="/tools/xml-to-xsd">XML to XSD Generator</a>
-            <a href="/tools/xml-formatter">XML Formatter</a>
+            <a href="/tools/xpath-tester">XPath Tester</a>
+            <a href="/tools/xslt-generator">XSLT Generator</a>
+            <a href="/tools/groovy-tester">Groovy Script Tester</a>
             <a href="/learning">Learning Hub</a>
             <a href="/about">About</a>
           </nav>

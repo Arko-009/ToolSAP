@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   Terminal,
   Play,
@@ -20,6 +21,7 @@ import {
   CheckCircle2,
   XCircle,
   AlertTriangle,
+  ChevronDown,
 } from 'lucide-react';
 import { SEOHead } from '@/components/common/SEOHead';
 import { Button } from '@/components/ui/Button';
@@ -36,8 +38,37 @@ import type {
   KeyValueDiff,
 } from '@/utils/groovy/types';
 
+export const GROOVY_TESTER_FAQS = [
+  {
+    question: 'How does the SAP CPI Groovy Script Tester simulate the Message object?',
+    answer:
+      'ToolSAP provides an in-browser mock of com.sap.gateway.ip.core.customdev.util.Message supporting getBody(), setBody(), getHeaders(), setHeader(), getProperties(), setProperty(), and messageLogFactory attachments without needing an SAP CPI tenant.',
+  },
+  {
+    question: 'Does it support XmlSlurper, XmlParser, and JsonSlurper in-browser?',
+    answer:
+      'Yes. You can test XML parsing with XmlSlurper/XmlParser, JSON transformations with JsonSlurper/JsonOutput/JsonBuilder, MarkupBuilder XML generation, and date formatting directly inside your browser.',
+  },
+  {
+    question: 'Can I check Groovy 2.4 to Groovy 4.0 upgrade readiness for SAP Integration Suite?',
+    answer:
+      'Yes. Select Groovy 4.0.29 or 2.4.21 runtime mode and inspect the Diagnostics tab to catch deprecated APIs, tenant-only services (like Value Mapping or Partner Directory), and compatibility warnings before upgrading iFlows.',
+  },
+  {
+    question: 'How can I see what headers or exchange properties my Groovy script changed?',
+    answer:
+      'After clicking Run Script, open the "Headers & Properties Diff" or "Changes" tab in the right pane to see exact ADDED, MODIFIED, DELETED, and UNCHANGED headers and exchange properties side by side.',
+  },
+  {
+    question: 'Are my SAP CPI Groovy scripts and payloads kept private?',
+    answer:
+      'Yes, 100% private. Script execution happens completely client-side inside a browser sandbox. Proprietary integration logic, payloads, and headers never leave your device.',
+  },
+];
+
 export function GroovyTesterPage() {
   const { addToast } = useToastContext();
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Active template & runtime
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>('default');
@@ -879,21 +910,150 @@ export function GroovyTesterPage() {
           </a>
         </div>
       </div>
+
+      {/* 3-Step Guide */}
+      <div>
+        <div className="max-w-3xl mb-6">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            Step-by-Step Guide
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            How to Test SAP CPI Groovy Scripts Online in 3 Steps
+          </h2>
+          <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
+            Debug `processData(Message message)` transformations locally before deploying to SAP Integration Suite.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center mb-3">
+              1
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">Choose a Template or Paste Script</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Load a ready-to-run SAP CPI Groovy template or paste your <code className="bg-neutral-100 px-1 py-0.5 rounded text-primary-700">processData</code> script into the editor.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-sm flex items-center justify-center mb-3">
+              2
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">Set Payload, Headers &amp; Properties</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Configure test XML/JSON body data, Camel headers, and Exchange Properties, and choose Groovy <strong>4.0.29</strong> or <strong>2.4.21</strong>.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-sm flex items-center justify-center mb-3">
+              3
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">Inspect Output, Diffs &amp; Logs</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Click <strong>Run Script</strong> to inspect the transformed body, header/property diffs, console logs, and Groovy 4.0 upgrade diagnostics.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      {/* FAQs */}
+      <div>
+        <div className="max-w-3xl mb-6">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            Frequently Asked Questions
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            SAP CPI Groovy Script Tester FAQs
+          </h2>
+          <p className="mt-1.5 text-sm text-neutral-600 leading-relaxed">
+            Common questions about SAP CPI Message mocking, Groovy 2.4 vs 4.0 compatibility checks, and browser privacy.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          {GROOVY_TESTER_FAQS.map((faq, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div
+                key={idx}
+                className="rounded-xl border border-neutral-200 bg-white shadow-2xs overflow-hidden transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                  className="w-full py-4 px-5 text-left flex items-center justify-between gap-4 font-semibold text-sm text-neutral-900 hover:text-primary-600 transition-colors cursor-pointer"
+                  aria-expanded={isOpen}
+                >
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-primary-600' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-5 text-xs text-neutral-600 leading-relaxed border-t border-neutral-100 pt-3 animate-fade-in">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Cross-Links */}
+      <div className="p-6 rounded-xl bg-neutral-50 border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-semibold text-neutral-900">Explore More Free SAP Integration Tools</h3>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Format XML payloads, validate XSD schemas, test XPath conditions, or generate XSLT mappings.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/tools/xml-formatter">
+            <Button variant="secondary" size="sm">
+              XML Formatter
+            </Button>
+          </Link>
+          <Link to="/tools/xml-validator">
+            <Button variant="secondary" size="sm">
+              XML Validator
+            </Button>
+          </Link>
+          <Link to="/tools/xpath-tester">
+            <Button variant="secondary" size="sm">
+              XPath Tester
+            </Button>
+          </Link>
+          <Link to="/tools">
+            <Button variant="primary" size="sm">
+              All Tools
+            </Button>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 
   return (
     <>
       <SEOHead
-        title="Groovy Script Tester for SAP CPI | ToolSAP"
-        description="Test and debug Groovy scripts for SAP Cloud Integration. Simulate Message headers, exchange properties, XML/JSON transformations, and diagnose errors in-browser."
+        title="Free SAP CPI Groovy Script Tester & Simulator Online | ToolSAP"
+        description="Test and debug SAP Cloud Integration (CPI) Groovy scripts locally in your browser. Simulate Message bodies, headers, exchange properties, XmlSlurper, JsonSlurper, and upgrade linting."
+        canonical="/tools/groovy-tester"
         keywords={[
           'groovy script tester',
+          'groovy tester',
           'sap cpi groovy',
+          'sap cpi groovy script tester',
           'sap integration suite groovy',
           'groovy script simulator',
-          'sap message object mock',
           'cpi groovy tester online',
+          'sap message object mock',
+          'groovy tool sap',
           'toolsap',
         ]}
       />

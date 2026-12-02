@@ -1,4 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
+import { Link } from 'react-router-dom';
 import {
   FileOutput,
   Copy,
@@ -14,6 +15,9 @@ import {
   ClipboardPaste,
   HelpCircle,
   Code2,
+  ChevronDown,
+  Database,
+  Globe,
 } from 'lucide-react';
 import { SEOHead } from '@/components/common/SEOHead';
 import { Button } from '@/components/ui/Button';
@@ -30,8 +34,42 @@ import {
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
 
+export const XML_TO_XSD_FAQS = [
+  {
+    question: 'How do I convert XML to an XSD schema online for free?',
+    answer:
+      'Paste your XML document into the left XML Input editor or upload an .xml file up to 5 MB, then click "Generate XSD". ToolSAP instantly infers element hierarchies, attributes, namespaces, and data types to produce a valid W3C XSD 1.0 schema ready to copy or download.',
+  },
+  {
+    question: 'Does this XML to XSD generator preserve leading zeros like 00123 or PO numbers?',
+    answer:
+      'Yes. ToolSAP uses safe conservative type inference. Values with significant leading zeros (such as SAP Purchase Order numbers, material codes, or vendor IDs like 0000100234) remain xs:string instead of being wrongly converted to xs:integer.',
+  },
+  {
+    question: 'How does sibling union merging work for repeating XML elements?',
+    answer:
+      'When your XML contains repeating elements (like line items) where one item includes optional fields missing from another, ToolSAP merges all observed child elements and attributes into one unified complexType with minOccurs="0" and maxOccurs="unbounded".',
+  },
+  {
+    question: 'Can I import the generated .xsd file directly into SAP Cloud Integration (CPI)?',
+    answer:
+      'Yes. The output adheres strictly to W3C XSD 1.0, making it ready to upload under Resources → Schemas in SAP Integration Suite / Cloud Integration (CPI) for Message Mappings, XML Validator steps, and SOAP/OData interfaces.',
+  },
+  {
+    question: 'Is my XML payload secure and private during XSD generation?',
+    answer:
+      'Yes, 100% private. Schema inference and XSD validation execute completely client-side inside your web browser. Confidential ERP payloads, business partner details, and proprietary XML structures are never sent to any external server.',
+  },
+  {
+    question: 'How can I test or validate XML payloads against the generated XSD schema?',
+    answer:
+      'After generating and copying your XSD schema, open ToolSAP’s companion XML Validator tool, switch to "XSD Schema Validation" mode, and test any incoming or outgoing XML payload against your new schema.',
+  },
+];
+
 export function XmlToXsdPage() {
   const { addToast } = useToastContext();
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Input & Output states
   const [inputXml, setInputXml] = useState('');
@@ -546,69 +584,171 @@ export function XmlToXsdPage() {
 
   // Bottom educational information section
   const infoSection = (
-    <div className="mt-12 space-y-8">
-      {/* Feature Highlights Grid */}
-      <div className="grid md:grid-cols-3 gap-5">
-        <Card padding="md" className="bg-white border-neutral-200">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center shrink-0">
-              <Layers className="h-4 w-4 text-primary-600" />
-            </div>
-            <div>
-              <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                Deterministic Sibling Union
-              </h3>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                When repeated elements (e.g. line items) contain optional fields in some instances, all observed fields are merged with appropriate occurrences (<code className="font-mono text-primary-700">maxOccurs="unbounded"</code>).
-              </p>
-            </div>
-          </div>
-        </Card>
+    <div className="border-t border-neutral-200/80 pt-12 space-y-14">
+      {/* Section 1: 3-Step How-To Guide */}
+      <div>
+        <div className="max-w-3xl mb-8">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            Step-by-Step Guide
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            How to Convert XML to XSD Schema Online in 3 Steps
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+            Create clean, deterministic W3C XSD 1.0 schemas from any XML sample in seconds — zero server uploads required.
+          </p>
+        </div>
 
-        <Card padding="md" className="bg-white border-neutral-200">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
-              <Shield className="h-4 w-4 text-emerald-600" />
+        <div className="grid md:grid-cols-3 gap-6">
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-primary-50 text-primary-600 font-bold text-sm flex items-center justify-center mb-3">
+              1
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                Safe Conservative Inference
-              </h3>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Values with significant leading zeros (e.g. <code className="font-mono text-primary-700">00123</code>) and identifiers remain strings. Valid ISO dates, times, decimals, and booleans are accurately inferred.
-              </p>
-            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">Paste or Upload Sample XML</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Paste your XML payload into the left editor, load our SAP Purchase Order sample, or drag &amp; drop an <code className="font-mono text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.xml</code> file up to 5 MB.
+            </p>
           </div>
-        </Card>
 
-        <Card padding="md" className="bg-white border-neutral-200">
-          <div className="flex items-start gap-3">
-            <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
-              <Code2 className="h-4 w-4 text-indigo-600" />
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 font-bold text-sm flex items-center justify-center mb-3">
+              2
             </div>
-            <div>
-              <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                CPI & Integration Suite Ready
-              </h3>
-              <p className="text-xs text-neutral-600 leading-relaxed">
-                Produces W3C XSD 1.0 schemas that import directly into SAP Cloud Integration Message Mappings, External Definitions, and SOAP adapters without schema errors.
-              </p>
-            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">Generate W3C XSD 1.0 Schema</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Click <strong className="text-neutral-800">Generate XSD</strong>. ToolSAP merges sibling elements, preserves namespaces, and infers safe data types automatically.
+            </p>
           </div>
-        </Card>
+
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 font-bold text-sm flex items-center justify-center mb-3">
+              3
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">Download &amp; Import into SAP CPI</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Download the <code className="font-mono text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.xsd</code> file and upload it directly into SAP Integration Suite Message Mappings or the XML Validator step.
+            </p>
+          </div>
+        </div>
       </div>
 
-      {/* Guide Section */}
-      <Card padding="lg" className="bg-white border-neutral-200">
-        <h3 className="text-base font-bold text-neutral-900 mb-3 flex items-center gap-2">
-          <HelpCircle className="h-4.5 w-4.5 text-primary-600" />
-          Using Generated XSD Schemas in SAP Cloud Integration (CPI)
-        </h3>
-        <div className="space-y-3 text-xs text-neutral-600 leading-relaxed">
-          <p>
-            In SAP Cloud Integration (Integration Suite / CPI), creating custom Message Mappings often requires an XSD schema for the source or target message structure. If you only have sample XML payloads from a REST API, test system, or legacy system, this generator creates valid XSD schemas in seconds.
+      {/* Section 2: Core Engineering Highlights Grid */}
+      <div>
+        <div className="max-w-3xl mb-8">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            Engine Architecture
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            Built for Accurate Schema Inference &amp; Enterprise Payloads
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+            Unlike naive converters that break leading zeros or miss optional sibling fields, ToolSAP generates production-grade XSD definitions.
           </p>
-          <div className="grid sm:grid-cols-2 gap-4 pt-2">
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-5">
+          <Card padding="md" className="bg-white border-neutral-200">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-primary-50 flex items-center justify-center shrink-0">
+                <Layers className="h-4 w-4 text-primary-600" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1">
+                  Deterministic Sibling Union
+                </h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  When repeated elements (e.g. line items) contain optional fields in some instances, all observed fields are merged with appropriate occurrences (<code className="font-mono text-primary-700">maxOccurs=&quot;unbounded&quot;</code>).
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card padding="md" className="bg-white border-neutral-200">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-emerald-50 flex items-center justify-center shrink-0">
+                <Shield className="h-4 w-4 text-emerald-600" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1">
+                  Safe Conservative Inference
+                </h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Values with significant leading zeros (e.g. <code className="font-mono text-primary-700">00123</code>) and identifiers remain strings. Valid ISO dates, times, decimals, and booleans are accurately inferred.
+                </p>
+              </div>
+            </div>
+          </Card>
+
+          <Card padding="md" className="bg-white border-neutral-200">
+            <div className="flex items-start gap-3">
+              <div className="w-8 h-8 rounded-lg bg-indigo-50 flex items-center justify-center shrink-0">
+                <Code2 className="h-4 w-4 text-indigo-600" />
+              </div>
+              <div>
+                <h3 className="text-sm font-semibold text-neutral-900 mb-1">
+                  CPI &amp; Integration Suite Ready
+                </h3>
+                <p className="text-xs text-neutral-600 leading-relaxed">
+                  Produces W3C XSD 1.0 schemas that import directly into SAP Cloud Integration Message Mappings, External Definitions, and SOAP adapters without schema errors.
+                </p>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {/* Section 3: SAP Cloud Integration & Enterprise XSD Guide */}
+      <div>
+        <div className="max-w-3xl mb-8">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            SAP &amp; Enterprise Use Cases
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            Using Generated XSD Schemas in SAP Cloud Integration (CPI)
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+            In SAP Integration Suite / Cloud Integration, Message Mappings and XML Validator steps require valid XSD definitions even when APIs only share sample XML payloads.
+          </p>
+        </div>
+
+        <div className="grid md:grid-cols-3 gap-6 mb-6">
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+              <Database className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">SAP CPI Message Mapping</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Convert REST/OData or third-party XML responses into XSD schemas to map source and target structures visually inside your CPI iFlow.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+              <Layers className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">SAP IDoc &amp; PO/PI Definitions</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Generate clean External Definitions for custom Z-IDocs, S/4HANA interfaces, or legacy PI/PO to CPI migration scenarios.
+            </p>
+          </div>
+
+          <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+            <div className="w-8 h-8 rounded-lg bg-purple-50 text-purple-600 flex items-center justify-center mb-3">
+              <Globe className="h-4 w-4" />
+            </div>
+            <h3 className="text-sm font-semibold text-neutral-900 mb-1">SOAP, B2B &amp; Runtime Validation</h3>
+            <p className="text-xs text-neutral-600 leading-relaxed">
+              Build W3C schemas from cXML, UBL, or SOAP XML samples and enforce payload contracts in your integration pipeline.
+            </p>
+          </div>
+        </div>
+
+        <Card padding="lg" className="bg-white border-neutral-200">
+          <h3 className="text-base font-bold text-neutral-900 mb-3 flex items-center gap-2">
+            <HelpCircle className="h-4.5 w-4.5 text-primary-600" />
+            Quick Workflow: From Sample XML to Live CPI iFlow
+          </h3>
+          <div className="grid sm:grid-cols-3 gap-4 pt-1 text-xs">
             <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200/70">
               <h4 className="font-semibold text-neutral-900 mb-1">Step 1: Download Schema</h4>
               <p className="text-neutral-600">
@@ -618,34 +758,185 @@ export function XmlToXsdPage() {
             <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200/70">
               <h4 className="font-semibold text-neutral-900 mb-1">Step 2: Import into CPI iFlow</h4>
               <p className="text-neutral-600">
-                In your CPI Integration Flow, navigate to <strong>Resources → Schemas</strong>, upload the <code className="font-mono text-neutral-800">.xsd</code> file, and select it in your Message Mapping step.
+                In your CPI Integration Flow, navigate to <strong>Resources → Schemas</strong>, upload the <code className="font-mono text-neutral-800">.xsd</code> file, and select it in Message Mapping.
+              </p>
+            </div>
+            <div className="p-3 bg-neutral-50 rounded-lg border border-neutral-200/70">
+              <h4 className="font-semibold text-neutral-900 mb-1">Step 3: Test with XML Validator</h4>
+              <p className="text-neutral-600">
+                Verify real payloads against your new schema using our{' '}
+                <Link to="/tools/xml-validator" className="text-primary-600 font-semibold hover:underline">
+                  XML Validator
+                </Link>{' '}
+                before deployment.
               </p>
             </div>
           </div>
+        </Card>
+      </div>
+
+      {/* Section 4: Comparison Table */}
+      <div className="p-6 sm:p-8 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+        <div className="max-w-3xl mb-6">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            Comparison
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            Why Developers Choose ToolSAP XML to XSD Generator
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+            Purpose-built for enterprise accuracy and data privacy compared to generic online schema generators.
+          </p>
         </div>
-      </Card>
+
+        <div className="overflow-x-auto">
+          <table className="w-full text-left text-xs border-collapse">
+            <thead>
+              <tr className="border-b border-neutral-200 bg-neutral-50/80">
+                <th className="py-3 px-4 font-semibold text-neutral-900">Feature</th>
+                <th className="py-3 px-4 font-semibold text-primary-700 bg-primary-50/50">ToolSAP XML → XSD</th>
+                <th className="py-3 px-4 font-semibold text-neutral-500">Typical Online Generators</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-neutral-100">
+              <tr>
+                <td className="py-3 px-4 font-medium text-neutral-900">Data Privacy</td>
+                <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                  100% In-Browser (Zero server upload)
+                </td>
+                <td className="py-3 px-4 text-neutral-500">Uploads XML to third-party servers</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-medium text-neutral-900">Leading Zero Protection</td>
+                <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                  Preserves IDs like 00123 as xs:string
+                </td>
+                <td className="py-3 px-4 text-neutral-500">Misclassifies IDs as xs:integer</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-medium text-neutral-900">Repeating Element Merging</td>
+                <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                  Deterministic sibling union + minOccurs=&quot;0&quot;
+                </td>
+                <td className="py-3 px-4 text-neutral-500">Only inspects the first item instance</td>
+              </tr>
+              <tr>
+                <td className="py-3 px-4 font-medium text-neutral-900">SAP CPI Compatibility</td>
+                <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                  Clean W3C XSD 1.0 + targetNamespace support
+                </td>
+                <td className="py-3 px-4 text-neutral-500">Often fails Message Mapping import</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Section 5: Frequently Asked Questions */}
+      <div>
+        <div className="max-w-3xl mb-8">
+          <Badge variant="neutral" size="sm" className="mb-2">
+            Frequently Asked Questions
+          </Badge>
+          <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+            XML to XSD Generator FAQs
+          </h2>
+          <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+            Common questions about generating XSD schemas from XML samples, SAP CPI compatibility, and browser privacy.
+          </p>
+        </div>
+
+        <div className="space-y-3">
+          {XML_TO_XSD_FAQS.map((faq, idx) => {
+            const isOpen = openFaqIndex === idx;
+            return (
+              <div
+                key={idx}
+                className="rounded-xl border border-neutral-200 bg-white shadow-2xs overflow-hidden transition-colors"
+              >
+                <button
+                  type="button"
+                  onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                  className="w-full py-4 px-5 text-left flex items-center justify-between gap-4 font-semibold text-sm text-neutral-900 hover:text-primary-600 transition-colors cursor-pointer"
+                  aria-expanded={isOpen}
+                >
+                  <span>{faq.question}</span>
+                  <ChevronDown
+                    className={`h-4 w-4 shrink-0 text-neutral-400 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-primary-600' : ''
+                    }`}
+                  />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-5 text-xs text-neutral-600 leading-relaxed border-t border-neutral-100 pt-3 animate-fade-in">
+                    {faq.answer}
+                  </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* Section 6: Cross-Links to Companion Tools */}
+      <div className="p-6 rounded-xl bg-neutral-50 border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h3 className="text-sm font-semibold text-neutral-900">Complete Your SAP XML Workflow</h3>
+          <p className="text-xs text-neutral-500 mt-0.5">
+            Validate payloads against your generated XSD, format XML cleanly, or build XSLT mappings.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Link to="/tools/xml-validator">
+            <Button variant="secondary" size="sm">
+              XML Validator
+            </Button>
+          </Link>
+          <Link to="/tools/xml-formatter">
+            <Button variant="secondary" size="sm">
+              XML Formatter
+            </Button>
+          </Link>
+          <Link to="/tools/xslt-generator">
+            <Button variant="secondary" size="sm">
+              XSLT Generator
+            </Button>
+          </Link>
+          <Link to="/tools">
+            <Button variant="primary" size="sm">
+              All Tools
+            </Button>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 
   return (
     <>
       <SEOHead
-        title="XML to XSD Generator — Generate XML Schemas Online | ToolSAP"
-        description="Free online XML to XSD Schema generator. Convert XML samples into production-ready W3C XSD 1.0 schemas for SAP Cloud Integration (CPI) and message mappings."
+        title="Free XML to XSD Generator for SAP CPI & Schemas Online | ToolSAP"
+        description="Convert XML samples into valid W3C XSD 1.0 schemas online for free. Built for SAP Cloud Integration (CPI) message mappings, IDocs, and SOAP — 100% in-browser privacy."
         canonical="/tools/xml-to-xsd"
         keywords={[
           'xml to xsd',
-          'generate xsd',
+          'xml to xsd generator',
+          'xml to xsd converter online',
+          'generate xsd from xml',
           'xml schema generator',
           'sap cpi xsd generator',
-          'xsd generator online',
+          'sap integration suite xsd',
           'sap message mapping schema',
+          'xsd generator online',
+          'free xml to xsd online',
+          'xml to xsd tool sap',
+          'toolsap',
         ]}
       />
 
       <ToolWorkspaceLayout
         toolName="XML → XSD Generator"
-        toolDescription="Generate production-ready W3C XML Schema (XSD 1.0) definitions from XML samples. Fast, deterministic, and 100% in-browser."
+        toolDescription="Convert XML samples into production-ready W3C XML Schema (XSD 1.0) definitions for SAP Cloud Integration (CPI) Message Mappings, IDocs, and SOAP interfaces — 100% in-browser."
         badgeLabel="100% In-Browser · Privacy-First"
         leftPane={leftPane}
         rightPane={rightPane}

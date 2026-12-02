@@ -14,7 +14,8 @@ import {
   ArrowRight,
   Layers,
   Code2,
-  Home,
+  Database,
+  Globe,
   Check,
   Zap,
   HelpCircle,
@@ -56,7 +57,7 @@ export const XML_VALIDATOR_FAQS = [
   {
     question: 'What is the difference between Well-Formed XML and Valid XML?',
     answer:
-      'Well-Formed XML satisfies general XML syntax rules (one root element, all tags closed, correct casing, properly escaped characters like &amp; and &lt;). Valid XML is well-formed XML that also strictly adheres to the structural rules, cardinality constraints, and data types defined in a corresponding XSD (XML Schema Definition) or DTD document.',
+      'Well-Formed XML satisfies general XML syntax rules (one root element, all tags closed, correct casing, properly escaped characters like & and <). Valid XML is well-formed XML that also strictly adheres to the structural rules, cardinality constraints, and data types defined in a corresponding XSD (XML Schema Definition) or DTD document.',
   },
   {
     question: 'How does the 1-Click Auto-Fix XML feature work?',
@@ -72,6 +73,16 @@ export const XML_VALIDATOR_FAQS = [
     question: 'Can I validate XML against a custom XSD Schema?',
     answer:
       'Yes. Toggle to the "XSD Schema" validation mode to input or upload your W3C XSD schema. ToolSAP validates element sequences, required attributes, enumeration constraints, and data types against the provided schema definition.',
+  },
+  {
+    question: 'How does ToolSAP help SAP Cloud Integration (CPI) developers validate XML?',
+    answer:
+      'Before deploying an iFlow in SAP Integration Suite, developers use ToolSAP as an external XML Validator tool for SAP to verify outgoing or incoming payloads against XSD schemas. Catching missing tags, namespace mismatches, or data type errors locally prevents SAXParseException and HTTP 500 failures in CPI.',
+  },
+  {
+    question: 'Can I validate SAP IDoc XML, SOAP envelopes, and WSDL files?',
+    answer:
+      'Yes. ToolSAP supports enterprise SAP IDoc XML (ORDERS05, INVOIC02, DESADV), SOAP 1.1/1.2 envelopes, WSDL definitions, OData XML responses, and B2B formats such as cXML and UBL 2.1.',
   },
 ];
 
@@ -109,7 +120,6 @@ export function XmlValidatorPage() {
   const [lastFixReport, setLastFixReport] = useState<AutoFixReport | null>(null);
   const [copied, setCopied] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
-  const [showSearchNotice, setShowSearchNotice] = useState(true);
 
   // Derived input metrics
   const linesCount = inputXml ? inputXml.split(/\r?\n/).length : 0;
@@ -358,124 +368,28 @@ export function XmlValidatorPage() {
   return (
     <>
       <SEOHead
-        title="Free XML Validator Online | ToolSAP"
-        description="Validate XML syntax, find errors with line numbers, and check XML against an XSD schema using ToolSAP’s free online XML Validator."
+        title="Free XML Validator Tool for SAP & XSD Online | ToolSAP"
+        description="Validate XML syntax, find errors with exact line numbers, and check SAP IDocs, SOAP & XSD schemas using ToolSAP’s free client-side XML Validator tool."
         canonical="/tools/xml-validator"
         keywords={[
-          'free xml validator online',
           'xml validator',
+          'xml validator tool',
+          'xml validator tool sap',
+          'sap xml validator',
+          'sap cpi xml validator',
+          'sap integration suite xml validator',
+          'tool sap xml validator',
+          'toolsap xml validator',
+          'free xml validator online',
           'validate xml online',
           'xml syntax checker',
-          'sap xml validator',
           'xsd validator online',
-          'cpi xml validator',
+          'validate xml against xsd',
+          'sap idoc xml validator',
+          'soap xml validator',
           'toolsap',
         ]}
       />
-
-      {/* JSON-LD Structured Data with @graph for WebApplication, BreadcrumbList, and FAQPage */}
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify({
-            '@context': 'https://schema.org',
-            '@graph': [
-              {
-                '@type': 'WebApplication',
-                name: 'Free XML Validator Online | ToolSAP',
-                url: 'https://tool-sap.vercel.app/tools/xml-validator',
-                description:
-                  'Validate XML syntax, find errors with line numbers, and check XML against an XSD schema using ToolSAP’s free online XML Validator.',
-                applicationCategory: 'DeveloperApplication',
-                operatingSystem: 'All',
-                offers: {
-                  '@type': 'Offer',
-                  price: '0',
-                  priceCurrency: 'USD',
-                },
-                creator: {
-                  '@type': 'Organization',
-                  name: 'ToolSAP',
-                  url: 'https://tool-sap.vercel.app/',
-                },
-              },
-              {
-                '@type': 'BreadcrumbList',
-                itemListElement: [
-                  {
-                    '@type': 'ListItem',
-                    position: 1,
-                    name: 'Home',
-                    item: 'https://tool-sap.vercel.app/',
-                  },
-                  {
-                    '@type': 'ListItem',
-                    position: 2,
-                    name: 'Tools',
-                    item: 'https://tool-sap.vercel.app/tools',
-                  },
-                  {
-                    '@type': 'ListItem',
-                    position: 3,
-                    name: 'Free XML Validator Online',
-                    item: 'https://tool-sap.vercel.app/tools/xml-validator',
-                  },
-                ],
-              },
-              {
-                '@type': 'FAQPage',
-                mainEntity: XML_VALIDATOR_FAQS.map((faq) => ({
-                  '@type': 'Question',
-                  name: faq.question,
-                  acceptedAnswer: {
-                    '@type': 'Answer',
-                    text: faq.answer,
-                  },
-                })),
-              },
-            ],
-          }),
-        }}
-      />
-
-      {/* Search Landing Discovery Callout */}
-      {showSearchNotice && (
-        <div className="bg-primary-950 text-white border-b border-primary-900/60 py-2.5 px-4 text-xs transition-all">
-          <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2">
-              <span className="flex h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
-              <span>
-                <strong className="font-semibold text-sky-300">ToolSAP Platform:</strong> You are on the{' '}
-                <span className="text-white font-medium">XML Validator</span> tool. Looking for our main homepage or SAP learning hub?
-              </span>
-            </div>
-            <div className="flex items-center gap-3 shrink-0">
-              <Link
-                to="/"
-                className="inline-flex items-center gap-1 text-sky-300 hover:text-white underline underline-offset-2 font-medium"
-              >
-                <Home className="h-3 w-3" />
-                <span>Go to Homepage</span>
-              </Link>
-              <span className="text-primary-700">|</span>
-              <Link
-                to="/tools"
-                className="inline-flex items-center gap-1 text-sky-300 hover:text-white font-medium"
-              >
-                <span>All Tools</span>
-                <ArrowRight className="h-3 w-3" />
-              </Link>
-              <button
-                onClick={() => setShowSearchNotice(false)}
-                className="text-primary-400 hover:text-white ml-2 text-xs"
-                title="Dismiss banner"
-              >
-                ✕
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
 
       {/* Hidden file input for file picker */}
       <input
@@ -488,7 +402,7 @@ export function XmlValidatorPage() {
 
       <ToolWorkspaceLayout
         toolName="XML Validator"
-        toolDescription="Validate XML well-formedness, pinpoint syntax errors with line/column markers, test XSD schemas, and diagnose SAP Integration Suite payloads with 100% in-browser privacy."
+        toolDescription="Free online XML Validator tool for SAP Integration Suite (CPI), IDocs, SOAP, and standard XML. Validate well-formedness, pinpoint syntax errors with line/column markers, test XSD schemas, and auto-fix payloads 100% in-browser."
         badgeLabel="100% In-Browser · Privacy Guaranteed"
         toolbarActions={
           <div className="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -1353,17 +1267,149 @@ export function XmlValidatorPage() {
               </div>
             </div>
 
-            {/* Section 4: Frequently Asked Questions (FAQ) Accordion */}
+            {/* Section 4: SAP Integration & Enterprise XML Validation */}
+            <div>
+              <div className="max-w-3xl mb-8">
+                <Badge variant="neutral" size="sm" className="mb-2">
+                  SAP &amp; Enterprise Workflows
+                </Badge>
+                <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  XML Validator Tool for SAP Cloud Integration (CPI), IDocs &amp; XSD
+                </h2>
+                <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+                  Built by SAP integration engineers for real enterprise payloads — verify structures locally before running your SAP CPI iFlow or S/4HANA interface.
+                </p>
+              </div>
+
+              <div className="grid md:grid-cols-3 gap-6">
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
+                    <Database className="h-4 w-4" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">
+                    SAP Integration Suite &amp; CPI
+                  </h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-3">
+                    Pre-test XML payloads against your XSD before deploying the SAP Cloud Integration XML Validator step, preventing runtime <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">SAXParseException</code> errors.
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">SAP CPI</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">Integration Suite</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">SAP PO/PI</span>
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center mb-3">
+                    <Layers className="h-4 w-4" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">
+                    SAP IDoc &amp; S/4HANA Payloads
+                  </h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-3">
+                    Validate <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">ORDERS05</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">INVOIC02</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">DESADV</code> IDocs and S/4HANA OData XML responses without exposing confidential ERP data.
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">SAP IDoc</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">S/4HANA</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">OData XML</span>
+                  </div>
+                </div>
+
+                <div className="p-5 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+                  <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
+                    <Globe className="h-4 w-4" />
+                  </div>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">
+                    SOAP, WSDL &amp; B2B Schemas
+                  </h3>
+                  <p className="text-xs text-neutral-600 leading-relaxed mb-3">
+                    Check SOAP 1.1 / 1.2 envelopes, WSDL definitions, cXML punchout catalogs, UBL 2.1 e-invoices, and ISO 20022 SEPA XML against XSD rules.
+                  </p>
+                  <div className="flex flex-wrap gap-1">
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-700">SOAP / WSDL</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-700">cXML / UBL</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-indigo-50 text-indigo-700">ISO 20022</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Section 5: ToolSAP XML Validator vs Typical Online Validators */}
+            <div className="p-6 sm:p-8 rounded-xl bg-white border border-neutral-200 shadow-2xs">
+              <div className="max-w-3xl mb-6">
+                <Badge variant="neutral" size="sm" className="mb-2">
+                  Comparison
+                </Badge>
+                <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
+                  Why Developers Choose ToolSAP XML Validator
+                </h2>
+                <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
+                  Generic online validators upload your company payloads to third-party servers and leave you guessing how to repair errors.
+                </p>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs border-collapse">
+                  <thead>
+                    <tr className="border-b border-neutral-200 bg-neutral-50/80">
+                      <th className="py-3 px-4 font-semibold text-neutral-900">Capability</th>
+                      <th className="py-3 px-4 font-semibold text-primary-700 bg-primary-50/50">ToolSAP XML Validator</th>
+                      <th className="py-3 px-4 font-semibold text-neutral-500">Typical Online Validators</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-neutral-100">
+                    <tr>
+                      <td className="py-3 px-4 font-medium text-neutral-900">Payload Privacy</td>
+                      <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                        100% Client-Side (Zero server upload)
+                      </td>
+                      <td className="py-3 px-4 text-neutral-500">Sent to remote servers for parsing</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 px-4 font-medium text-neutral-900">Syntax Error Repair</td>
+                      <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                        1-Click Auto-Fix Engine with Audit Diff
+                      </td>
+                      <td className="py-3 px-4 text-neutral-500">Error line only — manual fix required</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 px-4 font-medium text-neutral-900">XSD Schema Validation</td>
+                      <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                        Built-in W3C XSD check + SAP sample schema
+                      </td>
+                      <td className="py-3 px-4 text-neutral-500">Often paid or separate tool</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 px-4 font-medium text-neutral-900">SAP CPI Diagnostics</td>
+                      <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                        Integration-aware fix hints &amp; namespace inspector
+                      </td>
+                      <td className="py-3 px-4 text-neutral-500">Generic DOM parser messages</td>
+                    </tr>
+                    <tr>
+                      <td className="py-3 px-4 font-medium text-neutral-900">Workspace Experience</td>
+                      <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
+                        Zero ads, instant validation, up to 5 MB files
+                      </td>
+                      <td className="py-3 px-4 text-neutral-500">Banner ads, popups, strict size caps</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            {/* Section 6: Frequently Asked Questions (FAQ) Accordion */}
             <div>
               <div className="max-w-3xl mb-8">
                 <Badge variant="neutral" size="sm" className="mb-2">
                   Frequently Asked Questions
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  Free XML Validator FAQs
+                  Free SAP &amp; XML Validator FAQs
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Everything you need to know about XML validation, XSD schema checking, and browser privacy.
+                  Everything you need to know about XML validation, XSD schema checking, SAP CPI payloads, and browser privacy.
                 </p>
               </div>
 
@@ -1399,12 +1445,12 @@ export function XmlValidatorPage() {
               </div>
             </div>
 
-            {/* Section 5: Cross-Links to Other Tools */}
+            {/* Section 7: Cross-Links to Other Tools */}
             <div className="p-6 rounded-xl bg-neutral-50 border border-neutral-200/90 flex flex-col sm:flex-row items-center justify-between gap-4">
               <div>
-                <h3 className="text-sm font-semibold text-neutral-900">Explore More Free Developer Tools</h3>
+                <h3 className="text-sm font-semibold text-neutral-900">Explore More Free SAP &amp; XML Developer Tools</h3>
                 <p className="text-xs text-neutral-500 mt-0.5">
-                  Speed up XML formatting, XSD schema generation, XPath testing, and IDoc debugging.
+                  Speed up XML formatting, XSD schema generation, XPath testing, and SAP CPI Groovy debugging.
                 </p>
               </div>
               <div className="flex flex-wrap items-center gap-3">
@@ -1416,6 +1462,11 @@ export function XmlValidatorPage() {
                 <Link to="/tools/xml-to-xsd">
                   <Button variant="secondary" size="sm">
                     XML to XSD
+                  </Button>
+                </Link>
+                <Link to="/tools/xpath-tester">
+                  <Button variant="secondary" size="sm">
+                    XPath Tester
                   </Button>
                 </Link>
                 <Link to="/tools">

@@ -3,6 +3,7 @@ import {
   ArrowRight,
   BookOpen,
   FileCode,
+  FileOutput,
   ShieldCheck,
   LayoutGrid,
 } from 'lucide-react';
@@ -217,13 +218,25 @@ export function Footer() {
                 <li>
                   <Link
                     to="/tools/xml-validator"
-                    title="Free XML Validator Online"
+                    title="Free XML Validator Tool for SAP & XSD Online"
                     className="flex items-center gap-3 text-sm text-neutral-700 hover:text-emerald-700 transition-colors group"
                   >
                     <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100/80 flex items-center justify-center text-emerald-600 shrink-0 group-hover:bg-emerald-100 transition-colors">
                       <ShieldCheck className="h-4 w-4 stroke-[2]" />
                     </div>
                     <span>Free XML Validator</span>
+                  </Link>
+                </li>
+                <li>
+                  <Link
+                    to="/tools/xml-to-xsd"
+                    title="Free XML to XSD Generator for SAP CPI & Schemas Online"
+                    className="flex items-center gap-3 text-sm text-neutral-700 hover:text-indigo-700 transition-colors group"
+                  >
+                    <div className="w-7 h-7 rounded-lg bg-indigo-50 border border-indigo-100/80 flex items-center justify-center text-indigo-600 shrink-0 group-hover:bg-indigo-100 transition-colors">
+                      <FileOutput className="h-4 w-4 stroke-[2]" />
+                    </div>
+                    <span>XML to XSD Generator</span>
                   </Link>
                 </li>
                 <li>

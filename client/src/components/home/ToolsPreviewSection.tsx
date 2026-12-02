@@ -142,9 +142,14 @@ export function ToolsPreviewSection() {
                   </div>
 
                   {/* Title & Description */}
-                  <h3 className="text-base font-semibold text-neutral-900 group-hover:text-primary-600 transition-colors duration-300">
-                    {tool.name}
-                  </h3>
+                  <Link
+                    to={tool.status === 'available' ? `/tools/${tool.slug}` : `/tools#${tool.id}`}
+                    className="block focus:outline-none"
+                  >
+                    <h3 className="text-base font-semibold text-neutral-900 group-hover:text-primary-600 transition-colors duration-300">
+                      {tool.name}
+                    </h3>
+                  </Link>
                   <p className="mt-2 text-xs text-neutral-600 leading-relaxed line-clamp-2">
                     {tool.shortDescription}
                   </p>

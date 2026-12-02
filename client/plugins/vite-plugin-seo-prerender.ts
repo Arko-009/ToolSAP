@@ -103,21 +103,65 @@ export function seoPrerenderPlugin(): Plugin {
               '@graph': [
                 {
                   '@type': 'WebApplication',
-                  name: route.title,
+                  name: 'Free XML Validator Tool for SAP & XSD Online | ToolSAP',
+                  alternateName: [
+                    'XML Validator',
+                    'XML Validator Tool',
+                    'XML Validator Tool SAP',
+                    'SAP XML Validator',
+                    'SAP CPI XML Validator',
+                    'ToolSAP XML Validator',
+                    'Free XML Validator Online',
+                    'XSD Schema Validator',
+                  ],
                   url: fullCanonical,
                   description: route.description,
                   applicationCategory: 'DeveloperApplication',
-                  operatingSystem: 'All',
+                  operatingSystem: 'All (Windows, macOS, Linux, ChromeOS, iOS, Android)',
+                  browserRequirements: 'Requires any modern web browser with JavaScript enabled',
                   offers: {
                     '@type': 'Offer',
                     price: '0',
                     priceCurrency: 'USD',
                   },
+                  featureList: [
+                    'W3C XML well-formedness syntax checking with exact line and column diagnostics',
+                    'Built-in W3C XSD Schema validation with SAP Integration Suite sample schema',
+                    '1-Click Auto-Fix engine with interactive audit diff for unclosed tags and bare ampersands',
+                    '100% client-side privacy — zero payload upload to external servers',
+                    'Direct support for SAP CPI payloads, IDocs (ORDERS05, INVOIC02), SOAP, WSDL, cXML, and UBL 2.1 up to 5 MB',
+                  ],
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
                     url: 'https://tool-sap.vercel.app/',
                   },
+                },
+                {
+                  '@type': 'HowTo',
+                  name: 'How to Validate XML and XSD Schemas Online for Free',
+                  description:
+                    'Step-by-step guide to validating XML well-formedness, checking SAP CPI payloads against XSD schemas, and auto-fixing syntax errors in-browser.',
+                  step: [
+                    {
+                      '@type': 'HowToStep',
+                      position: 1,
+                      name: 'Paste or Upload XML',
+                      text: 'Paste raw XML markup into the code editor or upload an .xml, .xsd, or .wsdl payload up to 5 MB.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 2,
+                      name: 'Inspect Real-Time Syntax Diagnostics',
+                      text: 'Review exact line numbers, column coordinates, and SAP CPI fix recommendations as ToolSAP parses your XML.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 3,
+                      name: 'Auto-Fix Errors or Validate Against XSD',
+                      text: 'Click Auto-Fix Common Errors to repair syntax issues automatically, or switch to XSD Schema Validation to test against a schema.',
+                    },
+                  ],
                 },
                 {
                   '@type': 'BreadcrumbList',
@@ -137,7 +181,7 @@ export function seoPrerenderPlugin(): Plugin {
                     {
                       '@type': 'ListItem',
                       position: 3,
-                      name: 'Free XML Validator Online',
+                      name: 'XML Validator Tool for SAP & XSD',
                       item: 'https://tool-sap.vercel.app/tools/xml-validator',
                     },
                   ],
@@ -166,7 +210,7 @@ export function seoPrerenderPlugin(): Plugin {
                       name: 'What is the difference between Well-Formed XML and Valid XML?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Well-Formed XML satisfies general XML syntax rules (one root element, all tags closed, correct casing, properly escaped characters like &amp; and &lt;). Valid XML is well-formed XML that also strictly adheres to the structural rules, cardinality constraints, and data types defined in a corresponding XSD (XML Schema Definition) or DTD document.',
+                        text: 'Well-Formed XML satisfies general XML syntax rules (one root element, all tags closed, correct casing, properly escaped characters like & and <). Valid XML is well-formed XML that also strictly adheres to the structural rules, cardinality constraints, and data types defined in a corresponding XSD (XML Schema Definition) or DTD document.',
                       },
                     },
                     {
@@ -191,6 +235,22 @@ export function seoPrerenderPlugin(): Plugin {
                       acceptedAnswer: {
                         '@type': 'Answer',
                         text: 'Yes. Toggle to the "XSD Schema" validation mode to input or upload your W3C XSD schema. ToolSAP validates element sequences, required attributes, enumeration constraints, and data types against the provided schema definition.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'How does ToolSAP help SAP Cloud Integration (CPI) developers validate XML?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Before deploying an iFlow in SAP Integration Suite, developers use ToolSAP as an external XML Validator tool for SAP to verify outgoing or incoming payloads against XSD schemas. Catching missing tags, namespace mismatches, or data type errors locally prevents SAXParseException and HTTP 500 failures in CPI.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I validate SAP IDoc XML, SOAP envelopes, and WSDL files?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. ToolSAP supports enterprise SAP IDoc XML (ORDERS05, INVOIC02, DESADV), SOAP 1.1/1.2 envelopes, WSDL definitions, OData XML responses, and B2B formats such as cXML and UBL 2.1.',
                       },
                     },
                   ],
@@ -372,6 +432,148 @@ export function seoPrerenderPlugin(): Plugin {
                 },
               ],
             };
+          } else if (route.canonical === '/tools/xml-to-xsd') {
+            structuredData = {
+              '@context': 'https://schema.org',
+              '@graph': [
+                {
+                  '@type': 'WebApplication',
+                  name: 'Free XML to XSD Generator for SAP CPI & Schemas Online | ToolSAP',
+                  alternateName: [
+                    'XML to XSD',
+                    'XML to XSD Generator',
+                    'XML to XSD Converter Online',
+                    'Generate XSD from XML',
+                    'SAP CPI XSD Generator',
+                    'ToolSAP XML to XSD',
+                  ],
+                  url: fullCanonical,
+                  description: route.description,
+                  applicationCategory: 'DeveloperApplication',
+                  operatingSystem: 'All (Windows, macOS, Linux, ChromeOS, iOS, Android)',
+                  browserRequirements: 'Requires any modern web browser with JavaScript enabled',
+                  offers: {
+                    '@type': 'Offer',
+                    price: '0',
+                    priceCurrency: 'USD',
+                  },
+                  featureList: [
+                    'Automatic W3C XSD 1.0 schema generation from sample XML documents',
+                    'Safe conservative type inference preserving leading zeros in IDs and PO numbers',
+                    'Deterministic sibling union merging for repeating XML elements with optional fields',
+                    '100% client-side privacy — zero payload upload to external servers',
+                    'Ready for SAP Cloud Integration (CPI) Message Mappings, IDocs, and SOAP adapters',
+                  ],
+                  creator: {
+                    '@type': 'Organization',
+                    name: 'ToolSAP',
+                    url: 'https://tool-sap.vercel.app/',
+                  },
+                },
+                {
+                  '@type': 'HowTo',
+                  name: 'How to Convert XML to XSD Schema Online in 3 Steps',
+                  description:
+                    'Step-by-step guide to generating valid W3C XSD 1.0 schemas from sample XML payloads for SAP Cloud Integration (CPI) and enterprise systems.',
+                  step: [
+                    {
+                      '@type': 'HowToStep',
+                      position: 1,
+                      name: 'Paste or Upload Sample XML',
+                      text: 'Paste your sample XML into the editor, load the SAP Purchase Order sample, or upload an .xml file up to 5 MB.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 2,
+                      name: 'Generate W3C XSD 1.0 Schema',
+                      text: 'Click Generate XSD to infer elements, namespaces, and data types with sibling union merging.',
+                    },
+                    {
+                      '@type': 'HowToStep',
+                      position: 3,
+                      name: 'Download & Import into SAP CPI',
+                      text: 'Download the .xsd file and upload it under Resources -> Schemas in SAP Integration Suite or validate payloads with ToolSAP XML Validator.',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'BreadcrumbList',
+                  itemListElement: [
+                    {
+                      '@type': 'ListItem',
+                      position: 1,
+                      name: 'Home',
+                      item: 'https://tool-sap.vercel.app/',
+                    },
+                    {
+                      '@type': 'ListItem',
+                      position: 2,
+                      name: 'Tools',
+                      item: 'https://tool-sap.vercel.app/tools',
+                    },
+                    {
+                      '@type': 'ListItem',
+                      position: 3,
+                      name: 'XML to XSD Generator for SAP CPI',
+                      item: 'https://tool-sap.vercel.app/tools/xml-to-xsd',
+                    },
+                  ],
+                },
+                {
+                  '@type': 'FAQPage',
+                  mainEntity: [
+                    {
+                      '@type': 'Question',
+                      name: 'How do I convert XML to an XSD schema online for free?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Paste your XML document into the left XML Input editor or upload an .xml file up to 5 MB, then click "Generate XSD". ToolSAP instantly infers element hierarchies, attributes, namespaces, and data types to produce a valid W3C XSD 1.0 schema ready to copy or download.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Does this XML to XSD generator preserve leading zeros like 00123 or PO numbers?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. ToolSAP uses safe conservative type inference. Values with significant leading zeros (such as SAP Purchase Order numbers, material codes, or vendor IDs like 0000100234) remain xs:string instead of being wrongly converted to xs:integer.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'How does sibling union merging work for repeating XML elements?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'When your XML contains repeating elements (like line items) where one item includes optional fields missing from another, ToolSAP merges all observed child elements and attributes into one unified complexType with minOccurs="0" and maxOccurs="unbounded".',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I import the generated .xsd file directly into SAP Cloud Integration (CPI)?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. The output adheres strictly to W3C XSD 1.0, making it ready to upload under Resources → Schemas in SAP Integration Suite / Cloud Integration (CPI) for Message Mappings, XML Validator steps, and SOAP/OData interfaces.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Is my XML payload secure and private during XSD generation?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes, 100% private. Schema inference and XSD validation execute completely client-side inside your web browser. Confidential ERP payloads, business partner details, and proprietary XML structures are never sent to any external server.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'How can I test or validate XML payloads against the generated XSD schema?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'After generating and copying your XSD schema, open ToolSAP’s companion XML Validator tool, switch to "XSD Schema Validation" mode, and test any incoming or outgoing XML payload against your new schema.',
+                      },
+                    },
+                  ],
+                },
+              ],
+            };
           } else {
             structuredData = route.structuredDataType === 'WebApplication'
               ? {
@@ -417,31 +619,39 @@ export function seoPrerenderPlugin(): Plugin {
           noscriptContent = `
     <noscript>
       <header>
-        <h1>Free XML Validator Online | ToolSAP</h1>
-        <p>Validate XML syntax, find errors with line numbers, check well-formedness according to W3C specifications, and validate XML against XSD schemas using ToolSAP’s free online XML Validator.</p>
+        <h1>Free XML Validator Tool for SAP &amp; XSD Online | ToolSAP</h1>
+        <p>Validate XML syntax, find errors with exact line numbers, check well-formedness according to W3C specifications, and validate SAP IDocs, SOAP envelopes &amp; XSD schemas using ToolSAP’s free online XML Validator tool.</p>
       </header>
       <main>
         <section>
           <h2>How to Validate XML Online in 3 Easy Steps</h2>
           <ol>
             <li><strong>Step 1: Paste or Upload XML:</strong> Paste raw XML code directly into the editor or upload an .xml, .xsd, or .wsdl file up to 5 MB.</li>
-            <li><strong>Step 2: Instant Real-Time Error Detection:</strong> View real-time syntax checking with exact line numbers, column coordinates, and detailed error explanations.</li>
+            <li><strong>Step 2: Instant Real-Time Diagnosis:</strong> View real-time syntax checking with exact line numbers, column coordinates, and detailed error explanations.</li>
             <li><strong>Step 3: 1-Click Auto-Fix or Validate XSD:</strong> Click Auto-Fix XML to repair unclosed tags and unescaped ampersands, or validate against an XSD schema.</li>
           </ol>
         </section>
         <section>
-          <h2>Free Online XML Validator Capabilities</h2>
+          <h2>XML Validator Tool for SAP Cloud Integration (CPI), IDocs &amp; XSD</h2>
+          <ul>
+            <li><strong>SAP Integration Suite &amp; CPI:</strong> Pre-test XML payloads against your XSD before running the SAP Cloud Integration XML Validator step.</li>
+            <li><strong>SAP IDoc &amp; S/4HANA Payloads:</strong> Validate ORDERS05, INVOIC02, DESADV IDocs and OData XML responses locally without server uploads.</li>
+            <li><strong>SOAP, WSDL &amp; B2B Schemas:</strong> Check SOAP 1.1/1.2 envelopes, WSDL contracts, cXML, UBL 2.1, and ISO 20022 SEPA XML.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Free Online XML Validator Features</h2>
           <ul>
             <li><strong>W3C Well-Formedness Check:</strong> Validates tags, hierarchies, root elements, and attribute quoting.</li>
             <li><strong>W3C XML Schema (XSD) Validation:</strong> Verify element sequences, required child tags, and data types.</li>
             <li><strong>1-Click Auto-Fix Engine:</strong> Automatically repairs broken syntax with an interactive audit diff.</li>
             <li><strong>Exact Line &amp; Column Error Mapping:</strong> Jump directly to syntax violations.</li>
-            <li><strong>100% Client-Side Privacy:</strong> Validation runs in your browser without server upload.</li>
+            <li><strong>100% In-Browser Privacy:</strong> Validation runs in your browser without server upload.</li>
             <li><strong>Enterprise Payload Support:</strong> Supports SAP IDocs, SOAP envelopes, REST XML, and complex namespaces.</li>
           </ul>
         </section>
         <section>
-          <h2>Common XML Syntax Errors &amp; Fixes</h2>
+          <h2>Common XML Syntax Errors &amp; Solutions</h2>
           <ul>
             <li><strong>Unescaped Characters:</strong> Bare ampersands (&amp;) must be encoded as &amp;amp;.</li>
             <li><strong>Tag Casing Discrepancies:</strong> Closing tags must match opening tags exactly in case-sensitivity.</li>
@@ -463,10 +673,14 @@ export function seoPrerenderPlugin(): Plugin {
             <dd>Yes, 100% private. All processing is executed client-side in your web browser. No data leaves your machine.</dd>
             <dt><strong>Can I validate XML against a custom XSD Schema?</strong></dt>
             <dd>Yes. Switch to XSD mode and provide your W3C schema to validate structure and data types.</dd>
+            <dt><strong>How does ToolSAP help SAP Cloud Integration (CPI) developers validate XML?</strong></dt>
+            <dd>Before deploying an iFlow in SAP Integration Suite, developers use ToolSAP to verify payloads against XSD schemas locally, preventing SAXParseException and HTTP 500 failures.</dd>
+            <dt><strong>Can I validate SAP IDoc XML, SOAP envelopes, and WSDL files?</strong></dt>
+            <dd>Yes. ToolSAP supports enterprise SAP IDocs, SOAP envelopes, WSDLs, OData XML, cXML, and UBL 2.1.</dd>
           </dl>
         </section>
         <section>
-          <h2>Explore More Free Developer Tools</h2>
+          <h2>Explore More Free SAP &amp; XML Developer Tools</h2>
           <nav>
             <a href="/">ToolSAP Home</a> |
             <a href="/tools">All Tools</a> |
@@ -563,6 +777,62 @@ export function seoPrerenderPlugin(): Plugin {
             <a href="/tools/xml-validator">Free XML Validator</a> |
             <a href="/tools/xml-to-xsd">XML to XSD Generator</a> |
             <a href="/tools/xpath-tester">XPath Tester</a> |
+            <a href="/learning">SAP Learning Hub</a> |
+            <a href="/about">About ToolSAP</a>
+          </nav>
+        </section>
+      </main>
+      <p>ToolSAP provides developer tools and practical learning for SAP developers. Please enable JavaScript to run this application.</p>
+    </noscript>`;
+        } else if (route.canonical === '/tools/xml-to-xsd') {
+          noscriptContent = `
+    <noscript>
+      <header>
+        <h1>Free XML to XSD Generator for SAP CPI &amp; Schemas Online | ToolSAP</h1>
+        <p>Convert XML samples into valid W3C XSD 1.0 schemas online for free. Built for SAP Cloud Integration (CPI) message mappings, IDocs, and SOAP — 100% in-browser privacy.</p>
+      </header>
+      <main>
+        <section>
+          <h2>How to Convert XML to XSD Schema Online in 3 Steps</h2>
+          <ol>
+            <li><strong>Step 1: Paste or Upload Sample XML:</strong> Paste raw XML into the editor, load our SAP Purchase Order sample, or upload an .xml file up to 5 MB.</li>
+            <li><strong>Step 2: Generate W3C XSD 1.0 Schema:</strong> Click Generate XSD. ToolSAP merges sibling elements, preserves namespaces, and infers safe data types.</li>
+            <li><strong>Step 3: Download &amp; Import into SAP CPI:</strong> Download the .xsd file and upload it into SAP Integration Suite Message Mappings or the XML Validator step.</li>
+          </ol>
+        </section>
+        <section>
+          <h2>Using Generated XSD Schemas in SAP Cloud Integration (CPI)</h2>
+          <ul>
+            <li><strong>SAP CPI Message Mapping:</strong> Convert REST/OData or third-party XML responses into XSD schemas for visual source/target mappings.</li>
+            <li><strong>SAP IDoc &amp; PO/PI Definitions:</strong> Generate External Definitions for Z-IDocs, S/4HANA interfaces, and PI/PO to CPI migrations.</li>
+            <li><strong>Deterministic Sibling Union &amp; Leading Zero Protection:</strong> Preserves IDs like 00123 as xs:string and merges optional repeating line items.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>Frequently Asked Questions (FAQ)</h2>
+          <dl>
+            <dt><strong>How do I convert XML to an XSD schema online for free?</strong></dt>
+            <dd>Paste your XML into ToolSAP and click Generate XSD to produce a valid W3C XSD 1.0 schema ready to copy or download.</dd>
+            <dt><strong>Does this XML to XSD generator preserve leading zeros like 00123 or PO numbers?</strong></dt>
+            <dd>Yes. Values with significant leading zeros remain xs:string instead of being converted to xs:integer.</dd>
+            <dt><strong>How does sibling union merging work for repeating XML elements?</strong></dt>
+            <dd>ToolSAP merges all observed child elements and attributes across repeating items into one complexType with minOccurs="0" and maxOccurs="unbounded".</dd>
+            <dt><strong>Can I import the generated .xsd file directly into SAP Cloud Integration (CPI)?</strong></dt>
+            <dd>Yes. The W3C XSD 1.0 output imports directly under Resources → Schemas in SAP Integration Suite / CPI.</dd>
+            <dt><strong>Is my XML payload secure and private during XSD generation?</strong></dt>
+            <dd>Yes, 100% private. All processing executes locally in your browser with zero server uploads.</dd>
+            <dt><strong>How can I test or validate XML payloads against the generated XSD schema?</strong></dt>
+            <dd>Open ToolSAP’s XML Validator tool and switch to XSD Schema Validation mode to test payloads against your generated schema.</dd>
+          </dl>
+        </section>
+        <section>
+          <h2>Explore More Free SAP &amp; XML Developer Tools</h2>
+          <nav>
+            <a href="/">ToolSAP Home</a> |
+            <a href="/tools">All Tools</a> |
+            <a href="/tools/xml-validator">Free XML Validator</a> |
+            <a href="/tools/xml-formatter">Free XML Formatter</a> |
+            <a href="/tools/xslt-generator">XSLT Generator</a> |
             <a href="/learning">SAP Learning Hub</a> |
             <a href="/about">About ToolSAP</a>
           </nav>

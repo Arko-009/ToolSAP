@@ -1,7 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
   BookOpen,
+  ChevronDown,
   FileCode,
   FileOutput,
   ShieldCheck,
@@ -98,6 +100,7 @@ function GmailIcon({ className = 'w-5 h-5' }: { className?: string }) {
 export function Footer() {
   const currentYear = new Date().getFullYear();
   const [footerRef, footerVisible] = useScrollReveal<HTMLElement>(0.1);
+  const [showMoreTools, setShowMoreTools] = useState(false);
 
   return (
     <footer
@@ -243,42 +246,6 @@ export function Footer() {
                 </li>
                 <li>
                   <Link
-                    to="/tools/xpath-tester"
-                    title="Free XPath 3.1 & 1.0 Tester for SAP CPI & XML Online"
-                    className="flex items-center gap-3 text-sm text-neutral-700 hover:text-neutral-900 transition-colors group"
-                  >
-                    <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700 shrink-0 group-hover:bg-slate-200 transition-colors">
-                      <span className="font-mono text-[11px] font-bold">&lt;/&gt;</span>
-                    </div>
-                    <span>XPath Tester</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/tools/xslt-generator"
-                    title="Free XSLT Generator & Tester for SAP CPI & XML Online"
-                    className="flex items-center gap-3 text-sm text-neutral-700 hover:text-amber-700 transition-colors group"
-                  >
-                    <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-100/80 flex items-center justify-center text-amber-600 shrink-0 group-hover:bg-amber-100 transition-colors">
-                      <Wand2 className="h-4 w-4 stroke-[2]" />
-                    </div>
-                    <span>XSLT Generator</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    to="/tools/groovy-tester"
-                    title="Free SAP CPI Groovy Script Tester & Simulator Online"
-                    className="flex items-center gap-3 text-sm text-neutral-700 hover:text-teal-700 transition-colors group"
-                  >
-                    <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-100/80 flex items-center justify-center text-teal-600 shrink-0 group-hover:bg-teal-100 transition-colors">
-                      <Terminal className="h-4 w-4 stroke-[2]" />
-                    </div>
-                    <span>Groovy Script Tester</span>
-                  </Link>
-                </li>
-                <li>
-                  <Link
                     to="/tools"
                     className="flex items-center gap-3 text-sm text-neutral-700 hover:text-purple-700 transition-colors group"
                   >
@@ -290,7 +257,57 @@ export function Footer() {
                 </li>
               </ul>
 
-              <div className="mt-5">
+              {/* Smoothly Expandable Extra Tools List */}
+              <div
+                aria-hidden={!showMoreTools}
+                className={`grid transition-all duration-200 ease-in-out ${
+                  showMoreTools ? 'grid-rows-[1fr] opacity-100 mt-3.5' : 'grid-rows-[0fr] opacity-0'
+                }`}
+              >
+                <ul className="overflow-hidden space-y-3.5">
+                  <li>
+                    <Link
+                      to="/tools/xpath-tester"
+                      title="Free XPath 3.1 & 1.0 Tester for SAP CPI & XML Online"
+                      tabIndex={showMoreTools ? 0 : -1}
+                      className="flex items-center gap-3 text-sm text-neutral-700 hover:text-neutral-900 transition-colors group"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-slate-100 border border-slate-200/80 flex items-center justify-center text-slate-700 shrink-0 group-hover:bg-slate-200 transition-colors">
+                        <span className="font-mono text-[11px] font-bold">&lt;/&gt;</span>
+                      </div>
+                      <span>XPath Tester</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/tools/xslt-generator"
+                      title="Free XSLT Generator & Tester for SAP CPI & XML Online"
+                      tabIndex={showMoreTools ? 0 : -1}
+                      className="flex items-center gap-3 text-sm text-neutral-700 hover:text-amber-700 transition-colors group"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-amber-50 border border-amber-100/80 flex items-center justify-center text-amber-600 shrink-0 group-hover:bg-amber-100 transition-colors">
+                        <Wand2 className="h-4 w-4 stroke-[2]" />
+                      </div>
+                      <span>XSLT Generator</span>
+                    </Link>
+                  </li>
+                  <li>
+                    <Link
+                      to="/tools/groovy-tester"
+                      title="Free SAP CPI Groovy Script Tester & Simulator Online"
+                      tabIndex={showMoreTools ? 0 : -1}
+                      className="flex items-center gap-3 text-sm text-neutral-700 hover:text-teal-700 transition-colors group"
+                    >
+                      <div className="w-7 h-7 rounded-lg bg-teal-50 border border-teal-100/80 flex items-center justify-center text-teal-600 shrink-0 group-hover:bg-teal-100 transition-colors">
+                        <Terminal className="h-4 w-4 stroke-[2]" />
+                      </div>
+                      <span>Groovy Script Tester</span>
+                    </Link>
+                  </li>
+                </ul>
+              </div>
+
+              <div className="mt-5 flex items-center gap-4">
                 <Link
                   to="/tools"
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary-600 hover:text-primary-700 transition-colors group"
@@ -298,6 +315,19 @@ export function Footer() {
                   <span>View All Tools</span>
                   <ArrowRight className="h-3.5 w-3.5 group-hover:translate-x-1 transition-transform" />
                 </Link>
+                <button
+                  type="button"
+                  onClick={() => setShowMoreTools((prev) => !prev)}
+                  aria-expanded={showMoreTools}
+                  className="inline-flex items-center gap-1 text-xs font-medium text-neutral-500 hover:text-neutral-900 transition-colors cursor-pointer"
+                >
+                  <span>{showMoreTools ? 'Show Less' : '+3 More'}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                      showMoreTools ? 'rotate-180' : ''
+                    }`}
+                  />
+                </button>
               </div>
             </div>
 

@@ -30,16 +30,16 @@ export function HeroSection() {
           {/* Left Column: Editorial & Value Proposition (6 cols) */}
           <div
             ref={headlineRef}
-            className={`lg:col-span-6 text-left flex flex-col justify-center reveal-base reveal-left ${headlineVisible ? 'reveal-visible' : ''}`}
+            className={`lg:col-span-6 text-center lg:text-left flex flex-col items-center lg:items-start justify-center reveal-base reveal-left ${headlineVisible ? 'reveal-visible' : ''}`}
           >
             {/* Eyebrow Pill */}
-            <div className="font-nunito inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50/90 border border-primary-200/80 text-primary-700 text-xs font-bold tracking-wider uppercase mb-5 shadow-2xs self-start badge-bounce">
+            <div className="font-nunito inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary-50/90 border border-primary-200/80 text-primary-700 text-xs font-bold tracking-wider uppercase mb-5 shadow-2xs self-center lg:self-start badge-bounce">
               <span className="w-2 h-2 rounded-full bg-primary-600 animate-pulse relative animate-pulse-ring" />
               <span>SAP Integration Developer Platform</span>
             </div>
 
             {/* Main Headline */}
-            <h1 className="font-coiny text-4xl sm:text-5xl lg:text-[3.25rem] text-neutral-950 tracking-normal leading-[1.15]">
+            <h1 className="font-coiny text-[2.15rem] sm:text-5xl lg:text-[3.25rem] text-neutral-950 tracking-normal leading-[1.15] text-balance">
               Learn SAP.<br />
               Build Faster.<br />
               <span className="text-primary-600">
@@ -49,15 +49,15 @@ export function HeroSection() {
             </h1>
 
             {/* Editorial Description */}
-            <p className="mt-5 text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl font-normal">
+            <p className="mt-5 text-base sm:text-lg text-neutral-600 leading-relaxed max-w-xl mx-auto lg:mx-0 font-normal">
               A modern, developer-first platform combining structured, practical SAP Integration Suite lessons with free, client-side tools designed for everyday SAP workflows.
             </p>
 
             {/* CTA Buttons */}
-            <div className="mt-7 flex flex-wrap items-center gap-3.5">
+            <div className="mt-7 w-full sm:w-auto flex flex-col sm:flex-row flex-wrap items-center justify-center lg:justify-start gap-3.5">
               <Link
                 to="/learning"
-                className="btn-press inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 active:bg-primary-800 transition-all duration-150 shadow-xs hover:shadow-sm"
+                className="btn-press w-full max-w-[260px] sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-primary-600 rounded-xl hover:bg-primary-700 active:bg-primary-800 transition-all duration-150 shadow-xs hover:shadow-sm"
               >
                 <BookOpen className="h-4 w-4" />
                 <span>Start Learning Free</span>
@@ -65,7 +65,7 @@ export function HeroSection() {
               </Link>
               <Link
                 to="/tools"
-                className="btn-press inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-neutral-800 bg-white border border-neutral-200/90 rounded-xl hover:border-neutral-300 hover:bg-neutral-50 transition-all duration-150 shadow-2xs"
+                className="btn-press w-full max-w-[260px] sm:w-auto sm:max-w-none inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold text-neutral-800 bg-white border border-neutral-200/90 rounded-xl hover:border-neutral-300 hover:bg-neutral-50 transition-all duration-150 shadow-2xs"
               >
                 <Wrench className="h-4 w-4 text-neutral-500" />
                 <span>Explore Developer Tools</span>

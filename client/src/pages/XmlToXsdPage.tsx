@@ -1,5 +1,5 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   FileOutput,
   Copy,
@@ -9,8 +9,12 @@ import {
   Sparkles,
   Check,
   AlertCircle,
+  AlertTriangle,
+  Info,
+  CheckCircle2,
   FileCode,
   Shield,
+  ShieldCheck,
   Layers,
   ClipboardPaste,
   HelpCircle,
@@ -18,6 +22,7 @@ import {
   ChevronDown,
   Database,
   Globe,
+  Settings2,
 } from 'lucide-react';
 import { SEOHead } from '@/components/common/SEOHead';
 import { Button } from '@/components/ui/Button';
@@ -30,9 +35,13 @@ import {
   generateXsdFromXml,
   SAMPLE_SAP_PURCHASE_ORDER_XML,
   type XsdGenerationMetrics,
+  type XsdGeneratorOptions,
+  type XsdGenerationResult,
+  type XsdAdvisory,
 } from '@/utils/xml/xmlToXsdGenerator';
 
 const MAX_FILE_SIZE_BYTES = 5 * 1024 * 1024; // 5 MB
+const ALLOWED_UPLOAD_EXTENSIONS = /\.(xml|xsd|wsdl|txt|soap|idoc|svg)$/i;
 
 export const XML_TO_XSD_FAQS = [
   {
@@ -69,12 +78,24 @@ export const XML_TO_XSD_FAQS = [
 
 export function XmlToXsdPage() {
   const { addToast } = useToastContext();
+  const navigate = useNavigate();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
   // Input & Output states
   const [inputXml, setInputXml] = useState('');
   const [outputXsd, setOutputXsd] = useState('');
+  const [schemaSet, setSchemaSet] = useState<NonNullable<XsdGenerationResult['schemaSet']>>({});
+  const [activeSchemaTab, setActiveSchemaTab] = useState<string>('main');
+  const [advisories, setAdvisories] = useState<XsdAdvisory[]>([]);
   const [activeFileName, setActiveFileName] = useState<string | null>(null);
+
+  // Generator engineering options & drawer states (clean & collapsed by default)
+  const [showOptions, setShowOptions] = useState(false);
+  const [showAdvisories, setShowAdvisories] = useState(false);
+  const [showTechDetails, setShowTechDetails] = useState(false);
+  const [designPattern, setDesignPattern] = useState<NonNullable<XsdGeneratorOptions['designPattern']>>('russian-doll');
+  const [schemaPrefixOpt, setSchemaPrefixOpt] = useState<'xs' | 'xsd'>('xs');
+  const [emptyStrategy, setEmptyStrategy] = useState<NonNullable<XsdGeneratorOptions['emptyElementStrategy']>>('string-fallback');
 
   // Processing & Diagnostic states
   const [isGenerating, setIsGenerating] = useState(false);
@@ -92,13 +113,23 @@ export function XmlToXsdPage() {
 
   const fileInputRef = useRef<HTMLInputElement>(null);
 
+  const companionSchemas = Object.values(schemaSet);
+  const displayedXsd =
+    activeSchemaTab === 'main'
+      ? outputXsd
+      : schemaSet[activeSchemaTab]?.xsd || outputXsd;
+  const activeTabFilename =
+    activeSchemaTab === 'main'
+      ? `${activeFileName ? activeFileName.replace(/\.[^/.]+$/, '') : 'schema'}.xsd`
+      : schemaSet[activeSchemaTab]?.filename || 'companion.xsd';
+
   // Derived input metrics
   const inputLineCount = inputXml ? inputXml.split('\n').length : 0;
   const inputSizeBytes = new Blob([inputXml]).size;
 
-  // Expose automated test runner in browser window for development/testing
+  // Expose automated test runner in browser window strictly in development
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && import.meta.env.DEV) {
       import('@/utils/xml/xmlToXsdGenerator.testSuite').then((mod) => {
         (window as unknown as { __runXmlToXsdTestSuite?: () => unknown }).__runXmlToXsdTestSuite =
           mod.runXmlToXsdTestSuite;
@@ -107,67 +138,121 @@ export function XmlToXsdPage() {
   }, []);
 
   // Generate XSD Schema strictly from current editor contents
-  const handleGenerate = useCallback(async (customInput?: string) => {
-    const xmlToProcess = customInput !== undefined ? customInput : inputXml;
+  const handleGenerate = useCallback(
+    async (
+      customInput?: string,
+      overrideOpts?: Partial<Pick<XsdGeneratorOptions, 'designPattern' | 'schemaPrefix' | 'emptyElementStrategy'>>
+    ) => {
+      const xmlToProcess = customInput !== undefined ? customInput : inputXml;
 
-    if (!xmlToProcess.trim()) {
-      setError({
-        message: 'Please paste or upload an XML document to generate schema.',
-        suggestion: 'Input cannot be empty. Paste XML or click "Load Sample" to test.',
-      });
-      setOutputXsd('');
-      setMetrics(null);
-      return;
-    }
-
-    setIsGenerating(true);
-    setError(null);
-
-    try {
-      const result = await generateXsdFromXml(xmlToProcess);
-
-      if (result.success) {
-        setOutputXsd(result.xsd);
-        setMetrics(result.metrics || null);
-        setError(null);
-        addToast({
-          type: 'success',
-          title: 'XSD Schema Generated',
-          description: `Generated and validated W3C XML Schema in ${result.metrics?.executionTimeMs || 0} ms.`,
-        });
-      } else {
-        setOutputXsd('');
-        setMetrics(null);
+      if (!xmlToProcess.trim()) {
         setError({
-          message: result.error?.message || 'Failed to generate schema.',
-          line: result.error?.line,
-          column: result.error?.column,
-          snippet: result.error?.snippet,
-          code: result.error?.code,
-          suggestion: result.error?.suggestion,
+          message: 'Please paste or upload an XML document to generate schema.',
+          suggestion: 'Input cannot be empty. Paste XML or click "Sample" to test.',
         });
-        addToast({
-          type: 'error',
-          title: 'Generation Failed',
-          description: result.error?.message || 'Check XML syntax errors.',
-        });
+        setOutputXsd('');
+        setSchemaSet({});
+        setActiveSchemaTab('main');
+        setAdvisories([]);
+        setShowAdvisories(false);
+        setShowTechDetails(false);
+        setMetrics(null);
+        return;
       }
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unexpected generation error.';
-      setError({
-        message: msg,
-        suggestion: 'Ensure the XML document is well-formed.',
-      });
-      setOutputXsd('');
-      setMetrics(null);
-    } finally {
-      setIsGenerating(false);
-    }
-  }, [inputXml, addToast]);
+
+      if (new Blob([xmlToProcess]).size > MAX_FILE_SIZE_BYTES) {
+        setError({
+          message: 'XML payload exceeds the 5 MB browser processing limit.',
+          suggestion: 'Trim repetitive line items to a representative sample under 5 MB.',
+        });
+        setOutputXsd('');
+        setSchemaSet({});
+        setAdvisories([]);
+        setShowAdvisories(false);
+        setShowTechDetails(false);
+        setMetrics(null);
+        return;
+      }
+
+      setIsGenerating(true);
+      setError(null);
+
+      try {
+        const result = await generateXsdFromXml(xmlToProcess, {
+          designPattern: overrideOpts?.designPattern ?? designPattern,
+          schemaPrefix: overrideOpts?.schemaPrefix ?? schemaPrefixOpt,
+          emptyElementStrategy: overrideOpts?.emptyElementStrategy ?? emptyStrategy,
+        });
+
+        if (result.success) {
+          const nextAdvisories = result.advisories || [];
+          setOutputXsd(result.xsd);
+          setSchemaSet(result.schemaSet || {});
+          setActiveSchemaTab('main');
+          setAdvisories(nextAdvisories);
+          setShowAdvisories(false);
+          setShowTechDetails(false);
+          setMetrics(result.metrics || null);
+          setError(null);
+          const extraCount = Object.keys(result.schemaSet || {}).length;
+          addToast({
+            type: 'success',
+            title: 'XSD Generated Successfully',
+            description: `XML structure analyzed and validated${extraCount > 0 ? ` (+${extraCount} companion schema${extraCount > 1 ? 's' : ''})` : ''} in ${result.metrics?.executionTimeMs || 0} ms.`,
+          });
+        } else {
+          setOutputXsd('');
+          setSchemaSet({});
+          setActiveSchemaTab('main');
+          setAdvisories([]);
+          setShowAdvisories(false);
+          setShowTechDetails(false);
+          setMetrics(null);
+          setError({
+            message: result.error?.message || 'Failed to generate schema.',
+            line: result.error?.line,
+            column: result.error?.column,
+            snippet: result.error?.snippet,
+            code: result.error?.code,
+            suggestion: result.error?.suggestion,
+          });
+          addToast({
+            type: 'error',
+            title: 'Generation Failed',
+            description: result.error?.message || 'Check XML syntax errors.',
+          });
+        }
+      } catch (err) {
+        const msg = err instanceof Error ? err.message : 'Unexpected generation error.';
+        setError({
+          message: msg,
+          suggestion: 'Ensure the XML document is well-formed.',
+        });
+        setOutputXsd('');
+        setSchemaSet({});
+        setAdvisories([]);
+        setShowAdvisories(false);
+        setShowTechDetails(false);
+        setMetrics(null);
+      } finally {
+        setIsGenerating(false);
+      }
+    },
+    [inputXml, designPattern, schemaPrefixOpt, emptyStrategy, addToast]
+  );
 
   // Handle File Upload
   const handleFileUpload = useCallback(
     (file: File) => {
+      if (file.name && !ALLOWED_UPLOAD_EXTENSIONS.test(file.name)) {
+        addToast({
+          type: 'error',
+          title: 'Unsupported File Type',
+          description: 'Please upload an .xml, .wsdl, .xsd, .soap, .idoc, or .txt file.',
+        });
+        return;
+      }
+
       if (file.size > MAX_FILE_SIZE_BYTES) {
         addToast({
           type: 'error',
@@ -179,11 +264,24 @@ export function XmlToXsdPage() {
 
       const reader = new FileReader();
       reader.onload = (e) => {
-        const text = e.target?.result as string;
+        const text = (e.target?.result as string) || '';
+        if (text.slice(0, 4096).includes('\u0000')) {
+          addToast({
+            type: 'error',
+            title: 'Invalid File Content',
+            description: 'Uploaded file appears to be binary rather than UTF-8 XML text.',
+          });
+          return;
+        }
         setInputXml(text);
         setActiveFileName(file.name);
         setError(null);
         setOutputXsd('');
+        setSchemaSet({});
+        setActiveSchemaTab('main');
+        setAdvisories([]);
+        setShowAdvisories(false);
+        setShowTechDetails(false);
         setMetrics(null);
         addToast({
           type: 'info',
@@ -251,6 +349,11 @@ export function XmlToXsdPage() {
     setActiveFileName('sample-purchase-order.xml');
     setError(null);
     setOutputXsd('');
+    setSchemaSet({});
+    setActiveSchemaTab('main');
+    setAdvisories([]);
+    setShowAdvisories(false);
+    setShowTechDetails(false);
     setMetrics(null);
     addToast({
       type: 'info',
@@ -263,6 +366,11 @@ export function XmlToXsdPage() {
   const handleClear = useCallback(() => {
     setInputXml('');
     setOutputXsd('');
+    setSchemaSet({});
+    setActiveSchemaTab('main');
+    setAdvisories([]);
+    setShowAdvisories(false);
+    setShowTechDetails(false);
     setActiveFileName(null);
     setError(null);
     setMetrics(null);
@@ -271,17 +379,17 @@ export function XmlToXsdPage() {
     }
   }, []);
 
-  // Copy Generated XSD
+  // Copy Generated XSD (active tab)
   const handleCopyXsd = useCallback(async () => {
-    if (!outputXsd) return;
+    if (!displayedXsd) return;
     try {
-      await navigator.clipboard.writeText(outputXsd);
+      await navigator.clipboard.writeText(displayedXsd);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
       addToast({
         type: 'success',
         title: 'Copied to Clipboard',
-        description: 'Generated XSD schema copied.',
+        description: `Copied ${activeTabFilename} to clipboard.`,
       });
     } catch {
       addToast({
@@ -290,27 +398,53 @@ export function XmlToXsdPage() {
         description: 'Could not copy schema to clipboard.',
       });
     }
-  }, [outputXsd, addToast]);
+  }, [displayedXsd, activeTabFilename, addToast]);
 
-  // Download Generated XSD
-  const handleDownloadXsd = useCallback(() => {
-    if (!outputXsd) return;
-    const blob = new Blob([outputXsd], { type: 'application/xml;charset=utf-8' });
+  const triggerDownload = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: 'application/xml;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
-    const baseName = activeFileName ? activeFileName.replace(/\.[^/.]+$/, '') : 'schema';
     link.href = url;
-    link.download = `${baseName}.xsd`;
+    link.download = filename;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
+  };
+
+  // Download Generated XSD (or active tab)
+  const handleDownloadXsd = useCallback(() => {
+    if (!displayedXsd) return;
+    triggerDownload(activeTabFilename, displayedXsd);
     addToast({
       type: 'success',
       title: 'Download Started',
-      description: `Downloaded ${baseName}.xsd`,
+      description: `Downloaded ${activeTabFilename}`,
     });
-  }, [outputXsd, activeFileName, addToast]);
+  }, [displayedXsd, activeTabFilename, addToast]);
+
+  // Download Main + All Companion Schemas when multi-namespace
+  const handleDownloadAllSchemas = useCallback(() => {
+    if (!outputXsd) return;
+    const mainName = `${activeFileName ? activeFileName.replace(/\.[^/.]+$/, '') : 'schema'}.xsd`;
+    triggerDownload(mainName, outputXsd);
+    companionSchemas.forEach((comp, idx) => {
+      setTimeout(() => triggerDownload(comp.filename, comp.xsd), (idx + 1) * 150);
+    });
+    addToast({
+      type: 'success',
+      title: 'Downloading Schema Set',
+      description: `Downloading ${1 + companionSchemas.length} XSD files (main + companion imports).`,
+    });
+  }, [outputXsd, activeFileName, companionSchemas, addToast]);
+
+  // 1-Click Send to XML Validator (includes companion schemas if multi-namespace)
+  const handleVerifyInValidator = useCallback(() => {
+    if (!outputXsd) return;
+    navigate('/tools/xml-validator', {
+      state: { xml: inputXml, xsd: outputXsd, additionalSchemas: schemaSet, mode: 'xsd' as const },
+    });
+  }, [inputXml, outputXsd, schemaSet, navigate]);
 
   // Render Left Pane (XML Input)
   const leftPane = (
@@ -526,20 +660,305 @@ export function XmlToXsdPage() {
               size="sm"
               onClick={handleDownloadXsd}
               disabled={!outputXsd}
-              title="Download XSD file"
+              title={`Download ${activeTabFilename}`}
               className="h-7 px-2 text-xs"
               id="download-xsd-btn"
             >
               <Download className="h-3.5 w-3.5 sm:mr-1" />
               <span className="hidden sm:inline">Download</span>
             </Button>
+            {companionSchemas.length > 0 && outputXsd && (
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleDownloadAllSchemas}
+                title="Download main schema and all imported companion XSD files"
+                className="h-7 px-2 text-xs text-primary-700 border-primary-200/80 bg-primary-50/40"
+                id="download-all-xsd-btn"
+              >
+                <Download className="h-3.5 w-3.5 sm:mr-1" />
+                <span className="hidden sm:inline">All ({1 + companionSchemas.length})</span>
+              </Button>
+            )}
+            {outputXsd && (
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleVerifyInValidator}
+                title="Test XML against this XSD in XML Validator"
+                className="h-7 px-2 text-xs text-emerald-700 hover:bg-emerald-50"
+                id="verify-in-validator-btn"
+              >
+                <ShieldCheck className="h-3.5 w-3.5 sm:mr-1" />
+                <span className="hidden sm:inline">Verify</span>
+              </Button>
+            )}
+            <Button
+              variant={showOptions ? 'secondary' : 'ghost'}
+              size="sm"
+              onClick={() => setShowOptions((v) => !v)}
+              title="Toggle XSD design & prefix options"
+              className="h-7 px-2 text-xs text-neutral-600"
+              id="toggle-xsd-options-btn"
+            >
+              <Settings2 className="h-3.5 w-3.5" />
+            </Button>
           </div>
         </div>
+
+        {/* Collapsible Schema Generation Options Bar */}
+        {showOptions && (
+          <div className="flex flex-wrap items-center gap-3 px-4 py-2 bg-white border-b border-neutral-200/70 text-[11px] text-neutral-600 shrink-0">
+            <label className="flex items-center gap-1.5">
+              <span className="font-medium text-neutral-500">Design:</span>
+              <select
+                value={designPattern}
+                onChange={(e) => {
+                  const next = e.target.value as 'russian-doll' | 'venetian-blind';
+                  setDesignPattern(next);
+                  if (outputXsd && inputXml.trim()) handleGenerate(inputXml, { designPattern: next });
+                }}
+                aria-label="XSD Design Pattern"
+                className="bg-neutral-50 border border-neutral-200 rounded px-1.5 py-0.5 text-[11px] text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              >
+                <option value="russian-doll">Russian Doll (Inline)</option>
+                <option value="venetian-blind">Venetian Blind (SAP Named Types)</option>
+              </select>
+            </label>
+
+            <label className="flex items-center gap-1.5">
+              <span className="font-medium text-neutral-500">Prefix:</span>
+              <select
+                value={schemaPrefixOpt}
+                onChange={(e) => {
+                  const next = e.target.value as 'xs' | 'xsd';
+                  setSchemaPrefixOpt(next);
+                  if (outputXsd && inputXml.trim()) handleGenerate(inputXml, { schemaPrefix: next });
+                }}
+                aria-label="XSD Namespace Prefix"
+                className="bg-neutral-50 border border-neutral-200 rounded px-1.5 py-0.5 font-mono text-[11px] text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              >
+                <option value="xs">xs:</option>
+                <option value="xsd">xsd:</option>
+              </select>
+            </label>
+
+            <label className="flex items-center gap-1.5">
+              <span className="font-medium text-neutral-500">Empty Tags:</span>
+              <select
+                value={emptyStrategy}
+                onChange={(e) => {
+                  const next = e.target.value as 'string-fallback' | 'nillable';
+                  setEmptyStrategy(next);
+                  if (outputXsd && inputXml.trim()) handleGenerate(inputXml, { emptyElementStrategy: next });
+                }}
+                aria-label="Empty Element Strategy"
+                className="bg-neutral-50 border border-neutral-200 rounded px-1.5 py-0.5 text-[11px] text-neutral-800 focus:outline-none focus:ring-1 focus:ring-primary-500"
+              >
+                <option value="string-fallback">Widen to String (Safe)</option>
+                <option value="nillable">Keep Type + nillable=&quot;true&quot; (Needs xsi:nil)</option>
+              </select>
+            </label>
+          </div>
+        )}
+
+        {/* Multi-Namespace Companion Schema Tabs */}
+        {companionSchemas.length > 0 && outputXsd && (
+          <div className="flex items-center gap-1.5 px-4 py-1.5 bg-neutral-50/90 border-b border-neutral-200/80 overflow-x-auto shrink-0">
+            <span className="text-[11px] font-medium text-neutral-500 mr-1 shrink-0">Schema Files:</span>
+            <button
+              type="button"
+              onClick={() => setActiveSchemaTab('main')}
+              className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors shrink-0 ${
+                activeSchemaTab === 'main'
+                  ? 'bg-primary-600 text-white font-semibold'
+                  : 'bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-100'
+              }`}
+            >
+              main.xsd
+            </button>
+            {companionSchemas.map((comp) => (
+              <button
+                key={comp.targetNamespace}
+                type="button"
+                onClick={() => setActiveSchemaTab(comp.targetNamespace)}
+                title={`Target Namespace: ${comp.targetNamespace}`}
+                className={`px-2 py-0.5 rounded text-[11px] font-mono transition-colors shrink-0 ${
+                  activeSchemaTab === comp.targetNamespace
+                    ? 'bg-primary-600 text-white font-semibold'
+                    : 'bg-white text-neutral-700 border border-neutral-200 hover:bg-neutral-100'
+                }`}
+              >
+                {comp.filename}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {/* Severity-Classified Design Notes & Warnings Bar */}
+        {outputXsd && (() => {
+          const warningItems = advisories.filter((a) => a.severity === 'warning');
+          const infoItems = advisories.filter((a) => a.severity === 'info');
+          const hasWarnings = warningItems.length > 0;
+          const totalCount = advisories.length;
+
+          if (totalCount === 0) {
+            return (
+              <div className="px-4 py-1.5 bg-emerald-50/70 border-b border-emerald-200/70 text-[11px] text-emerald-900 flex items-center gap-1.5 shrink-0">
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                <span className="font-medium">XSD Generated Successfully</span>
+                <span className="text-emerald-700 hidden sm:inline">
+                  — Validated against your XML with no warnings or special caveats.
+                </span>
+              </div>
+            );
+          }
+
+          return (
+            <div
+              className={`border-b text-[11px] shrink-0 ${
+                hasWarnings
+                  ? 'bg-amber-50/90 border-amber-200/80 text-amber-950'
+                  : 'bg-sky-50/80 border-sky-200/80 text-sky-950'
+              }`}
+            >
+              <button
+                type="button"
+                onClick={() => setShowAdvisories((v) => !v)}
+                className={`w-full px-4 py-1.5 flex items-center justify-between gap-2 text-left transition-colors ${
+                  hasWarnings ? 'hover:bg-amber-100/50' : 'hover:bg-sky-100/50'
+                }`}
+              >
+                <span className="flex items-center gap-1.5 truncate">
+                  {hasWarnings ? (
+                    <AlertTriangle className="h-3.5 w-3.5 text-amber-600 shrink-0" />
+                  ) : (
+                    <Info className="h-3.5 w-3.5 text-sky-600 shrink-0" />
+                  )}
+                  <span className="font-semibold shrink-0">
+                    {hasWarnings
+                      ? `${warningItems.length} ${warningItems.length === 1 ? 'Warning' : 'Warnings'}${
+                          infoItems.length > 0
+                            ? ` · ${infoItems.length} Design Note${infoItems.length > 1 ? 's' : ''}`
+                            : ''
+                        }`
+                      : `XSD Generated Successfully · ${infoItems.length} Schema Design ${
+                          infoItems.length === 1 ? 'Note' : 'Notes'
+                        }`}
+                  </span>
+                  {!showAdvisories && (
+                    <span
+                      className={`truncate hidden sm:inline ${
+                        hasWarnings ? 'text-amber-800' : 'text-sky-700'
+                      }`}
+                    >
+                      — {(hasWarnings ? warningItems[0] : infoItems[0])?.title}
+                    </span>
+                  )}
+                </span>
+                <span
+                  className={`flex items-center gap-1 font-medium shrink-0 ${
+                    hasWarnings ? 'text-amber-800' : 'text-sky-700'
+                  }`}
+                >
+                  <span>{showAdvisories ? 'Hide' : 'Details'}</span>
+                  <ChevronDown
+                    className={`h-3.5 w-3.5 transition-transform ${showAdvisories ? 'rotate-180' : ''}`}
+                  />
+                </span>
+              </button>
+
+              {showAdvisories && (
+                <div
+                  className={`px-4 pb-3 pt-2 space-y-2.5 max-h-56 overflow-y-auto border-t bg-white/75 ${
+                    hasWarnings ? 'border-amber-200/60' : 'border-sky-200/60'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-emerald-800 bg-emerald-50/80 border border-emerald-200/70 rounded-md px-2.5 py-1.5">
+                    <span className="flex items-center gap-1.5 font-medium">
+                      <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                      Your XML structure was analyzed and validated — no schema-generation errors detected.
+                    </span>
+                  </div>
+
+                  {warningItems.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-amber-800">
+                        Warnings (Trade-offs or User Action)
+                      </div>
+                      {warningItems.map((item, idx) => (
+                        <div
+                          key={`${item.code}-${idx}`}
+                          className="p-2 rounded-md bg-amber-50/80 border border-amber-200/70 text-amber-950 space-y-0.5"
+                        >
+                          <div className="flex items-center gap-1.5 font-semibold">
+                            <AlertTriangle className="h-3 w-3 text-amber-600 shrink-0" />
+                            <span>{item.title}</span>
+                          </div>
+                          <p className="text-amber-900/90 leading-relaxed pl-4">{item.summary}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {infoItems.length > 0 && (
+                    <div className="space-y-1.5">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-sky-800">
+                        Informational (Automatically Handled)
+                      </div>
+                      {infoItems.map((item, idx) => (
+                        <div
+                          key={`${item.code}-${idx}`}
+                          className="p-2 rounded-md bg-sky-50/70 border border-sky-200/70 text-sky-950 space-y-0.5"
+                        >
+                          <div className="flex items-center gap-1.5 font-semibold">
+                            <Info className="h-3 w-3 text-sky-600 shrink-0" />
+                            <span>{item.title}</span>
+                          </div>
+                          <p className="text-sky-900/90 leading-relaxed pl-4">{item.summary}</p>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <div className="pt-1 border-t border-neutral-200/70">
+                    <button
+                      type="button"
+                      onClick={() => setShowTechDetails((v) => !v)}
+                      className="text-[11px] font-medium text-neutral-600 hover:text-neutral-900 flex items-center gap-1"
+                    >
+                      <span>{showTechDetails ? 'Hide technical details' : 'View technical details'}</span>
+                      <ChevronDown
+                        className={`h-3 w-3 transition-transform ${showTechDetails ? 'rotate-180' : ''}`}
+                      />
+                    </button>
+                    {showTechDetails && (
+                      <div className="mt-1.5 p-2 rounded bg-neutral-900 text-neutral-100 font-mono text-[10px] space-y-1 overflow-x-auto">
+                        {advisories.map((item, idx) => (
+                          <div key={`tech-${idx}`} className="leading-relaxed">
+                            <span
+                              className={
+                                item.severity === 'warning' ? 'text-amber-300 font-semibold' : 'text-sky-300 font-semibold'
+                              }
+                            >
+                              [{item.severity.toUpperCase()} · {item.code}]
+                            </span>{' '}
+                            {item.technicalDetail}
+                          </div>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })()}
 
         {/* Code Editor (Read Only) */}
         <div className="flex-1 min-h-0 relative flex flex-col overflow-hidden">
           <CodeEditor
-            value={outputXsd}
+            value={displayedXsd}
             readOnly
             placeholder="The generated W3C XML Schema (XSD 1.0) will appear here after clicking 'Generate XSD'..."
             height="100%"

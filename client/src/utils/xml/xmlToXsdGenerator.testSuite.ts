@@ -84,7 +84,7 @@ export async function runXmlToXsdTestSuite(): Promise<TestSuiteReport> {
   assert('No Namespace XML', 'Generation success', resNoNs.success, resNoNs.error?.message);
   assert('No Namespace XML', 'Contains xs:schema root', resNoNs.xsd.includes('<xs:schema'));
   assert('No Namespace XML', 'Root element Order declared', resNoNs.xsd.includes('name="Order"'));
-  assert('No Namespace XML', 'OrderID inferred as xs:string (name rule)', resNoNs.xsd.includes('name="OrderID"') && resNoNs.xsd.includes('type="xs:string"'));
+  assert('No Namespace XML', 'OrderID inferred as xs:string (name rule)', /<xs:element[^>]*name="OrderID"[^>]*type="xs:string"/.test(resNoNs.xsd));
   assert('No Namespace XML', 'OrderAmount inferred as xs:decimal', resNoNs.xsd.includes('name="OrderAmount"') && resNoNs.xsd.includes('type="xs:decimal"'));
   assert('No Namespace XML', 'OrderDate inferred as xs:date', resNoNs.xsd.includes('name="OrderDate"') && resNoNs.xsd.includes('type="xs:date"'));
   assert('No Namespace XML', 'IsPaid inferred as xs:boolean', resNoNs.xsd.includes('name="IsPaid"') && resNoNs.xsd.includes('type="xs:boolean"'));
@@ -550,6 +550,505 @@ export async function runXmlToXsdTestSuite(): Promise<TestSuiteReport> {
     'Roundtrip validation passes across all three distinct transaction forms',
     roundtripApiResponse.isValid,
     roundtripApiResponse.errors.map((e) => e.message).join('; ')
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 14. SAP ABAP / IDoc / Enterprise Identifier Inference (Audit H1)
+  // ───────────────────────────────────────────────────────────────────────────
+  assert('SAP Type Safety (H1)', 'OrderNumber stays xs:string', inferSimpleType('4500019283', 'OrderNumber') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'itemNumber stays xs:string', inferSimpleType('10', 'itemNumber') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'PurchasingOrg stays xs:string', inferSimpleType('1000', 'PurchasingOrg') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'MATNR stays xs:string', inferSimpleType('100023', 'MATNR') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'KUNNR stays xs:string', inferSimpleType('1000234', 'KUNNR') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'LIFNR stays xs:string', inferSimpleType('200045', 'LIFNR') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'EBELN stays xs:string', inferSimpleType('4500099999', 'EBELN') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'BUKRS stays xs:string', inferSimpleType('1000', 'BUKRS') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'WERKS stays xs:string', inferSimpleType('1100', 'WERKS') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'CUSTOMERID stays xs:string', inferSimpleType('998877', 'CUSTOMERID') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'bankAccount stays xs:string', inferSimpleType('12345678', 'bankAccount') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'orderReference stays xs:string', inferSimpleType('102030', 'orderReference') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'Identifier <id>true</id> stays xs:string', inferSimpleType('true', 'id') === 'xs:string');
+  assert('SAP Type Safety (H1)', 'Numeric count transactionCount stays xs:integer', inferSimpleType('5', 'transactionCount') === 'xs:integer');
+  assert('SAP Type Safety (H1)', 'Boolean IsPaid stays xs:boolean', inferSimpleType('true', 'IsPaid') === 'xs:boolean');
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 15. Calendar-Valid Dates & Timezones (Audit H2)
+  // ───────────────────────────────────────────────────────────────────────────
+  assert('Date Validation (H2)', 'Rejects 2026-02-31 as xs:date -> xs:string', inferSimpleType('2026-02-31') === 'xs:string');
+  assert('Date Validation (H2)', 'Rejects non-leap 2025-02-29 as xs:date -> xs:string', inferSimpleType('2025-02-29') === 'xs:string');
+  assert('Date Validation (H2)', 'Accepts leap day 2024-02-29 as xs:date', inferSimpleType('2024-02-29') === 'xs:date');
+  assert('Date Validation (H2)', 'Rejects 2026-04-31T10:00:00Z -> xs:string', inferSimpleType('2026-04-31T10:00:00Z') === 'xs:string');
+  assert('Date Validation (H2)', 'Accepts ISO date with timezone 2026-10-13+05:30', inferSimpleType('2026-10-13+05:30') === 'xs:date');
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 16. Empty Non-Nil Elements Mixed with Typed Siblings (Audit C2)
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlEmptyMixed = `<Items>
+    <Item><Qty>10</Qty><NetPrice currency="USD">50.00</NetPrice></Item>
+    <Item><Qty/><NetPrice currency="EUR"/></Item>
+  </Items>`;
+  const resEmptyMixedDefault = await generateXsdFromXml(xmlEmptyMixed);
+  assert('Empty+Typed Mixed (C2)', 'Default string-fallback succeeds', resEmptyMixedDefault.success, resEmptyMixedDefault.error?.message);
+  assert(
+    'Empty+Typed Mixed (C2)',
+    'Widens Qty with empty non-nil instance to xs:string',
+    /<xs:element[^>]*name="Qty"[^>]*type="xs:string"/.test(resEmptyMixedDefault.xsd)
+  );
+  assert(
+    'Empty+Typed Mixed (C2)',
+    'Widens NetPrice simpleContent base to xs:string when empty instance exists',
+    /<xs:extension base="xs:string"/.test(resEmptyMixedDefault.xsd)
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 17. SAP RFC/BAPI Unqualified Child Elements under Namespaced Root (Audit C1)
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlSapRfc = `<ns0:Z_BAPI_PO_GET xmlns:ns0="urn:sap-com:document:sap:rfc:functions">
+    <EBELN>4500019283</EBELN>
+    <ITEMS>
+      <ITEM><MENGE>10</MENGE></ITEM>
+    </ITEMS>
+  </ns0:Z_BAPI_PO_GET>`;
+  const resSapRfc = await generateXsdFromXml(xmlSapRfc);
+  assert('SAP RFC Unqualified (C1)', 'Generation succeeds', resSapRfc.success, resSapRfc.error?.message);
+  assert(
+    'SAP RFC Unqualified (C1)',
+    'Detects elementFormDefault="unqualified" for SAP RFC payload',
+    resSapRfc.xsd.includes('elementFormDefault="unqualified"')
+  );
+  assert(
+    'SAP RFC Unqualified (C1)',
+    'Roundtrip validation passes strictly',
+    validateAgainstXsd(xmlSapRfc, resSapRfc.xsd).isValid
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 18. Multi-Namespace Edge Cases (Audit C3, C4, C5, H6)
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlForeignDefault = `<Order xmlns="http://sap.com/order">
+    <Tracking xmlns="http://carrier.com/track"><Code>TRK-1</Code></Tracking>
+  </Order>`;
+  const resForeignDefault = await generateXsdFromXml(xmlForeignDefault);
+  assert('Foreign Default NS (C4)', 'Generation succeeds', resForeignDefault.success, resForeignDefault.error?.message);
+  assert(
+    'Foreign Default NS (C4)',
+    'Uses qualified ref prefix (not bare ref="Tracking")',
+    !resForeignDefault.xsd.includes('ref="Tracking"') && /ref="ns\d+:Tracking"/.test(resForeignDefault.xsd)
+  );
+  assert(
+    'Foreign Default NS (C4)',
+    'Creates companion schema for http://carrier.com/track',
+    !!resForeignDefault.schemaSet?.['http://carrier.com/track']
+  );
+
+  const xmlMixedPrefixSameUri = `<Root xmlns="http://ex.com/a">
+    <Item>1</Item>
+    <p:Item xmlns:p="http://ex.com/a">2</p:Item>
+  </Root>`;
+  const resMixedPrefixSameUri = await generateXsdFromXml(xmlMixedPrefixSameUri);
+  assert('Mixed Prefix Same URI (C5a)', 'Generation succeeds', resMixedPrefixSameUri.success, resMixedPrefixSameUri.error?.message);
+  assert(
+    'Mixed Prefix Same URI (C5a)',
+    'Merges default and prefixed sibling into single Item element (no UPA duplicate)',
+    (resMixedPrefixSameUri.xsd.match(/name="Item"/g) || []).length === 1
+  );
+
+  const xmlPrefixRebind = `<Root>
+    <ns:A xmlns:ns="http://one.example">1</ns:A>
+    <ns:B xmlns:ns="http://two.example">2</ns:B>
+  </Root>`;
+  const resPrefixRebind = await generateXsdFromXml(xmlPrefixRebind);
+  assert('Prefix Rebinding (C5b)', 'Generation succeeds with unique schema prefixes', resPrefixRebind.success, resPrefixRebind.error?.message);
+  assert(
+    'Prefix Rebinding (C5b)',
+    'Generates two distinct companion schemas without duplicate xmlns attribute',
+    Object.keys(resPrefixRebind.schemaSet || {}).length === 2
+  );
+
+  const xmlNestedForeign = `<Root xmlns="urn:root" xmlns:ext="urn:ext" xmlns:sub="urn:sub">
+    <ext:Box><sub:Tag>A</sub:Tag></ext:Box>
+    <ext:Box flag="true"><sub:Tag>B</sub:Tag></ext:Box>
+  </Root>`;
+  const resNestedForeign = await generateXsdFromXml(xmlNestedForeign);
+  assert('Nested Foreign Merge (C3)', 'Generation succeeds', resNestedForeign.success, resNestedForeign.error?.message);
+  const extCompanion = resNestedForeign.schemaSet?.['urn:ext']?.xsd || '';
+  assert(
+    'Nested Foreign Merge (C3)',
+    'Companion schema ext.xsd declares sub namespace & imports urn:sub',
+    extCompanion.includes('xmlns:sub="urn:sub"') && extCompanion.includes('namespace="urn:sub"')
+  );
+  assert(
+    'Nested Foreign Merge (C3)',
+    'Merged ext:Box preserves optional attribute flag from 2nd occurrence',
+    extCompanion.includes('name="flag"') && extCompanion.includes('use="optional"')
+  );
+
+  const xmlXsPrefixCollision = `<xs:Payload xmlns:xs="urn:custom:xs"><xs:Name>OK</xs:Name></xs:Payload>`;
+  const resXsPrefixCollision = await generateXsdFromXml(xmlXsPrefixCollision);
+  assert('Prefix xs Collision (H6)', 'Auto-resolves XSD prefix to avoid xmlns:xs clash', resXsPrefixCollision.success, resXsPrefixCollision.error?.message);
+  assert(
+    'Prefix xs Collision (H6)',
+    'Uses xsd:schema instead of clashing xs:schema',
+    resXsPrefixCollision.xsd.includes('<xsd:schema') && resXsPrefixCollision.xsd.includes('xmlns:xs="urn:custom:xs"')
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 19. SCC Order Conflict + Repeated Child Preserves Mandatory Siblings (C6)
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlOrderRepeat = `<Batch>
+    <Header>H1</Header>
+    <Line>L1</Line>
+    <Note>N1</Note>
+    <Line>L2</Line>
+    <Footer>F1</Footer>
+  </Batch>`;
+  const resOrderRepeat = await generateXsdFromXml(xmlOrderRepeat);
+  assert('SCC Partial Choice (C6)', 'Generation succeeds', resOrderRepeat.success, resOrderRepeat.error?.message);
+  assert(
+    'SCC Partial Choice (C6)',
+    'Keeps Header and Footer mandatory (minOccurs="1") outside choice',
+    /<xs:element[^>]*name="Header"[^>]*minOccurs="1"/.test(resOrderRepeat.xsd) &&
+      /<xs:element[^>]*name="Footer"[^>]*minOccurs="1"/.test(resOrderRepeat.xsd)
+  );
+  assert(
+    'SCC Partial Choice (C6)',
+    'Rejects payload missing mandatory Header',
+    !validateAgainstXsd(xmlOrderRepeat.replace('<Header>H1</Header>', ''), resOrderRepeat.xsd).isValid
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 20. Comment Concat (H4), xsi:nil="1" (H3), Self-Recursion (H5), DTD Guard (M2)
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlSplitComment = `<Root><Val>10 <!-- split --> 20</Val></Root>`;
+  const resSplitComment = await generateXsdFromXml(xmlSplitComment);
+  assert(
+    'Comment Chunk Trim (H4)',
+    'Does not join "10" and "20" across comment into xs:integer',
+    /<xs:element[^>]*name="Val"[^>]*type="xs:string"/.test(resSplitComment.xsd)
+  );
+
+  const xmlCustomXsi = `<Doc xmlns:nsi="http://www.w3.org/2001/XMLSchema-instance" nsi:noNamespaceSchemaLocation="x.xsd"><Opt nsi:nil="1"/></Doc>`;
+  const resCustomXsi = await generateXsdFromXml(xmlCustomXsi);
+  assert('Custom XSI Prefix (H3)', 'Generation succeeds without bogus nsi companion schema', resCustomXsi.success && Object.keys(resCustomXsi.schemaSet || {}).length === 0);
+  assert('Custom XSI Prefix (H3)', 'Recognizes nsi:nil="1" as nillable="true"', /<xs:element[^>]*name="Opt"[^>]*nillable="true"/.test(resCustomXsi.xsd));
+
+  const xmlRecursiveBom = `<BomNode id="1">
+    <Name>Top Assembly</Name>
+    <BomNode id="2">
+      <Name>Sub Assembly</Name>
+    </BomNode>
+  </BomNode>`;
+  const resRecursiveBom = await generateXsdFromXml(xmlRecursiveBom);
+  assert('Self-Recursive BOM (H5)', 'Generation succeeds', resRecursiveBom.success, resRecursiveBom.error?.message);
+  const threeLevelBom = `<BomNode id="1"><Name>L1</Name><BomNode id="2"><Name>L2</Name><BomNode id="3"><Name>L3</Name></BomNode></BomNode></BomNode>`;
+  assert(
+    'Self-Recursive BOM (H5)',
+    'Validates deeper 3-level nested recursion beyond 2-level sample',
+    validateAgainstXsd(threeLevelBom, resRecursiveBom.xsd).isValid
+  );
+
+  const resVenetian = await generateXsdFromXml(SAMPLE_SAP_PURCHASE_ORDER_XML, { designPattern: 'venetian-blind' });
+  assert(
+    'Venetian Blind Option',
+    'Generates reusable named <xs:complexType name="..."> definitions',
+    resVenetian.success && resVenetian.xsd.includes('<xs:complexType name=') && validateAgainstXsd(SAMPLE_SAP_PURCHASE_ORDER_XML, resVenetian.xsd).isValid
+  );
+
+  const xmlDtdBomb = `<!DOCTYPE lolz [<!ENTITY lol "lol">]><root>&lol;</root>`;
+  const resDtdBomb = await generateXsdFromXml(xmlDtdBomb);
+  assert(
+    'DTD Entity Security (M2)',
+    'Rejects <!ENTITY declarations by default',
+    !resDtdBomb.success && resDtdBomb.error?.code === 'ERR_DTD_ENTITY_BLOCKED'
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 21. Enterprise SAP RFC + Multi-NS + UPA-Safe Ordered Choice Sequences
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlEnterpriseTorture = `<?xml version="1.0" encoding="UTF-8"?>
+<ns0:PurchaseOrder
+    xmlns:ns0="urn:sap-com:document:sap:rfc:functions"
+    xmlns:ext="urn:example:extensions"
+    xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
+    <EBELN>00004500019283</EBELN>
+    <BUKRS>0001</BUKRS>
+    <CreationDate>2026-02-28</CreationDate>
+    <NetAmount currency="EUR">1250.50</NetAmount>
+    <TaxNumber>001234567</TaxNumber>
+    <BankAccount>000012345678</BankAccount>
+    <Items>
+        <Item>
+            <ItemNumber>00010</ItemNumber>
+            <MaterialNumber>000000000000471100</MaterialNumber>
+            <SerialNumber>SERIAL-001</SerialNumber>
+            <SerialNumber>SERIAL-002</SerialNumber>
+            <Discount>10</Discount>
+            <Description>First item</Description>
+        </Item>
+        <Item>
+            <MaterialNumber>000000000000471101</MaterialNumber>
+            <ItemNumber>00020</ItemNumber>
+            <Discount/>
+            <SerialNumber>SERIAL-003</SerialNumber>
+            <Description>Second item</Description>
+        </Item>
+    </Items>
+    <DeliveryInfo>
+        <DeliveryDate>2026-03-15</DeliveryDate>
+        <DeliveryDate xsi:nil="1"/>
+    </DeliveryInfo>
+    <ext:Metadata>
+        <ext:SourceSystem>ERP</ext:SourceSystem>
+        <Tracking xmlns="urn:carrier:tracking">
+            <Code>TRK-001</Code>
+            <ext:Carrier>BlueDart</ext:Carrier>
+        </Tracking>
+    </ext:Metadata>
+    <Legacy xmlns="urn:legacy:purchase-order">
+        <Reference>REF-001</Reference>
+    </Legacy>
+    <ns0:ExternalReference xmlns:ns0="urn:external:reference">EXT-001</ns0:ExternalReference>
+</ns0:PurchaseOrder>`;
+
+  const resTorture = await generateXsdFromXml(xmlEnterpriseTorture, {
+    designPattern: 'venetian-blind',
+    schemaPrefix: 'xsd',
+  });
+  assert('Enterprise Torture Payload', 'Venetian Blind + xsd prefix succeeds', resTorture.success, resTorture.error?.message);
+  assert(
+    'Enterprise Torture Payload',
+    'Generates NetAmountType for simpleContent in Venetian Blind mode',
+    resTorture.xsd.includes('<xsd:complexType name="NetAmountType">')
+  );
+  assert(
+    'Enterprise Torture Payload',
+    'Main schema omits unused indirect ns1 (urn:carrier:tracking) import',
+    !resTorture.xsd.includes('namespace="urn:carrier:tracking"')
+  );
+  assert(
+    'Enterprise Torture Payload',
+    'Warns about circular cross-namespace import ext.xsd <-> ns1.xsd',
+    (resTorture.warnings || []).some((w) => w.includes('Circular cross-namespace import'))
+  );
+
+  // Strict negative tests proving ItemNumber/MaterialNumber and SerialNumber/Discount enforce pairing
+  const badMissingMaterial = xmlEnterpriseTorture.replace('<MaterialNumber>000000000000471100</MaterialNumber>', '');
+  assert(
+    'Enterprise Torture Negative',
+    'Rejects Item missing MaterialNumber inside ordered choice sequence',
+    !validateAgainstXsd(badMissingMaterial, resTorture.xsd, resTorture.schemaSet).isValid
+  );
+
+  const badMissingDiscount = xmlEnterpriseTorture.replace('<Discount>10</Discount>', '');
+  assert(
+    'Enterprise Torture Negative',
+    'Rejects Item missing Discount inside ordered choice sequence',
+    !validateAgainstXsd(badMissingDiscount, resTorture.xsd, resTorture.schemaSet).isValid
+  );
+
+  const badDoubleDiscount = xmlEnterpriseTorture.replace('<Discount>10</Discount>', '<Discount>10</Discount><Discount>20</Discount>');
+  assert(
+    'Enterprise Torture Negative',
+    'Rejects Item with duplicate Discount (> maxOccurs=1)',
+    !validateAgainstXsd(badDoubleDiscount, resTorture.xsd, resTorture.schemaSet).isValid
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 22. Payroll Multi-Employee Order Conflict & Nillable Strategy
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlPayroll = `<?xml version="1.0" encoding="UTF-8"?>
+<Payroll>
+    <PayrollID>00007891</PayrollID>
+    <CompanyCode>0001</CompanyCode>
+    <PayPeriod>2026-11-30</PayPeriod>
+    <Currency>INR</Currency>
+    <Employees>
+        <Employee>
+            <EmployeeID>000100</EmployeeID>
+            <DepartmentCode>IT01</DepartmentCode>
+            <BasicSalary>45000.00</BasicSalary>
+            <Allowance>5000.00</Allowance>
+            <Allowance>2500.00</Allowance>
+            <TaxAmount>4500.00</TaxAmount>
+            <Remarks>Senior Developer</Remarks>
+        </Employee>
+        <Employee>
+            <DepartmentCode>HR02</DepartmentCode>
+            <EmployeeID>000101</EmployeeID>
+            <TaxAmount/>
+            <Remarks>HR Executive</Remarks>
+            <BasicSalary>35000.00</BasicSalary>
+            <Allowance>3000.00</Allowance>
+        </Employee>
+        <Employee>
+            <EmployeeID>000102</EmployeeID>
+            <DepartmentCode>FIN03</DepartmentCode>
+            <BasicSalary>52000.00</BasicSalary>
+            <TaxAmount>5200.00</TaxAmount>
+            <Remarks/>
+            <Allowance>4000.00</Allowance>
+        </Employee>
+    </Employees>
+</Payroll>`;
+
+  const resPayrollDefault = await generateXsdFromXml(xmlPayroll);
+  assert('Payroll Payload', 'Default Widen to String mode succeeds', resPayrollDefault.success, resPayrollDefault.error?.message);
+  assert(
+    'Payroll Payload',
+    'Original XML passes in Widen to String mode with factored prefix trie',
+    /<xs:element[^>]*name="TaxAmount"[^>]*type="xs:string"/.test(resPayrollDefault.xsd) &&
+      validateAgainstXsd(xmlPayroll, resPayrollDefault.xsd).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects missing DepartmentCode',
+    !validateAgainstXsd(xmlPayroll.replace('<DepartmentCode>IT01</DepartmentCode>', ''), resPayrollDefault.xsd).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects missing BasicSalary',
+    !validateAgainstXsd(xmlPayroll.replace('<BasicSalary>45000.00</BasicSalary>', ''), resPayrollDefault.xsd).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects missing TaxAmount',
+    !validateAgainstXsd(xmlPayroll.replace('<TaxAmount>5200.00</TaxAmount>', ''), resPayrollDefault.xsd).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects missing Remarks',
+    !validateAgainstXsd(xmlPayroll.replace('<Remarks>Senior Developer</Remarks>', ''), resPayrollDefault.xsd).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects missing Allowance',
+    !validateAgainstXsd(xmlPayroll.replace('<Allowance>3000.00</Allowance>', ''), resPayrollDefault.xsd).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects duplicate BasicSalary',
+    !validateAgainstXsd(
+      xmlPayroll.replace('<BasicSalary>45000.00</BasicSalary>', '<BasicSalary>45000.00</BasicSalary><BasicSalary>1.00</BasicSalary>'),
+      resPayrollDefault.xsd
+    ).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Rejects duplicate TaxAmount',
+    !validateAgainstXsd(
+      xmlPayroll.replace('<TaxAmount>5200.00</TaxAmount>', '<TaxAmount>5200.00</TaxAmount><TaxAmount>1.00</TaxAmount>'),
+      resPayrollDefault.xsd
+    ).isValid
+  );
+  assert(
+    'Payroll Factored Constraints',
+    'Permits repeatable Allowance in later employees too',
+    validateAgainstXsd(
+      xmlPayroll.replace('<Allowance>4000.00</Allowance>', '<Allowance>4000.00</Allowance><Allowance>1500.00</Allowance>'),
+      resPayrollDefault.xsd
+    ).isValid
+  );
+
+  const resPayrollNil = await generateXsdFromXml(xmlPayroll, { emptyElementStrategy: 'nillable' });
+  assert('Payroll Nillable Strategy', 'Keep Type + nillable="true" generates valid XSD with advisory', resPayrollNil.success, resPayrollNil.error?.message);
+  assert(
+    'Payroll Nillable Strategy',
+    'Preserves xs:decimal with nillable="true" on TaxAmount',
+    /<xs:element[^>]*name="TaxAmount"[^>]*type="xs:decimal"[^>]*nillable="true"/.test(resPayrollNil.xsd)
+  );
+  assert(
+    'Payroll Nillable Strategy',
+    'Original XML with ordinary empty <TaxAmount/> FAILS strict validation against nillable decimal XSD',
+    !validateAgainstXsd(xmlPayroll, resPayrollNil.xsd).isValid
+  );
+  const xmlPayrollWithXsiNil = xmlPayroll
+    .replace('<Payroll>', '<Payroll xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">')
+    .replace('<TaxAmount/>', '<TaxAmount xsi:nil="true"/>');
+  assert(
+    'Payroll Nillable Strategy',
+    'Equivalent XML with <TaxAmount xsi:nil="true"/> PASSES strict validation against nillable decimal XSD',
+    validateAgainstXsd(xmlPayrollWithXsiNil, resPayrollNil.xsd).isValid
+  );
+
+  // ───────────────────────────────────────────────────────────────────────────
+  // 23. Inventory Dispatch Acceptance & Severity Classification (Info vs Warning)
+  // ───────────────────────────────────────────────────────────────────────────
+  const xmlDispatch = `<?xml version="1.0" encoding="UTF-8"?>
+<DispatchNote>
+  <DispatchID>DSP-2026-001</DispatchID>
+  <DispatchDate>2026-12-01</DispatchDate>
+  <Lines>
+    <Line>
+      <LineNumber>00010</LineNumber>
+      <ProductCode>MAT-100</ProductCode>
+      <Quantity>10.50</Quantity>
+      <BatchCode>B01</BatchCode>
+      <SerialNumber>SN-1</SerialNumber>
+      <SerialNumber>SN-2</SerialNumber>
+      <Notes>Urgent</Notes>
+    </Line>
+    <Line>
+      <ProductCode>MAT-200</ProductCode>
+      <LineNumber>00020</LineNumber>
+      <BatchCode>B02</BatchCode>
+      <Notes>Standard</Notes>
+      <Quantity>5.00</Quantity>
+      <SerialNumber>SN-3</SerialNumber>
+    </Line>
+    <Line>
+      <LineNumber>00030</LineNumber>
+      <ProductCode>MAT-300</ProductCode>
+      <Quantity>2.00</Quantity>
+      <Notes>Fragile</Notes>
+      <BatchCode>B03</BatchCode>
+      <SerialNumber>SN-4</SerialNumber>
+    </Line>
+    <Line>
+      <LineNumber>00040</LineNumber>
+      <ProductCode>MAT-400</ProductCode>
+      <Quantity>1.00</Quantity>
+      <BatchCode>B04</BatchCode>
+      <SerialNumber>SN-5</SerialNumber>
+      <Notes>Handle with care</Notes>
+    </Line>
+  </Lines>
+</DispatchNote>`;
+
+  const resDispatch = await generateXsdFromXml(xmlDispatch);
+  assert('Dispatch Acceptance', 'Generation succeeds', resDispatch.success, resDispatch.error?.message);
+  assert(
+    'Dispatch Acceptance',
+    'Handled ordering advisories are classified strictly as info (zero false warnings)',
+    (resDispatch.advisories || []).length >= 2 &&
+      (resDispatch.advisories || []).every((a) => a.severity === 'info')
+  );
+  assert(
+    'Dispatch Acceptance',
+    'Rejects missing BatchCode under factored line group',
+    !validateAgainstXsd(xmlDispatch.replace('<BatchCode>B01</BatchCode>', ''), resDispatch.xsd).isValid
+  );
+  assert(
+    'Dispatch Acceptance',
+    'Rejects duplicate Quantity under factored line group',
+    !validateAgainstXsd(xmlDispatch.replace('<Quantity>5.00</Quantity>', '<Quantity>5.00</Quantity><Quantity>6.00</Quantity>'), resDispatch.xsd).isValid
+  );
+  assert(
+    'Advisory Classification',
+    'Payroll widened TaxAmount emits warning severity while ordering emits info severity',
+    (resPayrollDefault.advisories || []).some((a) => a.code === 'WARN_TYPE_WIDENED_TO_STRING' && a.severity === 'warning') &&
+      (resPayrollDefault.advisories || []).some((a) => a.code === 'INFO_FACTORED_FIELD_ORDER' && a.severity === 'info')
+  );
+  assert(
+    'Advisory Classification',
+    'Payroll nillable emits WARN_NILLABLE_STRICT_XSI warning',
+    (resPayrollNil.advisories || []).some((a) => a.code === 'WARN_NILLABLE_STRICT_XSI' && a.severity === 'warning')
+  );
+  assert(
+    'Advisory Classification',
+    'Multi-NS SAP torture payload emits both INFO_MULTI_NAMESPACE_HANDLED and INFO_SAP_UNQUALIFIED_FORM',
+    (resTorture.advisories || []).some((a) => a.code === 'INFO_MULTI_NAMESPACE_HANDLED' && a.severity === 'info') &&
+      (resTorture.advisories || []).some((a) => a.code === 'INFO_SAP_UNQUALIFIED_FORM' && a.severity === 'info') &&
+      (resTorture.advisories || []).some((a) => a.code === 'WARN_CIRCULAR_NS_IMPORT' && a.severity === 'warning')
   );
 
   const durationMs = Math.round(performance.now() - startTime);

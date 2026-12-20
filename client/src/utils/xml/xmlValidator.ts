@@ -100,20 +100,39 @@ export interface XsdValidationResult {
   warnings: string[];
 }
 
+let cachedLineStartsXml: string | null = null;
+let cachedLineStarts: number[] = [0];
+
+function getLineStarts(xml: string): number[] {
+  if (cachedLineStartsXml === xml) return cachedLineStarts;
+  const starts: number[] = [0];
+  let idx = xml.indexOf('\n');
+  while (idx !== -1) {
+    starts.push(idx + 1);
+    idx = xml.indexOf('\n', idx + 1);
+  }
+  cachedLineStartsXml = xml;
+  cachedLineStarts = starts;
+  return starts;
+}
+
 export function offsetToLineCol(
   xml: string,
   offset: number
 ): { line: number; column: number } {
-  let line = 1;
-  let lineStart = 0;
   const target = Math.min(Math.max(0, offset), xml.length);
-  for (let i = 0; i < target; i++) {
-    if (xml[i] === '\n') {
-      line++;
-      lineStart = i + 1;
+  const starts = getLineStarts(xml);
+  let lo = 0;
+  let hi = starts.length - 1;
+  while (lo < hi) {
+    const mid = (lo + hi + 1) >> 1;
+    if (starts[mid] <= target) {
+      lo = mid;
+    } else {
+      hi = mid - 1;
     }
   }
-  return { line, column: Math.max(1, target - lineStart + 1) };
+  return { line: lo + 1, column: Math.max(1, target - starts[lo] + 1) };
 }
 
 export function generateSnippet(
@@ -2283,10 +2302,21 @@ interface XsdElementDecl {
   prefix?: string;
   namespaceURI?: string;
   nillable?: boolean;
+  form?: 'qualified' | 'unqualified';
+  choiceGroupId?: number;
+  choiceGroupMinOccurs?: number;
+  choiceGroupMaxOccurs?: number;
+  choiceBranchIndex?: number;
+  choiceParticleTree?: XsdParticleNode;
   isAny?: boolean;
   anyNamespace?: string;
   processContents?: string;
 }
+
+type XsdParticleNode =
+  | { kind: 'element'; decl: XsdElementDecl }
+  | { kind: 'sequence'; items: XsdParticleNode[]; minOccurs: number; maxOccurs: number }
+  | { kind: 'choice'; items: XsdParticleNode[]; minOccurs: number; maxOccurs: number };
 
 /** Internal representation of an attribute declaration */
 interface XsdAttributeDecl {
@@ -2439,31 +2469,67 @@ function parseSimpleType(el: Element, name: string): XsdSimpleTypeDef {
   return { kind: 'simple', name, baseType, facets };
 }
 
+function parseSingleXsdElementDecl(child: Element, docNsMap?: Map<string, string>): XsdElementDecl {
+  const ref = child.getAttribute('ref') || '';
+  const rawName = child.getAttribute('name') || (ref ? localName(ref) : '');
+  const prefix = ref && ref.includes(':') ? ref.split(':')[0] : undefined;
+  const ns = prefix ? (docNsMap?.get(prefix) || undefined) : undefined;
+  const eType = resolveTypeRef(child.getAttribute('type') || '');
+  const minO = parseInt(child.getAttribute('minOccurs') ?? '1', 10);
+  const maxOStr = child.getAttribute('maxOccurs') ?? '1';
+  const maxO = maxOStr === 'unbounded' ? -1 : parseInt(maxOStr, 10);
+  const formAttr = child.getAttribute('form');
+  return {
+    name: rawName,
+    type: eType,
+    minOccurs: minO,
+    maxOccurs: maxO,
+    isRef: !!ref,
+    ref: ref || undefined,
+    prefix,
+    namespaceURI: ns,
+    nillable: child.getAttribute('nillable') === 'true',
+    form: formAttr === 'qualified' || formAttr === 'unqualified' ? formAttr : undefined,
+  };
+}
+
+function parseParticleTree(el: Element, docNsMap?: Map<string, string>): XsdParticleNode {
+  const kindLocal = localName(el.nodeName) === 'choice' ? 'choice' : 'sequence';
+  const minO = parseInt(el.getAttribute('minOccurs') ?? '1', 10);
+  const maxOStr = el.getAttribute('maxOccurs') ?? '1';
+  const maxO = maxOStr === 'unbounded' ? -1 : parseInt(maxOStr, 10);
+  const items: XsdParticleNode[] = [];
+  for (const child of getElementChildren(el)) {
+    const cLocal = localName(child.nodeName);
+    if (cLocal === 'element') {
+      items.push({ kind: 'element', decl: parseSingleXsdElementDecl(child, docNsMap) });
+    } else if (cLocal === 'sequence' || cLocal === 'choice') {
+      items.push(parseParticleTree(child, docNsMap));
+    }
+  }
+  return { kind: kindLocal, items, minOccurs: minO, maxOccurs: maxO };
+}
+
 /** Parse elements from a compositor (sequence/choice/all) */
-function parseCompositorElements(compositorEl: Element, docNsMap?: Map<string, string>): XsdElementDecl[] {
+function parseCompositorElements(
+  compositorEl: Element,
+  docNsMap?: Map<string, string>,
+  groupCounter: { value: number } = { value: 0 },
+  inheritedGroup?: { id: number; minOccurs: number; maxOccurs: number; branchIdx: number; tree?: XsdParticleNode }
+): XsdElementDecl[] {
   const elements: XsdElementDecl[] = [];
   for (const child of getElementChildren(compositorEl)) {
     const childLocal = localName(child.nodeName);
     if (childLocal === 'element') {
-      const ref = child.getAttribute('ref') || '';
-      const rawName = child.getAttribute('name') || (ref ? localName(ref) : '');
-      const prefix = ref && ref.includes(':') ? ref.split(':')[0] : undefined;
-      const ns = prefix ? (docNsMap?.get(prefix) || undefined) : undefined;
-      const eType = resolveTypeRef(child.getAttribute('type') || '');
-      const minO = parseInt(child.getAttribute('minOccurs') ?? '1', 10);
-      const maxOStr = child.getAttribute('maxOccurs') ?? '1';
-      const maxO = maxOStr === 'unbounded' ? -1 : parseInt(maxOStr, 10);
-      elements.push({
-        name: rawName,
-        type: eType,
-        minOccurs: minO,
-        maxOccurs: maxO,
-        isRef: !!ref,
-        ref: ref || undefined,
-        prefix,
-        namespaceURI: ns,
-        nillable: child.getAttribute('nillable') === 'true',
-      });
+      const decl = parseSingleXsdElementDecl(child, docNsMap);
+      if (inheritedGroup) {
+        decl.choiceGroupId = inheritedGroup.id;
+        decl.choiceGroupMinOccurs = inheritedGroup.minOccurs;
+        decl.choiceGroupMaxOccurs = inheritedGroup.maxOccurs;
+        decl.choiceBranchIndex = inheritedGroup.branchIdx;
+        if (inheritedGroup.tree) decl.choiceParticleTree = inheritedGroup.tree;
+      }
+      elements.push(decl);
     } else if (childLocal === 'any') {
       const anyNs = child.getAttribute('namespace') || '##any';
       const pc = child.getAttribute('processContents') || 'strict';
@@ -2480,9 +2546,43 @@ function parseCompositorElements(compositorEl: Element, docNsMap?: Map<string, s
         anyNamespace: anyNs,
         processContents: pc,
       });
-    } else if (childLocal === 'sequence' || childLocal === 'choice' || childLocal === 'all') {
+    } else if (childLocal === 'choice') {
+      const groupId = inheritedGroup ? inheritedGroup.id : ++groupCounter.value;
+      const cMin = parseInt(child.getAttribute('minOccurs') ?? '1', 10);
+      const cMaxStr = child.getAttribute('maxOccurs') ?? '1';
+      const cMax = cMaxStr === 'unbounded' ? -1 : parseInt(cMaxStr, 10);
+      const childEls = getElementChildren(child);
+      const hasSeqBranches = childEls.some((c) => localName(c.nodeName) === 'sequence');
+      if (hasSeqBranches) {
+        const tree = inheritedGroup ? undefined : parseParticleTree(child, docNsMap);
+        let branchIdx = 0;
+        for (const ch of childEls) {
+          if (localName(ch.nodeName) === 'sequence') {
+            const branchItems = parseCompositorElements(ch, docNsMap, groupCounter, {
+              id: groupId,
+              minOccurs: inheritedGroup ? inheritedGroup.minOccurs : cMin,
+              maxOccurs: inheritedGroup ? inheritedGroup.maxOccurs : cMax,
+              branchIdx,
+              tree: branchIdx === 0 ? tree : undefined,
+            });
+            elements.push(...branchItems);
+            branchIdx++;
+          }
+        }
+      } else {
+        const nested = parseCompositorElements(child, docNsMap, groupCounter, inheritedGroup);
+        for (const item of nested) {
+          if (item.choiceGroupId === undefined) {
+            item.choiceGroupId = groupId;
+            item.choiceGroupMinOccurs = cMin;
+            item.choiceGroupMaxOccurs = cMax;
+          }
+          elements.push(item);
+        }
+      }
+    } else if (childLocal === 'sequence' || childLocal === 'all') {
       // Nested compositor: flatten elements for validation
-      elements.push(...parseCompositorElements(child, docNsMap));
+      elements.push(...parseCompositorElements(child, docNsMap, groupCounter, inheritedGroup));
     }
   }
   return elements;
@@ -2507,9 +2607,31 @@ function parseComplexType(
       const minO = parseInt(compEl.getAttribute('minOccurs') ?? '1', 10);
       const maxOStr = compEl.getAttribute('maxOccurs') ?? '1';
       const maxO = maxOStr === 'unbounded' ? -1 : parseInt(maxOStr, 10);
+      let parsedEls: XsdElementDecl[];
+      if (compName === 'choice' && xsdChildren(compEl, 'sequence').length > 0) {
+        const tree = parseParticleTree(compEl, docNsMap);
+        parsedEls = [];
+        const gc = { value: 0 };
+        let branchIdx = 0;
+        for (const ch of getElementChildren(compEl)) {
+          if (localName(ch.nodeName) === 'sequence') {
+            const branchItems = parseCompositorElements(ch, docNsMap, gc, {
+              id: 0,
+              minOccurs: minO,
+              maxOccurs: maxO,
+              branchIdx,
+              tree: branchIdx === 0 ? tree : undefined,
+            });
+            parsedEls.push(...branchItems);
+            branchIdx++;
+          }
+        }
+      } else {
+        parsedEls = parseCompositorElements(compEl, docNsMap);
+      }
       compositor = {
         kind: compName,
-        elements: parseCompositorElements(compEl, docNsMap),
+        elements: parsedEls,
         minOccurs: minO,
         maxOccurs: maxO,
       };
@@ -2778,6 +2900,50 @@ function compileXsdSchema(xsdDoc: Document, additionalDocs: Document[] = []): Co
   return { targetNamespace, elementFormDefault, types, topElements, identityConstraints, imports, namespaces: docNsMap };
 }
 
+const XSI_NS = 'http://www.w3.org/2001/XMLSchema-instance';
+
+function isCalendarDateValid(year: number, month: number, day: number): boolean {
+  if (month < 1 || month > 12 || day < 1) return false;
+  const isLeap = (year % 4 === 0 && year % 100 !== 0) || year % 400 === 0;
+  const daysInMonth = [31, isLeap ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  return day <= daysInMonth[month - 1];
+}
+
+function getXsiNilValue(el: Element): string | null {
+  if (el.getAttributeNS) {
+    const nsVal = el.getAttributeNS(XSI_NS, 'nil');
+    if (nsVal !== null && nsVal !== '') return nsVal.trim();
+  }
+  if (el.hasAttribute('xsi:nil')) {
+    return (el.getAttribute('xsi:nil') || '').trim();
+  }
+  for (const attr of Array.from(el.attributes || [])) {
+    if (
+      (attr.localName === 'nil' || attr.name.split(':').pop() === 'nil') &&
+      (attr.namespaceURI === XSI_NS || attr.prefix === 'xsi')
+    ) {
+      return attr.value.trim();
+    }
+  }
+  return null;
+}
+
+function isXsiNilTrue(el: Element): boolean {
+  const v = getXsiNilValue(el);
+  return v === 'true' || v === '1';
+}
+
+function isStrictEmptyDisallowedType(typeName: string): boolean {
+  const t = typeName.toLowerCase();
+  return [
+    'integer', 'int', 'long', 'short', 'byte',
+    'nonnegativeinteger', 'positiveinteger', 'negativeinteger', 'nonpositiveinteger',
+    'unsignedint', 'unsignedlong', 'unsignedshort', 'unsignedbyte',
+    'decimal', 'float', 'double',
+    'date', 'datetime', 'time', 'boolean',
+  ].includes(t);
+}
+
 /** Validate a value against XSD built-in types */
 function validateXsdBuiltinType(
   value: string,
@@ -2804,19 +2970,31 @@ function validateXsdBuiltinType(
       suggestion: `Provide a valid decimal/float value (e.g. 19.99) for <${elementName}>.`,
     };
   }
-  if ((t === 'date') && !/^\d{4}-\d{2}-\d{2}$/.test(value)) {
-    return {
-      message: `Type mismatch for <${elementName}>: expected ISO Date (YYYY-MM-DD), but found '${value}'.`,
-      category: 'schema-violation',
-      suggestion: `Format the date as YYYY-MM-DD (e.g. 2026-10-11) for <${elementName}>.`,
-    };
+  if (t === 'date') {
+    const m = value.match(/^(\d{4})-(\d{2})-(\d{2})(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?$/);
+    if (!m || !isCalendarDateValid(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10))) {
+      return {
+        message: `Type mismatch for <${elementName}>: expected valid ISO Date (YYYY-MM-DD), but found '${value}'.`,
+        category: 'schema-violation',
+        suggestion: `Format the date as YYYY-MM-DD (e.g. 2026-10-11) for <${elementName}>.`,
+      };
+    }
   }
-  if ((t === 'datetime') && !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}/.test(value)) {
-    return {
-      message: `Type mismatch for <${elementName}>: expected ISO DateTime, but found '${value}'.`,
-      category: 'schema-violation',
-      suggestion: `Format as YYYY-MM-DDTHH:MM:SS (e.g. 2026-10-11T08:30:00Z) for <${elementName}>.`,
-    };
+  if (t === 'datetime') {
+    const m = value.match(/^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2}):(\d{2})(?:\.\d+)?(Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)?$/);
+    if (
+      !m ||
+      !isCalendarDateValid(parseInt(m[1], 10), parseInt(m[2], 10), parseInt(m[3], 10)) ||
+      parseInt(m[4], 10) > 23 ||
+      parseInt(m[5], 10) > 59 ||
+      parseInt(m[6], 10) > 59
+    ) {
+      return {
+        message: `Type mismatch for <${elementName}>: expected valid ISO DateTime, but found '${value}'.`,
+        category: 'schema-violation',
+        suggestion: `Format as YYYY-MM-DDTHH:MM:SS (e.g. 2026-10-11T08:30:00Z) for <${elementName}>.`,
+      };
+    }
   }
   if ((t === 'time') && !/^\d{2}:\d{2}:\d{2}/.test(value)) {
     return {
@@ -3144,9 +3322,28 @@ export function validateAgainstXsd(
     if (!typeDef) {
       // It's likely a built-in type — validate text content
       const val = (xmlEl.textContent || '').trim();
+      const nilled = isXsiNilTrue(xmlEl);
+      if (nilled) {
+        if (val || getElementChildren(xmlEl).length > 0) {
+          errors.push({
+            message: `Element <${elLocal}> at ${currentPath} has xsi:nil="true" so it must be empty.`,
+            category: 'schema-violation',
+            code: 'ERR_XSD_NIL_NOT_EMPTY',
+            suggestion: `Remove text and child elements inside nilled element <${elLocal}>.`,
+          });
+        }
+        return;
+      }
       if (val) {
         const typeErr = validateXsdBuiltinType(val, typeName, elLocal);
         if (typeErr) errors.push({ ...typeErr, code: 'ERR_XSD_TYPE_MISMATCH' });
+      } else if (getElementChildren(xmlEl).length === 0 && isStrictEmptyDisallowedType(typeName)) {
+        errors.push({
+          message: `Type mismatch for <${elLocal}> at ${currentPath}: empty value is invalid for type '${typeName}' unless nillable="true" with xsi:nil="true".`,
+          category: 'schema-violation',
+          code: 'ERR_XSD_EMPTY_TYPED',
+          suggestion: `Provide a valid '${typeName}' value or widen schema type to 'xs:string'.`,
+        });
       }
       return;
     }
@@ -3154,11 +3351,30 @@ export function validateAgainstXsd(
     // Simple type validation
     if (typeDef.kind === 'simple') {
       const val = (xmlEl.textContent || '').trim();
+      const nilled = isXsiNilTrue(xmlEl);
+      if (nilled) {
+        if (val || getElementChildren(xmlEl).length > 0) {
+          errors.push({
+            message: `Element <${elLocal}> at ${currentPath} has xsi:nil="true" so it must be empty.`,
+            category: 'schema-violation',
+            code: 'ERR_XSD_NIL_NOT_EMPTY',
+            suggestion: `Remove text and child elements inside nilled element <${elLocal}>.`,
+          });
+        }
+        return;
+      }
       if (val) {
         const facetErrs = validateSimpleTypeFacets(val, typeDef, elLocal);
         for (const fe of facetErrs) {
           errors.push({ ...fe, code: 'ERR_XSD_FACET_VIOLATION' });
         }
+      } else if (getElementChildren(xmlEl).length === 0 && isStrictEmptyDisallowedType(typeDef.baseType)) {
+        errors.push({
+          message: `Type mismatch for <${elLocal}> at ${currentPath}: empty value is invalid for base type '${typeDef.baseType}'.`,
+          category: 'schema-violation',
+          code: 'ERR_XSD_EMPTY_TYPED',
+          suggestion: `Provide a valid '${typeDef.baseType}' value for <${elLocal}>.`,
+        });
       }
       // Simple type elements should not have child elements
       if (getElementChildren(xmlEl).length > 0) {
@@ -3281,11 +3497,12 @@ export function validateAgainstXsd(
               ? typeDef.elementFormDefault
               : schema.elementFormDefault;
 
-          if (currentDocElementFormDefault === 'qualified' && currentDocTargetNs) {
-            if (childNs && childNs !== currentDocTargetNs) return false;
+          const effectiveForm = elDecl.form || currentDocElementFormDefault;
+          if (effectiveForm === 'qualified' && currentDocTargetNs) {
+            if (!childNs || childNs !== currentDocTargetNs) return false;
           } else {
-            // In unqualified/no-namespace schema: elements with foreign namespace must not match unqualified declaration
-            if (childNs && childNs !== (currentDocTargetNs || '')) return false;
+            // In unqualified/no-namespace schema: local element must have no namespace
+            if (childNs) return false;
           }
           return true;
         }
@@ -3303,14 +3520,54 @@ export function validateAgainstXsd(
         }
 
         // Check cardinality (minOccurs / maxOccurs)
+        const nestedChoiceGroups = new Map<
+          number,
+          {
+            minOccurs: number;
+            maxOccurs: number;
+            decls: XsdElementDecl[];
+            branches: Map<number, XsdElementDecl[]>;
+            particleTree?: XsdParticleNode;
+          }
+        >();
+        const validatedChildrenSet = new Set<Element>();
         for (const elDecl of comp.elements) {
+          if (elDecl.choiceGroupId !== undefined) {
+            if (!nestedChoiceGroups.has(elDecl.choiceGroupId)) {
+              nestedChoiceGroups.set(elDecl.choiceGroupId, {
+                minOccurs: elDecl.choiceGroupMinOccurs ?? 1,
+                maxOccurs: elDecl.choiceGroupMaxOccurs ?? 1,
+                decls: [],
+                branches: new Map(),
+                particleTree: elDecl.choiceParticleTree,
+              });
+            }
+            const grpEntry = nestedChoiceGroups.get(elDecl.choiceGroupId)!;
+            if (!grpEntry.particleTree && elDecl.choiceParticleTree) {
+              grpEntry.particleTree = elDecl.choiceParticleTree;
+            }
+            grpEntry.decls.push(elDecl);
+            if (elDecl.choiceBranchIndex !== undefined) {
+              if (!grpEntry.branches.has(elDecl.choiceBranchIndex)) {
+                grpEntry.branches.set(elDecl.choiceBranchIndex, []);
+              }
+              grpEntry.branches.get(elDecl.choiceBranchIndex)!.push(elDecl);
+            }
+          }
           if (elDecl.isAny) continue;
 
           const matchingChildren = childElements.filter((c) => matchesDecl(c, elDecl));
           const count = matchingChildren.length;
           const displayName = elDecl.ref || elDecl.name;
+          const inChoiceBranch = comp.kind === 'choice' || elDecl.choiceGroupId !== undefined;
+          const enclosingMaxOccurs =
+            elDecl.choiceGroupId !== undefined
+              ? (elDecl.choiceGroupMaxOccurs ?? 1)
+              : comp.kind === 'choice'
+              ? comp.maxOccurs
+              : 1;
 
-          if (comp.kind !== 'choice' && count < elDecl.minOccurs) {
+          if (!inChoiceBranch && count < elDecl.minOccurs) {
             if (elDecl.minOccurs === 1 && count === 0) {
               errors.push({
                 message: `Required element <${displayName}> is missing under <${elLocal}> at ${currentPath}.`,
@@ -3328,7 +3585,7 @@ export function validateAgainstXsd(
             }
           }
 
-          if (elDecl.maxOccurs !== -1 && count > elDecl.maxOccurs) {
+          if (enclosingMaxOccurs === 1 && elDecl.choiceBranchIndex === undefined && elDecl.maxOccurs !== -1 && count > elDecl.maxOccurs) {
             errors.push({
               message: `Element <${displayName}> occurs ${count} time(s) under <${elLocal}>, but maxOccurs="${elDecl.maxOccurs}" allows at most ${elDecl.maxOccurs}.`,
               category: 'schema-violation',
@@ -3337,15 +3594,26 @@ export function validateAgainstXsd(
             });
           }
 
-          // Recursively validate each matching child element
+          // Recursively validate each matching child element (deduplicated across sequence-choice branches)
           for (const matchChild of matchingChildren) {
+            if (validatedChildrenSet.has(matchChild)) continue;
+            validatedChildrenSet.add(matchChild);
             // Check xsi:nil attribute
-            if (matchChild.getAttribute('xsi:nil') === 'true' && !elDecl.nillable) {
+            const childNilled = isXsiNilTrue(matchChild);
+            if (childNilled && !elDecl.nillable) {
               errors.push({
                 message: `Element <${matchChild.nodeName}> has xsi:nil="true", but is not declared with nillable="true" in schema.`,
                 category: 'schema-violation',
                 code: 'ERR_XSD_NOT_NILLABLE',
                 suggestion: `Remove xsi:nil="true" or add nillable="true" to the <xs:element name="${elDecl.name}"> declaration in schema.`,
+              });
+            }
+            if (childNilled && ((matchChild.textContent || '').trim() || getElementChildren(matchChild).length > 0)) {
+              errors.push({
+                message: `Element <${matchChild.nodeName}> has xsi:nil="true" so it must not contain text or child elements.`,
+                category: 'schema-violation',
+                code: 'ERR_XSD_NIL_NOT_EMPTY',
+                suggestion: `Keep nilled element <${matchChild.nodeName}> empty.`,
               });
             }
 
@@ -3378,8 +3646,9 @@ export function validateAgainstXsd(
           }
         }
 
-        // xs:choice validation
-        if (comp.kind === 'choice') {
+        // xs:choice validation (skip flat check when choice has <xs:sequence> branches; validated below)
+        const topChoiceHasSeqBranches = comp.kind === 'choice' && nestedChoiceGroups.get(0)?.branches.size;
+        if (comp.kind === 'choice' && !topChoiceHasSeqBranches) {
           if (comp.maxOccurs === 1) {
             const presentChoiceElements = comp.elements.filter((e) =>
               childElements.some((c) => matchesDecl(c, e))
@@ -3423,14 +3692,212 @@ export function validateAgainstXsd(
           }
         }
 
+        // Nested / Branched xs:choice group cardinality & recursive particle-tree validation
+        const matchParticleTree = (
+          pNode: XsdParticleNode,
+          children: Element[],
+          startPos: number
+        ): { ok: true; nextPos: number; lastDecl: XsdElementDecl | null } | { ok: false; furthestPos: number; error: XmlValidationError } => {
+          if (pNode.kind === 'element') {
+            const decl = pNode.decl;
+            let pos = startPos;
+            let matched = 0;
+            while (pos < children.length && matchesDecl(children[pos], decl) && (decl.maxOccurs === -1 || matched < decl.maxOccurs)) {
+              matched++;
+              pos++;
+            }
+            if (matched < decl.minOccurs) {
+              const dName = decl.ref || decl.name;
+              return {
+                ok: false,
+                furthestPos: pos,
+                error: {
+                  message: `Required element <${dName}> is missing in <${elLocal}> at ${currentPath}.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_ELEMENT_MISSING',
+                  suggestion: `Add <${dName}> inside <${elLocal}>.`,
+                },
+              };
+            }
+            return { ok: true, nextPos: pos, lastDecl: matched > 0 ? decl : null };
+          }
+
+          if (pNode.kind === 'sequence') {
+            let curPos = startPos;
+            let lastDecl: XsdElementDecl | null = null;
+            for (const item of pNode.items) {
+              const res = matchParticleTree(item, children, curPos);
+              if (!res.ok) {
+                if (pNode.minOccurs === 0 && curPos === startPos && res.furthestPos === startPos) {
+                  return { ok: true, nextPos: startPos, lastDecl: null };
+                }
+                return res;
+              }
+              curPos = res.nextPos;
+              if (res.lastDecl) lastDecl = res.lastDecl;
+            }
+            return { ok: true, nextPos: curPos, lastDecl };
+          }
+
+          // pNode.kind === 'choice'
+          let bestSuccess: { nextPos: number; lastDecl: XsdElementDecl | null } | null = null;
+          let bestFail: { furthestPos: number; error: XmlValidationError } | null = null;
+          for (const branch of pNode.items) {
+            const res = matchParticleTree(branch, children, startPos);
+            if (res.ok) {
+              if (!bestSuccess || res.nextPos > bestSuccess.nextPos) {
+                bestSuccess = { nextPos: res.nextPos, lastDecl: res.lastDecl };
+              }
+            } else if (!bestFail || res.furthestPos > bestFail.furthestPos) {
+              bestFail = { furthestPos: res.furthestPos, error: res.error };
+            }
+          }
+          if (bestSuccess) {
+            return { ok: true, nextPos: bestSuccess.nextPos, lastDecl: bestSuccess.lastDecl };
+          }
+          if (startPos >= children.length && pNode.minOccurs === 0) {
+            return { ok: true, nextPos: startPos, lastDecl: null };
+          }
+          return (
+            bestFail ? { ok: false, furthestPos: bestFail.furthestPos, error: bestFail.error } : {
+              ok: false,
+              furthestPos: startPos,
+              error: {
+                message: `Choice violation under <${elLocal}> at ${currentPath}.`,
+                category: 'schema-violation',
+                code: 'ERR_XSD_CHOICE_MISSING',
+                suggestion: `Provide elements matching one of the allowed sequence alternatives under <${elLocal}>.`,
+              },
+            }
+          );
+        };
+
+        for (const [, grp] of nestedChoiceGroups) {
+          const groupChildren = childElements.filter((c) => grp.decls.some((d) => matchesDecl(c, d)));
+          if (grp.particleTree) {
+            const res = matchParticleTree(grp.particleTree, groupChildren, 0);
+            if (!res.ok) {
+              errors.push(res.error);
+            } else if (res.nextPos < groupChildren.length) {
+              const extraEl = groupChildren[res.nextPos];
+              const extraLocal = extraEl.localName || extraEl.nodeName.split(':').pop() || '';
+              if (res.lastDecl && matchesDecl(extraEl, res.lastDecl) && res.lastDecl.maxOccurs !== -1) {
+                errors.push({
+                  message: `Element <${extraEl.nodeName}> occurs more than maxOccurs="${res.lastDecl.maxOccurs}" times in <${elLocal}>.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_MAX_OCCURS',
+                  suggestion: `Remove extra <${extraEl.nodeName}> from <${elLocal}>.`,
+                });
+              } else {
+                errors.push({
+                  message: `Element <${extraLocal}> is invalid or exceeds allowed occurrences under <${elLocal}> sequence alternatives at ${currentPath}.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_SEQUENCE_ORDER',
+                  suggestion: `Ensure elements under <${elLocal}> match one allowed ordered sequence without duplicates.`,
+                });
+              }
+            }
+            continue;
+          }
+
+          if (grp.branches.size > 0) {
+            if (groupChildren.length === 0) {
+              if (grp.minOccurs > 0) {
+                errors.push({
+                  message: `Choice violation under <${elLocal}>: Expected one of the declared element sequences, but none were provided.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_CHOICE_MISSING',
+                  suggestion: `Provide elements matching one of the allowed sequence orders under <${elLocal}>.`,
+                });
+              }
+              continue;
+            }
+            const branchList = Array.from(grp.branches.values());
+            const selectedBranch =
+              branchList.find((b) => b.length > 0 && matchesDecl(groupChildren[0], b[0])) || branchList[0];
+            let idx = 0;
+            let lastMatchedDecl: XsdElementDecl | null = null;
+            for (const bDecl of selectedBranch) {
+              let countInStep = 0;
+              while (
+                idx < groupChildren.length &&
+                matchesDecl(groupChildren[idx], bDecl) &&
+                (bDecl.maxOccurs === -1 || countInStep < bDecl.maxOccurs)
+              ) {
+                countInStep++;
+                idx++;
+                lastMatchedDecl = bDecl;
+              }
+              if (countInStep < bDecl.minOccurs) {
+                const dName = bDecl.ref || bDecl.name;
+                errors.push({
+                  message: `Required element <${dName}> is missing in <${elLocal}> sequence branch at ${currentPath}.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_ELEMENT_MISSING',
+                  suggestion: `Add <${dName}> inside <${elLocal}>.`,
+                });
+              }
+            }
+            if (idx < groupChildren.length) {
+              const extraEl = groupChildren[idx];
+              const extraLocal = extraEl.localName || extraEl.nodeName.split(':').pop() || '';
+              if (lastMatchedDecl && matchesDecl(extraEl, lastMatchedDecl) && lastMatchedDecl.maxOccurs !== -1) {
+                errors.push({
+                  message: `Element <${extraEl.nodeName}> occurs more than maxOccurs="${lastMatchedDecl.maxOccurs}" times in <${elLocal}>.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_MAX_OCCURS',
+                  suggestion: `Remove extra <${extraEl.nodeName}> from <${elLocal}>.`,
+                });
+              } else {
+                errors.push({
+                  message: `Element <${extraLocal}> appears out of order or violates choice branch sequence under <${elLocal}>.`,
+                  category: 'schema-violation',
+                  code: 'ERR_XSD_SEQUENCE_ORDER',
+                  suggestion: `Ensure elements under <${elLocal}> follow one valid sequence branch order.`,
+                });
+              }
+            }
+            continue;
+          }
+
+          const totalGroupMatches = groupChildren.length;
+          if (grp.minOccurs > 0 && totalGroupMatches < grp.minOccurs) {
+            errors.push({
+              message: `Nested xs:choice violation under <${elLocal}>: Found ${totalGroupMatches} matching element(s), fewer than minOccurs="${grp.minOccurs}".`,
+              category: 'schema-violation',
+              code: 'ERR_XSD_MIN_OCCURS',
+              suggestion: `Provide at least ${grp.minOccurs} element(s) from [${grp.decls.map((e) => e.ref || e.name).join(', ')}].`,
+            });
+          }
+          if (grp.maxOccurs !== -1 && totalGroupMatches > grp.maxOccurs) {
+            errors.push({
+              message: `Nested xs:choice violation under <${elLocal}>: Found ${totalGroupMatches} matching element(s), exceeding maxOccurs="${grp.maxOccurs}".`,
+              category: 'schema-violation',
+              code: 'ERR_XSD_MAX_OCCURS',
+              suggestion: `Provide at most ${grp.maxOccurs} element(s) from [${grp.decls.map((e) => e.ref || e.name).join(', ')}].`,
+            });
+          }
+        }
+
         // Sequence ordering check
         if (comp.kind === 'sequence') {
-          let lastDeclIdx = -1;
+          const firstIndexByChoiceGroup = new Map<number, number>();
+          comp.elements.forEach((elDecl, idx) => {
+            if (elDecl.choiceGroupId !== undefined && !firstIndexByChoiceGroup.has(elDecl.choiceGroupId)) {
+              firstIndexByChoiceGroup.set(elDecl.choiceGroupId, idx);
+            }
+          });
+          let lastSlotIdx = -1;
           for (const childEl of childElements) {
             const declIdx = comp.elements.findIndex((e) => matchesDecl(childEl, e));
             if (declIdx >= 0) {
-              if (declIdx < lastDeclIdx) {
-                const expectedBefore = comp.elements[lastDeclIdx]?.ref || comp.elements[lastDeclIdx]?.name || '?';
+              const matchedDecl = comp.elements[declIdx];
+              const slotIdx =
+                matchedDecl.choiceGroupId !== undefined
+                  ? (firstIndexByChoiceGroup.get(matchedDecl.choiceGroupId) ?? declIdx)
+                  : declIdx;
+              if (slotIdx < lastSlotIdx) {
+                const expectedBefore = comp.elements[lastSlotIdx]?.ref || comp.elements[lastSlotIdx]?.name || '?';
                 errors.push({
                   message: `Element <${childEl.nodeName}> appears out of sequence order under <${elLocal}>. It must appear before <${expectedBefore}> per xs:sequence declaration.`,
                   category: 'schema-violation',
@@ -3441,7 +3908,7 @@ export function validateAgainstXsd(
                   `Element <${childEl.nodeName}> appears out of sequence order under <${elLocal}>. It should appear before <${expectedBefore}> per xs:sequence declaration.`
                 );
               }
-              lastDeclIdx = declIdx;
+              lastSlotIdx = slotIdx;
             }
           }
         }

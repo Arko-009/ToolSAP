@@ -13,6 +13,8 @@ export interface ToolWorkspaceLayoutProps {
   toolbarActions?: ReactNode;
   leftPane: ReactNode;
   rightPane: ReactNode;
+  belowWorkspace?: ReactNode;
+  compactWorkspaceGap?: boolean;
   infoSection?: ReactNode;
 }
 
@@ -23,12 +25,18 @@ export function ToolWorkspaceLayout({
   toolbarActions,
   leftPane,
   rightPane,
+  belowWorkspace,
+  compactWorkspaceGap = false,
   infoSection,
 }: ToolWorkspaceLayoutProps) {
   return (
     <div className="min-h-screen bg-neutral-50/50 pb-16">
       {/* Top Header & Breadcrumbs */}
-      <div className="bg-white border-b border-neutral-200/80 pt-6 pb-6">
+      <div
+        className={`bg-white border-b border-neutral-200/80 pt-6 ${
+          compactWorkspaceGap ? 'pb-2.5' : 'pb-6'
+        }`}
+      >
         <Container>
           <div className="flex flex-col gap-4">
             {/* Top Navigation Row */}
@@ -87,7 +95,10 @@ export function ToolWorkspaceLayout({
       </div>
 
       {/* Main Workspace: 2-Pane Responsive Grid */}
-      <Section padding="sm" className="pt-6">
+      <Section
+        padding={compactWorkspaceGap ? 'none' : 'sm'}
+        className={compactWorkspaceGap ? 'pt-2.5 pb-8' : 'pt-6'}
+      >
         <Container>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             {/* Left Pane (Input) */}
@@ -96,6 +107,8 @@ export function ToolWorkspaceLayout({
             {/* Right Pane (Output) */}
             <div className="w-full h-full flex flex-col">{rightPane}</div>
           </div>
+
+          {belowWorkspace && <div className="mt-4">{belowWorkspace}</div>}
 
           {/* Optional Educational / Tips / Reference Section */}
           {infoSection && <div className="mt-12">{infoSection}</div>}

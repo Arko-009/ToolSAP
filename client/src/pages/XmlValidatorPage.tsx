@@ -47,42 +47,52 @@ export const XML_VALIDATOR_FAQS = [
   {
     question: 'What is an XML Validator and why is it important?',
     answer:
-      'An XML Validator is a developer utility that verifies whether an XML document adheres strictly to W3C XML specifications. It performs two critical levels of verification: Well-Formedness (ensuring valid root element, matching case-sensitive tags, proper nesting, and quoted attributes) and Schema Validity (checking elements, sequences, and data types against an XSD schema or DTD). Validating XML prevents parser exceptions, HTTP 500 adapter errors, and broken data integrations.',
+      'An XML validator (also called an XML syntax checker or XML error checker) verifies whether an XML document follows W3C XML specifications. It checks well-formedness (single root element, matching case-sensitive tags, proper nesting, quoted attributes, and escaped characters) and schema validity against an XSD schema, helping developers catch issues before adapter failures or HTTP 500 errors.',
   },
   {
-    question: 'How do I validate an XML file online for free?',
+    question: 'How do I validate XML online for free?',
     answer:
-      'Paste your XML code directly into the editor or click "Upload File" to load any .xml, .xsd, or .wsdl document. ToolSAP runs real-time syntax checking in your browser, highlighting syntax errors with exact line and column numbers. You can also validate against a custom schema by switching to the "XSD Schema" mode.',
+      'Paste your XML code directly into the editor or click "Upload" to load an .xml, .xsd, .wsdl, or .soap file. ToolSAP immediately runs browser-based XML validation to check if your XML is valid, displaying error details with line and column numbers. Switch to "XSD Schema Validation" mode whenever you want to validate XML payloads against an XSD schema.',
+  },
+  {
+    question: 'Can I check if XML is valid without downloading software or registration?',
+    answer:
+      'Yes. ToolSAP is a free online XML validator that runs directly in your browser without downloading software, installing plugins, or creating an account. Because all checks execute locally, you can validate XML payloads online without uploading files to any remote server.',
   },
   {
     question: 'What is the difference between Well-Formed XML and Valid XML?',
     answer:
-      'Well-Formed XML satisfies general XML syntax rules (one root element, all tags closed, correct casing, properly escaped characters like & and <). Valid XML is well-formed XML that also strictly adheres to the structural rules, cardinality constraints, and data types defined in a corresponding XSD (XML Schema Definition) or DTD document.',
+      'Well-Formed XML satisfies general XML syntax rules (one root element, balanced closing tags, exact casing, and properly escaped characters like & and <). Valid XML is well-formed XML that also follows the structural rules, element order, cardinality constraints, and data types defined in a corresponding XSD (XML Schema Definition).',
   },
   {
     question: 'How does the 1-Click Auto-Fix XML feature work?',
     answer:
-      'ToolSAP includes an intelligent client-side Auto-Fix engine. When your XML has syntax errors—such as missing closing tags, unescaped ampersands (& to &amp;), unquoted attributes, unclosed comments, or duplicate XML declarations—clicking "Auto-Fix XML" automatically repairs the syntax and displays an audit diff of every change made.',
+      'ToolSAP includes a client-side Auto-Fix engine for common syntax mistakes. When the XML error checker detects issues such as missing closing tags, unescaped ampersands (& to &amp;), unquoted attributes, unclosed comments, or duplicate XML declarations, clicking "Auto-Fix Common Errors" repairs them and displays an audit diff of every change made.',
   },
   {
-    question: 'Is my XML payload secure and private when validating online?',
+    question: 'Is my XML payload secure and private without uploading files?',
     answer:
-      'Yes, 100% private. All XML parsing, syntax checking, and schema validation execute entirely in your web browser using local client-side JavaScript. Your confidential ERP payloads, customer data, and API messages are never transmitted to any external server or stored anywhere.',
+      'Yes. All XML syntax checking, file validation, and XSD schema validation execute locally in your browser using client-side JavaScript. Confidential ERP payloads, customer data, and API messages are never uploaded to external servers or stored anywhere.',
   },
   {
     question: 'Can I validate XML against a custom XSD Schema?',
     answer:
-      'Yes. Toggle to the "XSD Schema" validation mode to input or upload your W3C XSD schema. ToolSAP validates element sequences, required attributes, enumeration constraints, and data types against the provided schema definition.',
+      'Yes. Toggle to "XSD Schema Validation" mode to paste or edit a W3C XSD schema. ToolSAP checks element sequences, required attributes, enumeration constraints, namespaces, and data types against the schema definition.',
   },
   {
-    question: 'How does ToolSAP help SAP Cloud Integration (CPI) developers validate XML?',
+    question: 'How does ToolSAP support XML validation in SAP CPI?',
     answer:
-      'Before deploying an iFlow in SAP Integration Suite, developers use ToolSAP as an external XML Validator tool for SAP to verify outgoing or incoming payloads against XSD schemas. Catching missing tags, namespace mismatches, or data type errors locally prevents SAXParseException and HTTP 500 failures in CPI.',
+      'Before deploying an iFlow, integration engineers use ToolSAP as an XML payload validator for SAP CPI to verify incoming and outgoing messages against XSD schemas. Catching missing tags, namespace mismatches, or data type issues locally helps prevent SAXParseException and HTTP 500 errors in SAP Cloud Integration.',
+  },
+  {
+    question: 'Does this XML validator work for SAP BTP and SAP Integration Suite?',
+    answer:
+      'Yes. Built as a dedicated XML validation tool for SAP developers, ToolSAP supports XML validation for SAP BTP, SAP Integration Suite, SAP Cloud Integration (CPI), and SAP PO/PI migrations — including IDoc XML, OData XML, and integration message payloads.',
   },
   {
     question: 'Can I validate SAP IDoc XML, SOAP envelopes, and WSDL files?',
     answer:
-      'Yes. ToolSAP supports enterprise SAP IDoc XML (ORDERS05, INVOIC02, DESADV), SOAP 1.1/1.2 envelopes, WSDL definitions, OData XML responses, and B2B formats such as cXML and UBL 2.1.',
+      'Yes. ToolSAP works as an XML file validator and XML code validator for enterprise formats including SAP IDocs (ORDERS05, INVOIC02, DESADV), SOAP 1.1/1.2 envelopes, WSDL definitions, OData XML responses, cXML, and UBL 2.1.',
   },
 ];
 
@@ -93,16 +103,30 @@ export function XmlValidatorPage() {
   // State
   const [inputXml, setInputXml] = useState('');
   const [inputXsd, setInputXsd] = useState(SAMPLE_SAP_XSD);
+  const [additionalSchemas, setAdditionalSchemas] = useState<Record<string, { xsd: string }> | undefined>(undefined);
   const [validationMode, setValidationMode] = useState<'syntax' | 'xsd'>('syntax');
   const [activeTab, setActiveTab] = useState<'xml' | 'xsd'>('xml');
   const [activeFileName, setActiveFileName] = useState<string | null>(null);
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(null);
 
-  // Load XML forwarded from XML Formatter (on syntax error) or other tools
+  // Load XML (and optional XSD schema) forwarded from XML Formatter or XML to XSD Generator
   useEffect(() => {
-    const forwardedXml = (location.state as { xml?: string } | null)?.xml;
-    if (forwardedXml) {
-      setInputXml(forwardedXml);
+    const stateData = location.state as {
+      xml?: string;
+      xsd?: string;
+      additionalSchemas?: Record<string, { xsd: string }>;
+      mode?: 'syntax' | 'xsd';
+    } | null;
+    if (stateData?.xsd) {
+      setInputXsd(stateData.xsd);
+      setAdditionalSchemas(stateData.additionalSchemas);
+      setValidationMode('xsd');
+      setActiveTab('xml');
+    } else if (stateData?.mode) {
+      setValidationMode(stateData.mode);
+    }
+    if (stateData?.xml) {
+      setInputXml(stateData.xml);
       return;
     }
     const sessionXml = sessionStorage.getItem('toolsap_xml_to_validate');
@@ -133,13 +157,13 @@ export function XmlValidatorPage() {
       setDiagnostic(diag);
 
       if (mode === 'xsd') {
-        const schemaRes = validateAgainstXsd(xmlToValidate, xsdToValidate);
+        const schemaRes = validateAgainstXsd(xmlToValidate, xsdToValidate, additionalSchemas);
         setXsdResult(schemaRes);
       } else {
         setXsdResult(null);
       }
     },
-    [inputXml, inputXsd, validationMode]
+    [inputXml, inputXsd, additionalSchemas, validationMode]
   );
 
   // Auto-validate whenever input changes
@@ -368,21 +392,49 @@ export function XmlValidatorPage() {
   return (
     <>
       <SEOHead
-        title="Free XML Validator Tool for SAP & XSD Online | ToolSAP"
-        description="Validate XML syntax, find errors with exact line numbers, and check SAP IDocs, SOAP & XSD schemas using ToolSAP’s free client-side XML Validator tool."
+        title="Free XML Validator Online — Syntax Checker & SAP Tool | ToolSAP"
+        description="Free online XML validator & syntax checker. Check XML for errors with line details, validate XSD, and test SAP CPI, BTP & Integration Suite payloads privately."
         canonical="/tools/xml-validator"
         keywords={[
           'xml validator',
-          'xml validator tool',
-          'xml validator tool sap',
-          'sap xml validator',
-          'sap cpi xml validator',
-          'sap integration suite xml validator',
-          'tool sap xml validator',
-          'toolsap xml validator',
-          'free xml validator online',
+          'xml validator online',
+          'free xml validator',
+          'xml validator free',
+          'xml validation tool',
+          'xml validation tools',
+          'online xml validation',
+          'free online xml validator',
           'validate xml online',
+          'xml checker',
           'xml syntax checker',
+          'xml error checker',
+          'xml file validator',
+          'xml code validator',
+          'xml syntax validator',
+          'xml validator for sap',
+          'xml validation for sap',
+          'sap xml validator',
+          'sap xml validation tool',
+          'xml validator for sap cpi',
+          'sap cpi xml validator',
+          'xml validation in sap cpi',
+          'xml validator for sap btp',
+          'xml validator for sap integration suite',
+          'xml validation tool for sap developers',
+          'sap integration xml validator',
+          'xml payload validator for sap cpi',
+          'how to validate xml online',
+          'best free xml validation tool',
+          'check xml for errors online',
+          'validate xml without downloading software',
+          'xml validator with error details',
+          'xml validator without registration',
+          'check if xml is valid',
+          'free xml syntax checker online',
+          'validate xml payload online',
+          'xml validator for developers',
+          'xml validator without uploading files',
+          'browser-based xml validator',
           'xsd validator online',
           'validate xml against xsd',
           'sap idoc xml validator',
@@ -402,7 +454,7 @@ export function XmlValidatorPage() {
 
       <ToolWorkspaceLayout
         toolName="XML Validator"
-        toolDescription="Free online XML Validator tool for SAP Integration Suite (CPI), IDocs, SOAP, and standard XML. Validate well-formedness, pinpoint syntax errors with line/column markers, test XSD schemas, and auto-fix payloads 100% in-browser."
+        toolDescription="Free browser-based XML validator and syntax checker for developers and SAP teams. Validate XML payloads online, check errors with line and column details, test XSD schemas, and auto-fix syntax for SAP CPI, BTP, and Integration Suite — no registration or file uploads."
         badgeLabel="100% In-Browser · Privacy Guaranteed"
         toolbarActions={
           <div className="w-full flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
@@ -1091,10 +1143,10 @@ export function XmlValidatorPage() {
                   Step-by-Step Guide
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  How to Validate XML Online in 3 Easy Steps
+                  How to Validate XML Online Without Downloading Software
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Validate XML well-formedness, inspect syntax error line numbers, and check XML against W3C XSD schemas with zero setup.
+                  Use this free online XML validator and syntax checker to check if XML is valid, inspect error details, and test W3C XSD schemas without registration or uploading files.
                 </p>
               </div>
 
@@ -1104,10 +1156,10 @@ export function XmlValidatorPage() {
                     1
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                    Paste or Upload XML
+                    Paste Code or Load an XML File
                   </h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Paste your raw XML markup into the code editor or click <strong className="text-neutral-800">Upload File</strong> to load any <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.xml</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.xsd</code>, or <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.wsdl</code> payload up to 5 MB.
+                    Use the XML code validator editor to paste raw markup, or click <strong className="text-neutral-800">Upload</strong> to run the XML file validator on any <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.xml</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.xsd</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.wsdl</code>, or <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">.soap</code> payload.
                   </p>
                 </div>
 
@@ -1116,10 +1168,10 @@ export function XmlValidatorPage() {
                     2
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                    Instant Real-Time Diagnosis
+                    Check XML for Errors Online
                   </h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    ToolSAP automatically parses your XML as you type. If an error is detected, exact line numbers, column coordinates, and detailed error explanations appear in real time.
+                    The XML syntax checker parses your document automatically inside your browser. Any syntax issue appears immediately with exact line numbers, column coordinates, and code snippets.
                   </p>
                 </div>
 
@@ -1128,10 +1180,10 @@ export function XmlValidatorPage() {
                     3
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                    1-Click Auto-Fix or Validate XSD
+                    Auto-Fix or Validate Against XSD
                   </h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Click <strong className="text-neutral-800">Auto-Fix XML</strong> to repair unclosed tags, bare ampersands, and unquoted attributes, or switch to the XSD tab to validate against an XSD schema.
+                    Click <strong className="text-neutral-800">Auto-Fix Common Errors</strong> to repair unclosed tags and bare ampersands, or switch to XSD mode to validate XML payloads online against a custom schema.
                   </p>
                 </div>
               </div>
@@ -1144,10 +1196,10 @@ export function XmlValidatorPage() {
                   Tool Capabilities
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  Free Online XML Validator Features
+                  Free Online XML Validator &amp; Syntax Checker Features
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Engineered for developers, enterprise architects, and integration engineers who require fast, private, and dependable XML validation.
+                  A focused browser-based XML validation tool for developers, integration architects, and SAP teams who need reliable syntax checking and schema verification without registration.
                 </p>
               </div>
 
@@ -1156,9 +1208,9 @@ export function XmlValidatorPage() {
                   <div className="w-8 h-8 rounded-lg bg-blue-50 text-blue-600 flex items-center justify-center mb-3">
                     <FileCheck2 className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">W3C Well-Formedness Check</h3>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">XML Syntax Validator (W3C)</h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Validates syntax according to official W3C XML standards. Checks root elements, closing tag pairs, nested hierarchies, and attribute quoting.
+                    Acts as a strict XML checker for W3C well-formedness rules, verifying root elements, closing tag pairs, nested hierarchies, and attribute quoting.
                   </p>
                 </div>
 
@@ -1168,7 +1220,7 @@ export function XmlValidatorPage() {
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">W3C XML Schema (XSD) Validation</h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Validate XML payloads against complete XSD schemas. Verifies element sequences, required child tags, min/max occurrences, and data types.
+                    Validate XML payloads against complete XSD schemas. Checks element sequences, required child tags, min/max occurrences, and data types.
                   </p>
                 </div>
 
@@ -1178,7 +1230,7 @@ export function XmlValidatorPage() {
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">1-Click Auto-Fix Engine</h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Automatically repairs broken XML syntax with intelligent entity escaping, missing tag closure, and quote corrections, complete with an interactive audit diff.
+                    Automatically repairs common XML syntax errors with entity escaping, missing tag closure, and quote corrections, complete with an audit diff.
                   </p>
                 </div>
 
@@ -1186,9 +1238,9 @@ export function XmlValidatorPage() {
                   <div className="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center mb-3">
                     <AlertCircle className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Exact Line & Column Mapping</h3>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">XML Validator with Error Details</h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Identifies the exact character coordinate of XML parser failures. Click any diagnostic error to jump your cursor directly to the offending line.
+                    Pinpoints the exact line, column, and code snippet where each XML parser failure occurs, paired with clear remediation tips.
                   </p>
                 </div>
 
@@ -1196,9 +1248,9 @@ export function XmlValidatorPage() {
                   <div className="w-8 h-8 rounded-lg bg-teal-50 text-teal-600 flex items-center justify-center mb-3">
                     <Shield className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">100% In-Browser Privacy</h3>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Validate Without Uploading Files</h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    All validation executes purely in your browser JavaScript engine. Sensitive financial data, customer payloads, and credentials never touch any external server.
+                    All online XML validation executes locally in your browser JavaScript engine. Sensitive ERP payloads, customer data, and API messages never leave your device.
                   </p>
                 </div>
 
@@ -1206,9 +1258,9 @@ export function XmlValidatorPage() {
                   <div className="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center mb-3">
                     <Code2 className="h-4 w-4" />
                   </div>
-                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">Enterprise Payload Support</h3>
+                  <h3 className="text-sm font-semibold text-neutral-900 mb-1">XML Validator for Developers &amp; SAP</h3>
                   <p className="text-xs text-neutral-600 leading-relaxed">
-                    Engineered to handle complex SAP IDoc XML, SOAP envelopes, REST XML API responses, multiple declared namespaces (xmlns), and CDATA blocks.
+                    Built to inspect SAP IDoc XML, SOAP envelopes, REST XML API responses, multiple declared namespaces (xmlns), and CDATA blocks.
                   </p>
                 </div>
               </div>
@@ -1221,10 +1273,10 @@ export function XmlValidatorPage() {
                   Troubleshooting Guide
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  Common XML Syntax Errors &amp; Solutions
+                  Common XML Syntax Errors &amp; How Our Error Checker Detects Them
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  XML parsing errors are the leading cause of HTTP 500 adapter crashes and message mapping exceptions in enterprise systems and SAP Cloud Integration (CPI).
+                  Use this free XML error checker to catch the parsing faults that frequently trigger HTTP 500 adapter failures and mapping exceptions in enterprise APIs and XML validation in SAP CPI.
                 </p>
               </div>
 
@@ -1274,10 +1326,10 @@ export function XmlValidatorPage() {
                   SAP &amp; Enterprise Workflows
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  XML Validator Tool for SAP Cloud Integration (CPI), IDocs &amp; XSD
+                  XML Validator for SAP CPI, BTP &amp; Integration Suite
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Built by SAP integration engineers for real enterprise payloads — verify structures locally before running your SAP CPI iFlow or S/4HANA interface.
+                  A dedicated SAP XML validation tool built for SAP developers — perform XML validation for SAP payloads locally before deploying to SAP BTP, SAP Cloud Integration (CPI), or S/4HANA.
                 </p>
               </div>
 
@@ -1287,15 +1339,15 @@ export function XmlValidatorPage() {
                     <Database className="h-4 w-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                    SAP Integration Suite &amp; CPI
+                    SAP CPI &amp; Integration Suite
                   </h3>
                   <p className="text-xs text-neutral-600 leading-relaxed mb-3">
-                    Pre-test XML payloads against your XSD before deploying the SAP Cloud Integration XML Validator step, preventing runtime <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">SAXParseException</code> errors.
+                    Use ToolSAP as an XML payload validator for SAP CPI and SAP Integration Suite to verify structures against XSD schemas before running the iFlow XML Validator step, preventing <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">SAXParseException</code> failures.
                   </p>
                   <div className="flex flex-wrap gap-1">
                     <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">SAP CPI</span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">Integration Suite</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">SAP PO/PI</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-blue-50 text-blue-700">SAP BTP</span>
                   </div>
                 </div>
 
@@ -1304,15 +1356,15 @@ export function XmlValidatorPage() {
                     <Layers className="h-4 w-4" />
                   </div>
                   <h3 className="text-sm font-semibold text-neutral-900 mb-1">
-                    SAP IDoc &amp; S/4HANA Payloads
+                    SAP BTP, IDoc &amp; S/4HANA Payloads
                   </h3>
                   <p className="text-xs text-neutral-600 leading-relaxed mb-3">
-                    Validate <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">ORDERS05</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">INVOIC02</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">DESADV</code> IDocs and S/4HANA OData XML responses without exposing confidential ERP data.
+                    Run SAP integration XML validation on <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">ORDERS05</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">INVOIC02</code>, <code className="text-primary-700 bg-neutral-100 px-1 py-0.5 rounded">DESADV</code> IDocs, SAP BTP service payloads, and OData XML responses without uploading files.
                   </p>
                   <div className="flex flex-wrap gap-1">
                     <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">SAP IDoc</span>
                     <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">S/4HANA</span>
-                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">OData XML</span>
+                    <span className="px-2 py-0.5 rounded text-[10px] font-medium bg-emerald-50 text-emerald-700">SAP PO/PI</span>
                   </div>
                 </div>
 
@@ -1342,10 +1394,10 @@ export function XmlValidatorPage() {
                   Comparison
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  Why Developers Choose ToolSAP XML Validator
+                  Comparing Free Browser-Based XML Validation Tools
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Generic online validators upload your company payloads to third-party servers and leave you guessing how to repair errors.
+                  The best free XML validation tool keeps your data private, runs without registration or downloads, and explains how to fix errors clearly. Here is how ToolSAP compares to typical online XML checkers.
                 </p>
               </div>
 
@@ -1390,9 +1442,9 @@ export function XmlValidatorPage() {
                     <tr>
                       <td className="py-3 px-4 font-medium text-neutral-900">Workspace Experience</td>
                       <td className="py-3 px-4 text-emerald-700 font-semibold bg-primary-50/20">
-                        Zero ads, instant validation, up to 5 MB files
+                        No registration, zero ads, browser-based
                       </td>
-                      <td className="py-3 px-4 text-neutral-500">Banner ads, popups, strict size caps</td>
+                      <td className="py-3 px-4 text-neutral-500">Banner ads, popups, account walls</td>
                     </tr>
                   </tbody>
                 </table>
@@ -1406,10 +1458,10 @@ export function XmlValidatorPage() {
                   Frequently Asked Questions
                 </Badge>
                 <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-                  Free SAP &amp; XML Validator FAQs
+                  XML Validator FAQs — Syntax, XSD &amp; SAP CPI
                 </h2>
                 <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-                  Everything you need to know about XML validation, XSD schema checking, SAP CPI payloads, and browser privacy.
+                  Common questions about free online XML validation, syntax checking, XSD schemas, SAP CPI/BTP payloads, and client-side privacy.
                 </p>
               </div>
 
@@ -1467,6 +1519,16 @@ export function XmlValidatorPage() {
                 <Link to="/tools/xpath-tester">
                   <Button variant="secondary" size="sm">
                     XPath Tester
+                  </Button>
+                </Link>
+                <Link to="/tools/xslt-generator">
+                  <Button variant="secondary" size="sm">
+                    XSLT Generator
+                  </Button>
+                </Link>
+                <Link to="/tools/groovy-tester">
+                  <Button variant="secondary" size="sm">
+                    Groovy Tester
                   </Button>
                 </Link>
                 <Link to="/tools">

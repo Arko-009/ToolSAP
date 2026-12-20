@@ -16,6 +16,9 @@ import {
   evaluateXPathExpression,
   convertToNamespaceAgnostic,
   extractNamespacesFromXml,
+  formatXPathResultAsJson,
+  formatXPathResultAsExportXml,
+  getXPathXmlViewState,
   XPATH_PRESET_SAMPLES,
   type XPathEvaluationResult,
 } from './xpathEvaluator';
@@ -833,6 +836,414 @@ export const COMPREHENSIVE_XPATH_TEST_CASES: XPathTestCaseDefinition[] = [
     xml: '<root><item>test</item></root>',
     xpath: 'non_existent_xpath_function(//item)',
     expectSuccess: false,
+  },
+  {
+    id: 76,
+    category: '12. Scalar JSON & XML Tab Regression (QA Test 03)',
+    name: 'QA Test 03: count(//E1EDP01) preserves numeric 3 in JSON and marks XML N/A',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ORDERS05><IDOC><E1EDP01><POSEX>000010</POSEX><MENGE>25</MENGE></E1EDP01><E1EDP01><POSEX>000020</POSEX><MENGE>50</MENGE></E1EDP01><E1EDP01><POSEX>000030</POSEX><MENGE>75</MENGE></E1EDP01></IDOC></ORDERS05>',
+    xpath: 'count(//E1EDP01)',
+    expectSuccess: true,
+    expectedReturnType: 'number',
+    expectedValue: 3,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        json.resultType === 'number' &&
+        json.value === 3 &&
+        xmlState.kind === 'scalar' &&
+        xmlState.scalarType === 'number' &&
+        xmlState.scalarValue === '3'
+      );
+    },
+  },
+  {
+    id: 77,
+    category: '12. Scalar JSON & XML Tab Regression (QA Test 03)',
+    name: 'Scalar String: string(//E1EDP01[1]/POSEX) preserves leading zeroes in JSON',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ORDERS05><IDOC><E1EDP01><POSEX>000010</POSEX></E1EDP01></IDOC></ORDERS05>',
+    xpath: 'string(//E1EDP01[1]/POSEX)',
+    expectSuccess: true,
+    expectedReturnType: 'string',
+    expectedValue: '000010',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return json.resultType === 'string' && json.value === '000010' && xmlState.kind === 'scalar';
+    },
+  },
+  {
+    id: 78,
+    category: '12. Scalar JSON & XML Tab Regression (QA Test 03)',
+    name: 'Scalar Boolean: boolean(//E1EDP01) preserves boolean true in JSON',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ORDERS05><IDOC><E1EDP01><POSEX>000010</POSEX></E1EDP01></IDOC></ORDERS05>',
+    xpath: 'boolean(//E1EDP01)',
+    expectSuccess: true,
+    expectedReturnType: 'boolean',
+    expectedValue: true,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return json.resultType === 'boolean' && json.value === true && xmlState.kind === 'scalar';
+    },
+  },
+  {
+    id: 79,
+    category: '12. Scalar JSON & XML Tab Regression (QA Test 03)',
+    name: 'Scalar Zero: count(//UNKNOWN) preserves numeric 0 in JSON and marks XML N/A',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ORDERS05><IDOC><E1EDP01><POSEX>000010</POSEX></E1EDP01></IDOC></ORDERS05>',
+    xpath: 'count(//UNKNOWN)',
+    expectSuccess: true,
+    expectedReturnType: 'number',
+    expectedValue: 0,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return json.resultType === 'number' && json.value === 0 && xmlState.kind === 'scalar';
+    },
+  },
+  {
+    id: 80,
+    category: '12. Scalar JSON & XML Tab Regression (QA Test 03)',
+    name: 'Empty Sequence: () produces empty-sequence JSON and XML state',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ORDERS05><IDOC/></ORDERS05>',
+    xpath: '()',
+    expectSuccess: true,
+    expectedReturnType: 'empty',
+    expectedMatches: 0,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        json.resultType === 'empty-sequence' &&
+        Array.isArray(json.value) &&
+        json.value.length === 0 &&
+        xmlState.kind === 'empty-sequence'
+      );
+    },
+  },
+  {
+    id: 81,
+    category: '12. Scalar JSON & XML Tab Regression (QA Test 03)',
+    name: 'Multi-Node Regression (QA Test 02): //E1EDP01/POSEX/text() keeps array JSON & XML nodes',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ORDERS05><IDOC><E1EDP01><POSEX>000010</POSEX></E1EDP01><E1EDP01><POSEX>000020</POSEX></E1EDP01><E1EDP01><POSEX>000030</POSEX></E1EDP01></IDOC></ORDERS05>',
+    xpath: '//E1EDP01/POSEX/text()',
+    expectSuccess: true,
+    expectedReturnType: 'nodes',
+    expectedMatches: 3,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        Array.isArray(json) &&
+        json.length === 3 &&
+        json[0].value === '000010' &&
+        json[2].value === '000030' &&
+        xmlState.kind === 'nodes' &&
+        xmlState.xml.includes('000010')
+      );
+    },
+  },
+  {
+    id: 82,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'DEF-XPATH-017 Sequence: mixed atomic sequence preserves types and order',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: "('ORDER', count(/Orders/Order), true())",
+    expectSuccess: true,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      return (
+        json.resultType === 'sequence' &&
+        Array.isArray(json.values) &&
+        json.values.length === 3 &&
+        json.values[0] === 'ORDER' &&
+        json.values[1] === 2 &&
+        json.values[2] === true
+      );
+    },
+  },
+  {
+    id: 83,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'DEF-XPATH-017 Map: map constructor preserves key/value types in JSON',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: "map { 'orderCount': count(/Orders/Order), 'firstOrder': string((/Orders/Order/OrderID)[1]) }",
+    expectSuccess: true,
+    expectedReturnType: 'map',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        json.resultType === 'map' &&
+        json.value?.orderCount === 2 &&
+        json.value?.firstOrder === '1001' &&
+        xmlState.kind === 'scalar' &&
+        xmlState.scalarType === 'map'
+      );
+    },
+  },
+  {
+    id: 84,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'DEF-XPATH-017 Array: array constructor preserves array type distinct from sequence',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: 'array { /Orders/Order/OrderID ! string(.) }',
+    expectSuccess: true,
+    expectedReturnType: 'array',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        json.resultType === 'array' &&
+        Array.isArray(json.value) &&
+        json.value.length === 2 &&
+        json.value[0] === '1001' &&
+        json.value[1] === '1002' &&
+        xmlState.kind === 'scalar' &&
+        xmlState.scalarType === 'array'
+      );
+    },
+  },
+  {
+    id: 85,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'DEF-XPATH-020 Number: explicit Number mode casts decimal string 2500.50 to 2500.5',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID><Amount>2500.50</Amount></Order></Orders>',
+    xpath: 'string((/Orders/Order[1]/Amount)[1])',
+    options: { engine: 'xpath-3.1', returnType: 'number' },
+    expectSuccess: true,
+    expectedReturnType: 'number',
+    expectedValue: 2500.5,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      return json.resultType === 'number' && json.value === 2500.5;
+    },
+  },
+  {
+    id: 86,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'DEF-XPATH-020 Number: explicit Number mode casts digit string 1001 to 1001',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID><Amount>2500.50</Amount></Order></Orders>',
+    xpath: 'string((/Orders/Order[1]/OrderID)[1])',
+    options: { engine: 'xpath-3.1', returnType: 'number' },
+    expectSuccess: true,
+    expectedReturnType: 'number',
+    expectedValue: 1001,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      return json.resultType === 'number' && json.value === 1001;
+    },
+  },
+  {
+    id: 87,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'DEF-XPATH-020 Invalid Number: NOT_A_NUMBER fails explicitly with FORG0001 instead of silent null',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><Amount>NOT_A_NUMBER</Amount></Order></Orders>',
+    xpath: 'string((/Orders/Order/Amount)[1])',
+    options: { engine: 'xpath-3.1', returnType: 'number' },
+    expectSuccess: false,
+    validate: (r) => r.error?.code === 'FORG0001' && !r.success,
+  },
+  {
+    id: 88,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'OBS-XPATH-009 Path: default-namespace node paths include dft: prefix',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders xmlns="urn:toolsap:orders"><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: '//dft:OrderID/text()',
+    expectSuccess: true,
+    expectedMatches: 2,
+    validate: (r) =>
+      r.matches[0]?.path === '/dft:Orders/dft:Order[1]/dft:OrderID[1]/text()[1]' &&
+      r.matches[1]?.path === '/dft:Orders/dft:Order[2]/dft:OrderID[1]/text()[1]',
+  },
+  {
+    id: 89,
+    category: '13. QA-17 / QA-20 / QA-09 / QA-10 Regression (test19.md)',
+    name: 'GAP-XPATH-010 Wrong Namespace URI: overriding ext to urn:toolsap:WRONG yields 0 matches',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ord:Orders xmlns:ord="urn:toolsap:orders" xmlns:ext="urn:toolsap:extension"><ord:Order><ord:OrderID>1001</ord:OrderID><ext:Status>READY</ext:Status></ord:Order></ord:Orders>',
+    xpath: "//ord:Order[ext:Status = 'READY']/ord:OrderID/text()",
+    options: {
+      engine: 'xpath-3.1',
+      customNamespaces: { ord: 'urn:toolsap:orders', ext: 'urn:toolsap:WRONG' },
+    },
+    expectSuccess: true,
+    expectedMatches: 0,
+  },
+  {
+    id: 90,
+    category: '14. Structured Array & Map Regression (QA-17E & Section 2)',
+    name: 'QA-17E Single-item Array: array { /Orders/Order[1]/OrderID ! string(.) } has returnTypeDetected=array',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID><Amount>2500.5</Amount><Status>READY</Status></Order><Order><OrderID>1002</OrderID><Amount>4500</Amount><Status>HOLD</Status></Order></Orders>',
+    xpath: 'array { /Orders/Order[1]/OrderID ! string(.) }',
+    expectSuccess: true,
+    expectedReturnType: 'array',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        r.returnTypeDetected === 'array' &&
+        json.resultType === 'array' &&
+        Array.isArray(json.value) &&
+        json.value.length === 1 &&
+        json.value[0] === '1001' &&
+        xmlState.kind === 'scalar' &&
+        xmlState.scalarType === 'array'
+      );
+    },
+  },
+  {
+    id: 91,
+    category: '14. Structured Array & Map Regression (QA-17E & Section 2)',
+    name: 'Empty Array: [] produces returnTypeDetected=array with value=[], distinct from ()',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders/>',
+    xpath: '[]',
+    expectSuccess: true,
+    expectedReturnType: 'array',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      const xmlState = getXPathXmlViewState(r);
+      return (
+        r.returnTypeDetected === 'array' &&
+        json.resultType === 'array' &&
+        Array.isArray(json.value) &&
+        json.value.length === 0 &&
+        xmlState.kind === 'scalar' &&
+        xmlState.scalarType === 'array'
+      );
+    },
+  },
+  {
+    id: 92,
+    category: '14. Structured Array & Map Regression (QA-17E & Section 2)',
+    name: 'Nested Array: array { array { "1001", "1002" }, array { "1003" } } preserves 2D array structure',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders/>',
+    xpath: "array { array { '1001', '1002' }, array { '1003' } }",
+    expectSuccess: true,
+    expectedReturnType: 'array',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      return (
+        json.resultType === 'array' &&
+        Array.isArray(json.value) &&
+        json.value.length === 2 &&
+        json.value[0][0] === '1001' &&
+        json.value[0][1] === '1002' &&
+        json.value[1][0] === '1003'
+      );
+    },
+  },
+  {
+    id: 93,
+    category: '14. Structured Array & Map Regression (QA-17E & Section 2)',
+    name: 'Nested Map and Array: preserves nested map and array types',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: "map { 'orders': array { /Orders/Order/OrderID ! string(.) }, 'meta': map { 'count': count(/Orders/Order), 'active': true() } }",
+    expectSuccess: true,
+    expectedReturnType: 'map',
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      return (
+        json.resultType === 'map' &&
+        Array.isArray(json.value?.orders) &&
+        json.value.orders[0] === '1001' &&
+        json.value.orders[1] === '1002' &&
+        json.value?.meta?.count === 2 &&
+        json.value?.meta?.active === true
+      );
+    },
+  },
+  {
+    id: 94,
+    category: '14. Structured Array & Map Regression (QA-17E & Section 2)',
+    name: 'Sequence regression: ("ORDER", count(/Orders/Order), true()) remains Sequence',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: "('ORDER', count(/Orders/Order), true())",
+    expectSuccess: true,
+    validate: (r) => {
+      const json = JSON.parse(formatXPathResultAsJson(r));
+      return (
+        r.returnTypeDetected !== 'array' &&
+        json.resultType === 'sequence' &&
+        json.values?.[0] === 'ORDER' &&
+        json.values?.[1] === 2 &&
+        json.values?.[2] === true
+      );
+    },
+  },
+  {
+    id: 95,
+    category: '15. Well-Formed Single & Multi-Node XML Export (OBS-RC-22)',
+    name: 'Single-node element export emits XML declaration and keeps element as root',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: '//Order[1]/OrderID',
+    expectSuccess: true,
+    expectedMatches: 1,
+    validate: (r) => {
+      const xmlOut = formatXPathResultAsExportXml(r);
+      return (
+        xmlOut.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n') &&
+        xmlOut.includes('<OrderID>1001</OrderID>') &&
+        !xmlOut.includes('<XPathResults')
+      );
+    },
+  },
+  {
+    id: 96,
+    category: '15. Well-Formed Single & Multi-Node XML Export (OBS-RC-22)',
+    name: 'Multi-node element export wraps nodes in <XPathResults count="2"> with valid XML',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Order><OrderID>1001</OrderID></Order><Order><OrderID>1002</OrderID></Order></Orders>',
+    xpath: '//Order/OrderID',
+    expectSuccess: true,
+    expectedMatches: 2,
+    validate: (r) => {
+      const xmlOut = formatXPathResultAsExportXml(r);
+      return (
+        xmlOut.startsWith('<?xml version="1.0" encoding="UTF-8"?>\n') &&
+        xmlOut.includes('<XPathResults count="2"') &&
+        xmlOut.includes('<OrderID>1001</OrderID>') &&
+        xmlOut.includes('<OrderID>1002</OrderID>') &&
+        xmlOut.includes('</XPathResults>')
+      );
+    },
+  },
+  {
+    id: 97,
+    category: '15. Well-Formed Single & Multi-Node XML Export (OBS-RC-22)',
+    name: 'Multi-node namespaced element export preserves xmlns:ord and xmlns:ext URIs',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><ord:Orders xmlns:ord="urn:toolsap:orders" xmlns:ext="urn:toolsap:status"><ord:Order><ord:OrderID>1001</ord:OrderID><ext:Status>READY</ext:Status></ord:Order><ord:Order><ord:OrderID>1002</ord:OrderID><ext:Status>HOLD</ext:Status></ord:Order></ord:Orders>',
+    xpath: '//ord:Order',
+    expectSuccess: true,
+    expectedMatches: 2,
+    validate: (r) => {
+      const xmlOut = formatXPathResultAsExportXml(r);
+      return (
+        xmlOut.includes('<XPathResults count="2"') &&
+        xmlOut.includes('xmlns:ord="urn:toolsap:orders"') &&
+        xmlOut.includes('xmlns:ext="urn:toolsap:status"') &&
+        xmlOut.includes('<ord:OrderID>1001</ord:OrderID>') &&
+        xmlOut.includes('HOLD</ext:Status>') &&
+        xmlOut.includes('</XPathResults>')
+      );
+    },
+  },
+  {
+    id: 98,
+    category: '15. Well-Formed Single & Multi-Node XML Export (OBS-RC-22)',
+    name: 'Multi-node attribute export wraps escaped values inside <XPathResults>',
+    xml: '<?xml version="1.0" encoding="UTF-8"?><Orders><Item sku="A&amp;1">Alpha</Item><Item sku="B&lt;2">Beta</Item></Orders>',
+    xpath: '//Item/@sku',
+    expectSuccess: true,
+    expectedMatches: 2,
+    validate: (r) => {
+      const xmlOut = formatXPathResultAsExportXml(r);
+      return (
+        xmlOut.includes('<XPathResults count="2"') &&
+        xmlOut.includes('<Result index="1" type="attribute" name="sku">A&amp;1</Result>') &&
+        xmlOut.includes('<Result index="2" type="attribute" name="sku">B&lt;2</Result>')
+      );
+    },
   },
 ];
 

@@ -223,7 +223,7 @@ export function Footer() {
                 <li>
                   <Link
                     to="/tools/xml-validator"
-                    title="Free XML Validator Tool for SAP & XSD Online"
+                    title="Free XML Validator Online — Syntax Checker & SAP Tool"
                     className="flex items-center gap-3 text-sm text-neutral-700 hover:text-emerald-700 transition-colors group"
                   >
                     <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-100/80 flex items-center justify-center text-emerald-600 shrink-0 group-hover:bg-emerald-100 transition-colors">

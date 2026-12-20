@@ -10,7 +10,6 @@ import {
   evaluateXPathToNodes,
   evaluateXPathToString,
   evaluateXPathToBoolean,
-  evaluateXPathToNumber,
   ReturnType as FontoxpathReturnType,
 } from 'fontoxpath';
 import { validateXmlStructure } from '../xml/xmlValidator';
@@ -53,9 +52,9 @@ export interface XPathEvaluationOptions {
 export interface XPathEvaluationResult {
   success: boolean;
   engineUsed: XPathEngine;
-  returnTypeDetected: 'nodes' | 'string' | 'number' | 'boolean' | 'empty';
+  returnTypeDetected: 'nodes' | 'string' | 'number' | 'boolean' | 'map' | 'array' | 'empty';
   matches: XPathMatchedNode[];
-  primitiveValue?: string | number | boolean | null;
+  primitiveValue?: string | number | boolean | Record<string, unknown> | unknown[] | null;
   executionTimeMs: number;
   totalMatches: number;
   namespacesDetected: XPathNamespaceBinding[];
@@ -170,13 +169,18 @@ export function getNodeCanonicalPath(node: Node): string {
 
   if (node.nodeType === 1 /* ELEMENT_NODE */) {
     const el = node as Element;
+    const rootDefaultNs = el.ownerDocument?.documentElement?.namespaceURI;
+    const elName = el.prefix
+      ? `${el.prefix}:${el.localName}`
+      : el.namespaceURI && rootDefaultNs && el.namespaceURI === rootDefaultNs
+        ? `dft:${el.localName}`
+        : el.nodeName;
+
     if (!el.parentNode || el.parentNode.nodeType === 9) {
-      const elName = el.prefix ? `${el.prefix}:${el.localName}` : el.nodeName;
       return `/${elName}`;
     }
 
     const parentPath = getNodeCanonicalPath(el.parentNode);
-    const elName = el.prefix ? `${el.prefix}:${el.localName}` : el.nodeName;
 
     // Calculate 1-indexed sibling position among siblings with same nodeName (case-sensitive)
     let index = 1;
@@ -720,8 +724,44 @@ function evaluateWithFontoXPath(
 
   // Evaluate as primitive (number / boolean / string)
   if (forcedReturnType === 'number') {
-    const num = evaluateXPathToNumber(xpath, doc, null, {}, options);
+    const rawVal = evaluateXPath(xpath, doc, null, {}, FontoxpathReturnType.ANY, options);
+    const toFiniteNumber = (val: unknown): number => {
+      if (typeof val === 'number') return val;
+      if (typeof val === 'boolean') return val ? 1 : 0;
+      if (typeof val === 'string') {
+        const trimmed = val.trim();
+        return trimmed === '' ? NaN : Number(trimmed);
+      }
+      if (Array.isArray(val)) {
+        return val.length === 1 ? toFiniteNumber(val[0]) : NaN;
+      }
+      if (val && typeof val === 'object' && 'textContent' in val) {
+        const trimmed = String((val as Node).textContent ?? '').trim();
+        return trimmed === '' ? NaN : Number(trimmed);
+      }
+      return NaN;
+    };
+
+    const num = toFiniteNumber(rawVal);
     const elapsed = Math.round((performance.now() - startTime) * 10) / 10;
+    if (!Number.isFinite(num)) {
+      return {
+        success: false,
+        engineUsed: 'xpath-3.1',
+        returnTypeDetected: 'number',
+        matches: [],
+        totalMatches: 0,
+        executionTimeMs: elapsed,
+        namespacesDetected: detectedNamespaces,
+        xpathExpression: xpath,
+        error: {
+          code: 'FORG0001',
+          message: `Cannot convert expression result to a finite number (result is ${String(num)}).`,
+          suggestion: 'Ensure the expression resolves to a valid numeric value, or switch Return Type to Auto-Detect.',
+        },
+      };
+    }
+
     return {
       success: true,
       engineUsed: 'xpath-3.1',
@@ -767,66 +807,101 @@ function evaluateWithFontoXPath(
     };
   }
 
-  // Auto-detect using evaluateXPath ANY return type
-  const rawAny = evaluateXPath(xpath, doc, null, {}, FontoxpathReturnType.ANY, options);
+  // Auto-detect using evaluateXPath ALL_RESULTS so arrays [ [ ... ] ] stay distinct from sequences [ ... ]
+  const allResults = evaluateXPath(xpath, doc, null, {}, FontoxpathReturnType.ALL_RESULTS, options) as any[];
   const elapsed = Math.round((performance.now() - startTime) * 10) / 10;
 
-  if (typeof rawAny === 'number') {
+  if (!Array.isArray(allResults) || allResults.length === 0) {
     return {
       success: true,
       engineUsed: 'xpath-3.1',
-      returnTypeDetected: 'number',
-      primitiveValue: rawAny,
+      returnTypeDetected: 'empty',
       matches: [],
-      totalMatches: 1,
+      totalMatches: 0,
       executionTimeMs: elapsed,
       namespacesDetected: detectedNamespaces,
       xpathExpression: xpath,
     };
   }
 
-  if (typeof rawAny === 'boolean') {
-    return {
-      success: true,
-      engineUsed: 'xpath-3.1',
-      returnTypeDetected: 'boolean',
-      primitiveValue: rawAny,
-      matches: [],
-      totalMatches: 1,
-      executionTimeMs: elapsed,
-      namespacesDetected: detectedNamespaces,
-      xpathExpression: xpath,
-    };
-  }
+  if (allResults.length === 1) {
+    const single = allResults[0];
 
-  if (typeof rawAny === 'string') {
-    return {
-      success: true,
-      engineUsed: 'xpath-3.1',
-      returnTypeDetected: 'string',
-      primitiveValue: rawAny,
-      matches: [],
-      totalMatches: 1,
-      executionTimeMs: elapsed,
-      namespacesDetected: detectedNamespaces,
-      xpathExpression: xpath,
-    };
-  }
-
-  if (Array.isArray(rawAny)) {
-    if (rawAny.length === 0) {
+    if (typeof single === 'number') {
       return {
         success: true,
         engineUsed: 'xpath-3.1',
-        returnTypeDetected: 'empty',
+        returnTypeDetected: 'number',
+        primitiveValue: single,
         matches: [],
-        totalMatches: 0,
+        totalMatches: 1,
         executionTimeMs: elapsed,
         namespacesDetected: detectedNamespaces,
         xpathExpression: xpath,
       };
     }
 
+    if (typeof single === 'boolean') {
+      return {
+        success: true,
+        engineUsed: 'xpath-3.1',
+        returnTypeDetected: 'boolean',
+        primitiveValue: single,
+        matches: [],
+        totalMatches: 1,
+        executionTimeMs: elapsed,
+        namespacesDetected: detectedNamespaces,
+        xpathExpression: xpath,
+      };
+    }
+
+    if (typeof single === 'string') {
+      return {
+        success: true,
+        engineUsed: 'xpath-3.1',
+        returnTypeDetected: 'string',
+        primitiveValue: single,
+        matches: [],
+        totalMatches: 1,
+        executionTimeMs: elapsed,
+        namespacesDetected: detectedNamespaces,
+        xpathExpression: xpath,
+      };
+    }
+
+    // XPath 3.1 array { ... }
+    if (Array.isArray(single)) {
+      return {
+        success: true,
+        engineUsed: 'xpath-3.1',
+        returnTypeDetected: 'array',
+        primitiveValue: single,
+        matches: [],
+        totalMatches: 1,
+        executionTimeMs: elapsed,
+        namespacesDetected: detectedNamespaces,
+        xpathExpression: xpath,
+      };
+    }
+
+    // XPath 3.1 map { ... } (non-DOM object)
+    if (single && typeof single === 'object' && single.nodeType === undefined) {
+      return {
+        success: true,
+        engineUsed: 'xpath-3.1',
+        returnTypeDetected: 'map',
+        primitiveValue: single as Record<string, unknown>,
+        matches: [],
+        totalMatches: 1,
+        executionTimeMs: elapsed,
+        namespacesDetected: detectedNamespaces,
+        xpathExpression: xpath,
+      };
+    }
+  }
+
+  {
+    const rawAny = allResults;
     // Sequence of values (numbers, strings, booleans, objects, or nodes)
     const matches: XPathMatchedNode[] = (rawAny as any[]).map((item: any, idx: number) => {
       const isNode = item && typeof item === 'object' && item.nodeType !== undefined;
@@ -889,18 +964,6 @@ function evaluateWithFontoXPath(
       xpathExpression: xpath,
     };
   }
-
-  return {
-    success: true,
-    engineUsed: 'xpath-3.1',
-    returnTypeDetected: 'string',
-    primitiveValue: String(rawAny ?? ''),
-    matches: [],
-    totalMatches: 1,
-    executionTimeMs: elapsed,
-    namespacesDetected: detectedNamespaces,
-    xpathExpression: xpath,
-  };
 }
 
 /**
@@ -1339,3 +1402,309 @@ export const XPATH_PRESET_SAMPLES: XPathPresetSample[] = [
     ],
   },
 ];
+
+/**
+ * Returns true when an evaluated XPath result represents an explicit empty sequence `()`.
+ */
+export function isEmptySequenceResult(result: XPathEvaluationResult | null | undefined): boolean {
+  return (
+    !!result &&
+    result.success &&
+    result.returnTypeDetected === 'empty' &&
+    result.matches.length === 0 &&
+    result.primitiveValue === undefined &&
+    result.xpathExpression.trim() === '()'
+  );
+}
+
+/**
+ * Serializes any XPathEvaluationResult into accurate, type-preserving JSON for the JSON tab and exports.
+ * Preserves scalar numbers, booleans, strings, empty sequences, and node-set arrays without data loss.
+ */
+export function formatXPathResultAsJson(result: XPathEvaluationResult | null | undefined): string {
+  if (!result) return '[]';
+
+  if (!result.success) {
+    return JSON.stringify(
+      {
+        error: result.error?.message || 'XPath evaluation failed',
+        code: result.error?.code || 'ERR_XPATH_EVALUATION',
+      },
+      null,
+      2
+    );
+  }
+
+  // XPath 3.1 array { ... }
+  if (result.returnTypeDetected === 'array' && Array.isArray(result.primitiveValue)) {
+    return JSON.stringify(
+      {
+        resultType: 'array',
+        value: result.primitiveValue,
+      },
+      null,
+      2
+    );
+  }
+
+  // XPath 3.1 map { ... }
+  if (
+    result.returnTypeDetected === 'map' &&
+    result.primitiveValue !== null &&
+    typeof result.primitiveValue === 'object' &&
+    !Array.isArray(result.primitiveValue)
+  ) {
+    return JSON.stringify(
+      {
+        resultType: 'map',
+        value: result.primitiveValue,
+      },
+      null,
+      2
+    );
+  }
+
+  // Atomic / heterogeneous XPath 3.1 sequence (e.g., (1, 2, 3) or (true(), 42, 'x'))
+  if (Array.isArray(result.primitiveValue)) {
+    return JSON.stringify(
+      {
+        resultType: 'sequence',
+        values: result.primitiveValue,
+      },
+      null,
+      2
+    );
+  }
+
+  // Node-set results
+  if (result.matches.length > 0) {
+    const data = result.matches.map((m) => ({
+      index: m.index,
+      nodeType: m.nodeType,
+      name: m.name,
+      path: m.path,
+      value: m.value,
+      line: m.line,
+    }));
+    return JSON.stringify(data, null, 2);
+  }
+
+  // Scalar / atomic result (Number, String, Boolean — including 0, "", false; guard non-finite numbers)
+  if (result.primitiveValue !== undefined) {
+    if (typeof result.primitiveValue === 'number' && !Number.isFinite(result.primitiveValue)) {
+      return JSON.stringify(
+        {
+          resultType: 'number',
+          value: String(result.primitiveValue),
+          isFinite: false,
+        },
+        null,
+        2
+      );
+    }
+    return JSON.stringify(
+      {
+        resultType: result.returnTypeDetected,
+        value: result.primitiveValue,
+      },
+      null,
+      2
+    );
+  }
+
+  if (isEmptySequenceResult(result)) {
+    return JSON.stringify(
+      {
+        resultType: 'empty-sequence',
+        value: [],
+      },
+      null,
+      2
+    );
+  }
+
+  return '[]';
+}
+
+export interface XPathXmlViewState {
+  kind: 'nodes' | 'scalar' | 'empty-sequence' | 'zero-matches' | 'none';
+  xml: string;
+  scalarType?: string;
+  scalarValue?: string;
+}
+
+function escapeXmlText(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeXmlAttr(value: string): string {
+  return escapeXmlText(value)
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&apos;');
+}
+
+function ensureNamespaceDeclsOnRoot(
+  fragment: string,
+  namespaces: XPathNamespaceBinding[]
+): string {
+  if (!namespaces.length) return fragment;
+  const openTagMatch = fragment.match(/^<([A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?)(\s[^>]*)?(\/?)>/);
+  if (!openTagMatch) return fragment;
+  const existingAttrs = openTagMatch[2] || '';
+  const extraDecls: string[] = [];
+
+  for (const ns of namespaces) {
+    if (!ns.prefix || ns.isDefault || ns.prefix === 'dft' || ns.prefix === 'xml' || ns.prefix === 'xmlns') {
+      continue;
+    }
+    const declPattern = new RegExp(`\\bxmlns:${ns.prefix}\\s*=`);
+    if (declPattern.test(existingAttrs)) continue;
+    const usagePattern = new RegExp(`(?:<\\/?|\\s)${ns.prefix}:[A-Za-z_]`);
+    if (usagePattern.test(fragment)) {
+      extraDecls.push(`xmlns:${ns.prefix}="${escapeXmlAttr(ns.uri)}"`);
+    }
+  }
+
+  if (!extraDecls.length) return fragment;
+  const insertAt = openTagMatch[0].length - openTagMatch[3].length - 1;
+  return `${fragment.slice(0, insertAt)} ${extraDecls.join(' ')}${fragment.slice(insertAt)}`;
+}
+
+function indentXmlBlock(block: string, indent: string): string {
+  return block
+    .split('\n')
+    .map((line) => (line.length > 0 ? `${indent}${line}` : line))
+    .join('\n');
+}
+
+/**
+ * Formats matched XML nodes into a well-formed, standalone XML 1.0 document
+ * preserving element contents and namespace declarations for both single-node
+ * and multi-node exports.
+ */
+export function formatXPathResultAsExportXml(
+  result: XPathEvaluationResult | null | undefined
+): string {
+  if (!result || !result.success || result.matches.length === 0) {
+    return '';
+  }
+
+  const nsList = result.namespacesDetected || [];
+
+  // Single element node: keep element as the document root with XML declaration and preserved namespaces
+  if (result.matches.length === 1 && result.matches[0].nodeType === 'element') {
+    const rootEl = ensureNamespaceDeclsOnRoot(result.matches[0].outerXml.trim(), nsList);
+    return `<?xml version="1.0" encoding="UTF-8"?>\n${rootEl}`;
+  }
+
+  // Multiple nodes or non-element nodes: wrap in <XPathResults> so output is always well-formed XML 1.0
+  const bodyLines = result.matches.map((m) => {
+    if (m.nodeType === 'element') {
+      const elXml = ensureNamespaceDeclsOnRoot(m.outerXml.trim(), nsList);
+      return indentXmlBlock(elXml, '  ');
+    }
+    if (m.nodeType === 'attribute') {
+      const attrName = m.name.replace(/^@/, '');
+      return `  <Result index="${m.index}" type="attribute" name="${escapeXmlAttr(attrName)}">${escapeXmlText(m.value)}</Result>`;
+    }
+    if (m.nodeType === 'text') {
+      return `  <Result index="${m.index}" type="text">${escapeXmlText(m.value)}</Result>`;
+    }
+    if (m.nodeType === 'cdata') {
+      const safeCdata = m.value.replace(/\]\]>/g, ']]]]><![CDATA[>');
+      return `  <Result index="${m.index}" type="cdata"><![CDATA[${safeCdata}]]></Result>`;
+    }
+    return indentXmlBlock(m.outerXml.trim(), '  ');
+  });
+
+  // Hoist any prefixed namespaces referenced in the body if not already declared inside it
+  const joinedBody = bodyLines.join('\n');
+  const rootNsDecls: string[] = [];
+  for (const ns of nsList) {
+    if (!ns.prefix || ns.isDefault || ns.prefix === 'dft' || ns.prefix === 'xml' || ns.prefix === 'xmlns') {
+      continue;
+    }
+    const declPattern = new RegExp(`\\bxmlns:${ns.prefix}\\s*=`);
+    if (declPattern.test(joinedBody)) continue;
+    const usagePattern = new RegExp(`(?:<\\/?|\\s)${ns.prefix}:[A-Za-z_]`);
+    if (usagePattern.test(joinedBody)) {
+      rootNsDecls.push(`xmlns:${ns.prefix}="${escapeXmlAttr(ns.uri)}"`);
+    }
+  }
+  const nsAttrStr = rootNsDecls.length > 0 ? ` ${rootNsDecls.join(' ')}` : '';
+
+  return `<?xml version="1.0" encoding="UTF-8"?>\n<XPathResults count="${result.matches.length}"${nsAttrStr}>\n${joinedBody}\n</XPathResults>`;
+}
+
+/**
+ * Computes the XML-tab view state so scalar/empty-sequence results are never misrepresented
+ * as "no XML matches" or serialized as invalid XML text.
+ */
+export function getXPathXmlViewState(
+  result: XPathEvaluationResult | null | undefined
+): XPathXmlViewState {
+  if (!result || !result.success) {
+    return { kind: 'none', xml: '' };
+  }
+
+  if (result.returnTypeDetected === 'array' && Array.isArray(result.primitiveValue)) {
+    return {
+      kind: 'scalar',
+      xml: '',
+      scalarType: 'array',
+      scalarValue: JSON.stringify(result.primitiveValue),
+    };
+  }
+
+  if (
+    result.returnTypeDetected === 'map' &&
+    result.primitiveValue !== null &&
+    typeof result.primitiveValue === 'object' &&
+    !Array.isArray(result.primitiveValue)
+  ) {
+    return {
+      kind: 'scalar',
+      xml: '',
+      scalarType: 'map',
+      scalarValue: JSON.stringify(result.primitiveValue),
+    };
+  }
+
+  if (Array.isArray(result.primitiveValue)) {
+    return {
+      kind: 'scalar',
+      xml: '',
+      scalarType: 'sequence',
+      scalarValue: JSON.stringify(result.primitiveValue),
+    };
+  }
+
+  if (result.matches.length > 0) {
+    return {
+      kind: 'nodes',
+      xml: formatXPathResultAsExportXml(result),
+    };
+  }
+
+  if (result.primitiveValue !== undefined) {
+    return {
+      kind: 'scalar',
+      xml: '',
+      scalarType: result.returnTypeDetected,
+      scalarValue: String(result.primitiveValue),
+    };
+  }
+
+  if (isEmptySequenceResult(result)) {
+    return { kind: 'empty-sequence', xml: '' };
+  }
+
+  if (result.totalMatches === 0) {
+    return { kind: 'zero-matches', xml: '' };
+  }
+
+  return { kind: 'none', xml: '' };
+}

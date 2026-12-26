@@ -609,6 +609,8 @@ export function seoPrerenderPlugin(): Plugin {
                   alternateName: [
                     'XPath Tester',
                     'XPath Evaluator',
+                    'Online XPath Tester',
+                    'XPath Expression Tester',
                     'SAP XPath Tester',
                     'SAP CPI XPath Tester',
                     'XPath 3.1 Online',
@@ -1244,26 +1246,92 @@ export function seoPrerenderPlugin(): Plugin {
     <noscript>
       <header>
         <h1>Free XPath 3.1 &amp; 1.0 Tester for SAP CPI &amp; XML Online | ToolSAP</h1>
-        <p>Evaluate XPath 3.1 and 1.0 expressions against XML payloads with full namespace support. Built for SAP Cloud Integration (CPI) Content-Based Routers and splitters — 100% in-browser.</p>
+        <p>Free browser-based XPath tester and online XPath evaluator for XML documents. Test XPath 3.1 and strict XPath 1.0 expressions, inspect namespaces, export well-formed XML or typed JSON, and debug SAP Cloud Integration (CPI) Content-Based Routers, Splitters, and Content Modifiers — 100% client-side with no uploads or registration.</p>
       </header>
       <main>
         <section>
           <h2>How to Test XPath Expressions Online in 3 Steps</h2>
           <ol>
-            <li><strong>Step 1: Load XML or Pick a Preset:</strong> Choose an SAP Purchase Order IDoc or SOAP payload, paste XML, or upload an .xml file up to 5 MB.</li>
-            <li><strong>Step 2: Choose XPath 1.0 or 3.1 &amp; Run:</strong> Enter your expression, select XPath 3.1 or XPath 1.0 (CPI), and click Evaluate.</li>
-            <li><strong>Step 3: Inspect XML, JSON &amp; Namespaces:</strong> Review matched nodes in Inspector, Raw XML, or JSON format and resolve xmlns namespaces.</li>
+            <li><strong>Step 1: Paste XML or Upload a File:</strong> Paste any XML, SOAP, XSD, or SAP IDoc payload, or upload an .xml, .txt, .soap, or .xsd file up to 5 MiB.</li>
+            <li><strong>Step 2: Choose XPath 3.1 or 1.0 (CPI) &amp; Evaluate:</strong> Enter your XPath expression, toggle between XPath 3.1 and strict XPath 1.0 (CPI), optionally pick an explicit Return Type (Auto-Detect, Nodeset, String, Number, Boolean), and click Evaluate.</li>
+            <li><strong>Step 3: Inspect Results, XML, JSON &amp; Namespaces:</strong> Review clean matched values, expand Technical Details for node types and replayable XPath paths, or copy and export well-formed XML (&lt;XPathResults&gt;) and typed JSON output.</li>
           </ol>
+        </section>
+        <section>
+          <h2>XPath Tester Features for Developers &amp; SAP CPI Teams</h2>
+          <ul>
+            <li><strong>Dual Engine Evaluation (XPath 3.1 &amp; XPath 1.0):</strong> Run modern XPath 3.1 queries via FontoXPath (maps, arrays, sequences, simple map operator <code>!</code>, <code>upper-case()</code>, <code>avg()</code>) or switch to strict browser-native XPath 1.0 mode for SAP CPI compatibility testing.</li>
+            <li><strong>Full XML Namespace Support:</strong> Read-only Namespace Inspector detects default (<code>xmlns="..."</code>) and prefixed namespaces automatically. Use the built-in <code>dft:</code> alias for default namespaces or the 1-click Namespace-Agnostic converter (<code>local-name()</code>).</li>
+            <li><strong>Typed JSON &amp; Well-Formed XML Export:</strong> Preserves native JSON types for numbers, booleans, strings, sequences, arrays, maps, and empty sequences <code>()</code>. Single-node and multi-node XML exports produce standalone, well-formed XML 1.0 with preserved namespaces.</li>
+            <li><strong>Explicit Return Type Casting:</strong> Switch between Auto-Detect, Nodeset, String, Number (with strict <code>FORG0001</code> validation on non-numeric values), and Boolean modes.</li>
+            <li><strong>100% Client-Side Privacy &amp; XXE Safety:</strong> All XML parsing and XPath evaluation happen locally inside your browser with external DTD/XXE entity declarations blocked and zero network payload uploads.</li>
+          </ul>
+        </section>
+        <section>
+          <h2>XPath 1.0 vs XPath 3.1 Quick Comparison</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Feature / Function</th>
+                <th>XPath 1.0 (CPI)</th>
+                <th>XPath 3.1</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Basic paths, attributes &amp; axes (<code>//Order/@id</code>, <code>preceding-sibling::</code>)</td>
+                <td>Supported</td>
+                <td>Supported</td>
+              </tr>
+              <tr>
+                <td>Core aggregates &amp; strings (<code>count()</code>, <code>sum()</code>, <code>contains()</code>, <code>normalize-space()</code>)</td>
+                <td>Supported</td>
+                <td>Supported</td>
+              </tr>
+              <tr>
+                <td>Case &amp; modern string functions (<code>upper-case()</code>, <code>lower-case()</code>, <code>ends-with()</code>)</td>
+                <td>Not supported</td>
+                <td>Supported</td>
+              </tr>
+              <tr>
+                <td>Sequences, Maps &amp; Arrays (<code>()</code>, <code>map {}</code>, <code>array {}</code>, <code>[]</code>)</td>
+                <td>Not supported</td>
+                <td>Supported</td>
+              </tr>
+              <tr>
+                <td>Simple map operator (<code>!</code>), <code>avg()</code>, conditionals (<code>if / then / else</code>)</td>
+                <td>Not supported</td>
+                <td>Supported</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+        <section>
+          <h2>Common XPath Expression Examples</h2>
+          <ul>
+            <li><strong>Select attribute values:</strong> <code>//Order/@status</code></li>
+            <li><strong>Filter with numeric predicate:</strong> <code>//E1EDP01[number(MENGE) &gt;= 50]/POSEX</code></li>
+            <li><strong>Default namespace query:</strong> <code>//dft:OrderID/text()</code></li>
+            <li><strong>Namespace-agnostic lookup:</strong> <code>//*[local-name() = 'OrderID']</code></li>
+            <li><strong>Case-insensitive match (XPath 3.1):</strong> <code>//Order[starts-with(upper-case(normalize-space(Customer)), 'ACME')]/OrderID/text()</code></li>
+            <li><strong>Count &amp; average (XPath 3.1):</strong> <code>count(//Item)</code> and <code>avg(//Item/Quantity ! number(.))</code></li>
+            <li><strong>Reverse-axis sibling lookup:</strong> <code>//Item[@sku = 'B']/preceding-sibling::Item[1]/@sku</code></li>
+            <li><strong>Construct XPath 3.1 Map or Array:</strong> <code>array { //Order/OrderID ! string(.) }</code></li>
+          </ul>
         </section>
         <section>
           <h2>Frequently Asked Questions (FAQ)</h2>
           <dl>
             <dt><strong>Should I use XPath 1.0 or XPath 3.1 for SAP Cloud Integration (CPI)?</strong></dt>
-            <dd>Use XPath 1.0 (CPI) mode for Content-Based Routers and Splitters; use XPath 3.1 for modern string and regex functions.</dd>
-            <dt><strong>Why does my XPath return 0 matches when the XML has a default namespace?</strong></dt>
-            <dd>Use ToolSAP’s auto-registered dft: prefix or the 1-click Namespace-Agnostic converter using local-name().</dd>
+            <dd>Use XPath 1.0 (CPI) mode when testing conditions for SAP Cloud Integration Content-Based Routers, Splitters, or Content Modifiers, because SAP CPI uses XPath 1.0 natively. Use XPath 3.1 mode for modern string, regex (matches), and sequence functions.</dd>
+            <dt><strong>Why does my XPath return 0 matches when the XML has a default namespace (xmlns="...")?</strong></dt>
+            <dd>In XPath 1.0, unprefixed tag names only match elements without a namespace. ToolSAP automatically registers default namespaces under the dft: prefix (e.g., //dft:Item), or you can click Namespace-Agnostic to rewrite the query using local-name().</dd>
+            <dt><strong>How do I test XPath expressions on SAP IDoc XML or SOAP envelopes?</strong></dt>
+            <dd>Paste your XML payload or upload an .xml, .soap, .txt, or .xsd file. Enter expressions like //E1EDP01[number(MENGE) &gt; 10] and click Evaluate to inspect matched nodes in Results, XML, or JSON format.</dd>
+            <dt><strong>Can I extract XPath results as JSON or well-formed XML?</strong></dt>
+            <dd>Yes. Switch between the Results, XML, and JSON tabs to copy individual values, replayable paths, standalone well-formed XML documents, or type-preserving JSON output.</dd>
             <dt><strong>Is my XML document uploaded to a server during XPath testing?</strong></dt>
-            <dd>No. All evaluation runs 100% client-side in your browser.</dd>
+            <dd>No. All XPath 1.0 and 3.1 parsing and evaluation execute 100% locally in your browser. Your XML payloads, SAP messages, and customer records never leave your device.</dd>
           </dl>
         </section>
         <section>

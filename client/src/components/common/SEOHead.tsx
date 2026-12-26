@@ -12,7 +12,7 @@ interface SEOHeadProps {
 
 const SITE_NAME = 'ToolSAP';
 const DEFAULT_OG_IMAGE = '/ToolSap-Favicon.png';
-const BASE_URL = 'https://tool-sap.vercel.app';
+const BASE_URL = 'https://toolsap.in';
 
 export function SEOHead({
   title,

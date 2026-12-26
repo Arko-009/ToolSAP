@@ -13,7 +13,7 @@ export interface RouteSeoData {
 }
 
 export const SITE_NAME = 'ToolSAP';
-export const BASE_URL = 'https://tool-sap.vercel.app';
+export const BASE_URL = 'https://toolsap.in';
 
 export const STATIC_PAGE_SEO: Record<string, RouteSeoData> = {
   '/': {

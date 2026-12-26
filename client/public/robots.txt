@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://tool-sap.vercel.app/sitemap.xml
+Sitemap: https://toolsap.in/sitemap.xml

@@ -143,7 +143,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 },
                 {
@@ -179,19 +179,19 @@ export function seoPrerenderPlugin(): Plugin {
                       '@type': 'ListItem',
                       position: 1,
                       name: 'Home',
-                      item: 'https://tool-sap.vercel.app/',
+                      item: 'https://toolsap.in/',
                     },
                     {
                       '@type': 'ListItem',
                       position: 2,
                       name: 'Tools',
-                      item: 'https://tool-sap.vercel.app/tools',
+                      item: 'https://toolsap.in/tools',
                     },
                     {
                       '@type': 'ListItem',
                       position: 3,
                       name: 'XML Validator',
-                      item: 'https://tool-sap.vercel.app/tools/xml-validator',
+                      item: 'https://toolsap.in/tools/xml-validator',
                     },
                   ],
                 },
@@ -328,7 +328,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 },
                 {
@@ -370,19 +370,19 @@ export function seoPrerenderPlugin(): Plugin {
                       '@type': 'ListItem',
                       position: 1,
                       name: 'Home',
-                      item: 'https://tool-sap.vercel.app/',
+                      item: 'https://toolsap.in/',
                     },
                     {
                       '@type': 'ListItem',
                       position: 2,
                       name: 'Tools',
-                      item: 'https://tool-sap.vercel.app/tools',
+                      item: 'https://toolsap.in/tools',
                     },
                     {
                       '@type': 'ListItem',
                       position: 3,
                       name: 'Best Free XML Formatter Online',
-                      item: 'https://tool-sap.vercel.app/tools/xml-formatter',
+                      item: 'https://toolsap.in/tools/xml-formatter',
                     },
                   ],
                 },
@@ -492,7 +492,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 },
                 {
@@ -528,19 +528,19 @@ export function seoPrerenderPlugin(): Plugin {
                       '@type': 'ListItem',
                       position: 1,
                       name: 'Home',
-                      item: 'https://tool-sap.vercel.app/',
+                      item: 'https://toolsap.in/',
                     },
                     {
                       '@type': 'ListItem',
                       position: 2,
                       name: 'Tools',
-                      item: 'https://tool-sap.vercel.app/tools',
+                      item: 'https://toolsap.in/tools',
                     },
                     {
                       '@type': 'ListItem',
                       position: 3,
                       name: 'XML to XSD Generator for SAP CPI',
-                      item: 'https://tool-sap.vercel.app/tools/xml-to-xsd',
+                      item: 'https://toolsap.in/tools/xml-to-xsd',
                     },
                   ],
                 },
@@ -636,7 +636,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 },
                 {
@@ -668,13 +668,13 @@ export function seoPrerenderPlugin(): Plugin {
                 {
                   '@type': 'BreadcrumbList',
                   itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tool-sap.vercel.app/' },
-                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://tool-sap.vercel.app/tools' },
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://toolsap.in/' },
+                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://toolsap.in/tools' },
                     {
                       '@type': 'ListItem',
                       position: 3,
                       name: 'XPath 3.1 & 1.0 Tester for SAP CPI',
-                      item: 'https://tool-sap.vercel.app/tools/xpath-tester',
+                      item: 'https://toolsap.in/tools/xpath-tester',
                     },
                   ],
                 },
@@ -758,7 +758,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 },
                 {
@@ -790,13 +790,13 @@ export function seoPrerenderPlugin(): Plugin {
                 {
                   '@type': 'BreadcrumbList',
                   itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tool-sap.vercel.app/' },
-                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://tool-sap.vercel.app/tools' },
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://toolsap.in/' },
+                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://toolsap.in/tools' },
                     {
                       '@type': 'ListItem',
                       position: 3,
                       name: 'XSLT Generator & Tester for SAP CPI',
-                      item: 'https://tool-sap.vercel.app/tools/xslt-generator',
+                      item: 'https://toolsap.in/tools/xslt-generator',
                     },
                   ],
                 },
@@ -880,7 +880,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 },
                 {
@@ -912,13 +912,13 @@ export function seoPrerenderPlugin(): Plugin {
                 {
                   '@type': 'BreadcrumbList',
                   itemListElement: [
-                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://tool-sap.vercel.app/' },
-                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://tool-sap.vercel.app/tools' },
+                    { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://toolsap.in/' },
+                    { '@type': 'ListItem', position: 2, name: 'Tools', item: 'https://toolsap.in/tools' },
                     {
                       '@type': 'ListItem',
                       position: 3,
                       name: 'SAP CPI Groovy Script Tester',
-                      item: 'https://tool-sap.vercel.app/tools/groovy-tester',
+                      item: 'https://toolsap.in/tools/groovy-tester',
                     },
                   ],
                 },
@@ -987,7 +987,7 @@ export function seoPrerenderPlugin(): Plugin {
                   creator: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 }
               : {
@@ -999,7 +999,7 @@ export function seoPrerenderPlugin(): Plugin {
                   publisher: {
                     '@type': 'Organization',
                     name: 'ToolSAP',
-                    url: 'https://tool-sap.vercel.app/',
+                    url: 'https://toolsap.in/',
                   },
                 };
           }
@@ -1190,24 +1190,69 @@ export function seoPrerenderPlugin(): Plugin {
     <noscript>
       <header>
         <h1>Free XML to XSD Generator for SAP CPI &amp; Schemas Online | ToolSAP</h1>
-        <p>Convert XML samples into valid W3C XSD 1.0 schemas online for free. Built for SAP Cloud Integration (CPI) message mappings, IDocs, and SOAP — 100% in-browser privacy.</p>
+        <p>Free browser-based XML to XSD converter and W3C XSD 1.0 schema generator for developers and SAP integration teams. Convert sample XML payloads into strict, valid XSD schemas with smart type inference, leading-zero protection, multi-namespace support, and 100% client-side privacy — no registration or file uploads.</p>
       </header>
       <main>
         <section>
           <h2>How to Convert XML to XSD Schema Online in 3 Steps</h2>
           <ol>
             <li><strong>Step 1: Paste or Upload Sample XML:</strong> Paste raw XML into the editor, load our SAP Purchase Order sample, or upload an .xml file up to 5 MB.</li>
-            <li><strong>Step 2: Generate W3C XSD 1.0 Schema:</strong> Click Generate XSD. ToolSAP merges sibling elements, preserves namespaces, and infers safe data types.</li>
-            <li><strong>Step 3: Download &amp; Import into SAP CPI:</strong> Download the .xsd file and upload it into SAP Integration Suite Message Mappings or the XML Validator step.</li>
+            <li><strong>Step 2: Generate W3C XSD 1.0 Schema:</strong> Click Generate XSD. ToolSAP analyzes repeating elements, preserves namespaces, protects leading zeros, and infers deterministic content models.</li>
+            <li><strong>Step 3: Review Design Notes &amp; Download .xsd:</strong> Review severity-classified schema advisories (Error, Warning, Informational), optionally inspect Technical Details, then copy or download the .xsd file for SAP Integration Suite or XML validation.</li>
           </ol>
         </section>
         <section>
           <h2>Using Generated XSD Schemas in SAP Cloud Integration (CPI)</h2>
           <ul>
-            <li><strong>SAP CPI Message Mapping:</strong> Convert REST/OData or third-party XML responses into XSD schemas for visual source/target mappings.</li>
-            <li><strong>SAP IDoc &amp; PO/PI Definitions:</strong> Generate External Definitions for Z-IDocs, S/4HANA interfaces, and PI/PO to CPI migrations.</li>
-            <li><strong>Deterministic Sibling Union &amp; Leading Zero Protection:</strong> Preserves IDs like 00123 as xs:string and merges optional repeating line items.</li>
+            <li><strong>SAP CPI Message Mapping:</strong> Convert REST, OData, or third-party XML responses into W3C XSD 1.0 schemas ready for visual source and target mappings.</li>
+            <li><strong>SAP RFC, BAPI &amp; IDoc Compatibility:</strong> Automatically detects unqualified local child elements under a root namespace and generates <code>elementFormDefault="unqualified"</code> when needed.</li>
+            <li><strong>Cardinality-Safe Ordering (Prefix-Factored Trie):</strong> When sample records present fields in different orders, ToolSAP generates deterministic factored sequence alternatives instead of overly permissive repeating <code>xsd:choice</code> blocks — keeping mandatory fields mandatory and preventing duplicate singleton fields.</li>
+            <li><strong>Severity-Classified Advisories:</strong> Separates actual errors from actionable warnings (such as string-widened empty tags or <code>xsi:nil="true"</code> requirements) and automatically handled informational design notes.</li>
           </ul>
+        </section>
+        <section>
+          <h2>Smart XML-to-XSD Type Inference Reference</h2>
+          <table>
+            <thead>
+              <tr>
+                <th>Sample XML Pattern</th>
+                <th>Inferred XSD Rule</th>
+                <th>Why It Matters</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>&lt;EBELN&gt;00004500019283&lt;/EBELN&gt;</code></td>
+                <td><code>xs:string</code></td>
+                <td>Protects significant leading zeros on PO, material, tax, and bank account IDs.</td>
+              </tr>
+              <tr>
+                <td><code>&lt;CreationDate&gt;2026-02-28&lt;/CreationDate&gt;</code></td>
+                <td><code>xs:date</code></td>
+                <td>Validates ISO date format instead of leaving dates untyped.</td>
+              </tr>
+              <tr>
+                <td><code>&lt;NetAmount&gt;1250.50&lt;/NetAmount&gt;</code></td>
+                <td><code>xs:decimal</code></td>
+                <td>Enforces valid decimal formatting on amounts and quantities.</td>
+              </tr>
+              <tr>
+                <td><code>&lt;Discount&gt;10&lt;/Discount&gt;</code> + <code>&lt;Discount/&gt;</code></td>
+                <td><code>Widen to xs:string</code> or <code>Keep Type + nillable="true"</code></td>
+                <td>Accepts bare empty tags in Widen mode, or enforces numeric type when senders emit <code>xsi:nil="true"</code>.</td>
+              </tr>
+              <tr>
+                <td><code>&lt;ns0:PurchaseOrder xmlns:ns0="..."&gt;&lt;BUKRS&gt;0001&lt;/BUKRS&gt;</code></td>
+                <td><code>elementFormDefault="unqualified"</code></td>
+                <td>Matches SAP RFC/BAPI payloads where only the root element is namespace-qualified.</td>
+              </tr>
+              <tr>
+                <td>Multi-record varying field order</td>
+                <td>Factored <code>xs:choice</code> of <code>xs:sequence</code> branches</td>
+                <td>Allows observed orders while rejecting missing or duplicate mandatory elements.</td>
+              </tr>
+            </tbody>
+          </table>
         </section>
         <section>
           <h2>Frequently Asked Questions (FAQ)</h2>
@@ -1216,10 +1261,12 @@ export function seoPrerenderPlugin(): Plugin {
             <dd>Paste your XML into ToolSAP and click Generate XSD to produce a valid W3C XSD 1.0 schema ready to copy or download.</dd>
             <dt><strong>Does this XML to XSD generator preserve leading zeros like 00123 or PO numbers?</strong></dt>
             <dd>Yes. Values with significant leading zeros remain xs:string instead of being converted to xs:integer.</dd>
-            <dt><strong>How does sibling union merging work for repeating XML elements?</strong></dt>
-            <dd>ToolSAP merges all observed child elements and attributes across repeating items into one complexType with minOccurs="0" and maxOccurs="unbounded".</dd>
+            <dt><strong>How does the generator handle repeating XML elements and varying field order?</strong></dt>
+            <dd>ToolSAP merges repeating elements into one complexType and uses factored, deterministic XSD 1.0 sequence alternatives so mandatory fields stay required while observed element orders remain valid.</dd>
+            <dt><strong>What is the difference between Widen to String and Keep Type + nillable="true"?</strong></dt>
+            <dd>Widen to String accepts bare empty tags like &lt;TaxAmount/&gt; alongside numeric values. Keep Type + nillable="true" preserves strict xs:decimal validation, which requires empty values in XML payloads to include xsi:nil="true".</dd>
             <dt><strong>Can I import the generated .xsd file directly into SAP Cloud Integration (CPI)?</strong></dt>
-            <dd>Yes. The W3C XSD 1.0 output imports directly under Resources → Schemas in SAP Integration Suite / CPI.</dd>
+            <dd>Yes. The W3C XSD 1.0 output is designed to import cleanly under Resources → Schemas in SAP Integration Suite / CPI.</dd>
             <dt><strong>Is my XML payload secure and private during XSD generation?</strong></dt>
             <dd>Yes, 100% private. All processing executes locally in your browser with zero server uploads.</dd>
             <dt><strong>How can I test or validate XML payloads against the generated XSD schema?</strong></dt>
@@ -1233,7 +1280,9 @@ export function seoPrerenderPlugin(): Plugin {
             <a href="/tools">All Tools</a> |
             <a href="/tools/xml-validator">Free XML Validator</a> |
             <a href="/tools/xml-formatter">Free XML Formatter</a> |
+            <a href="/tools/xpath-tester">XPath Tester</a> |
             <a href="/tools/xslt-generator">XSLT Generator</a> |
+            <a href="/tools/groovy-tester">Groovy Script Tester</a> |
             <a href="/learning">SAP Learning Hub</a> |
             <a href="/about">About ToolSAP</a>
           </nav>

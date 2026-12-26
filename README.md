@@ -88,12 +88,12 @@ Experience the sleek, modern interface designed with rich typography, glassmorph
 
 | Tool | Status | Primary Use Case in SAP Workflows | Privacy |
 |:-----|:------:|:----------------------------------|:-------:|
-| **[XML Formatter](https://tool-sap.vercel.app/tools/xml-formatter)** | `🟢 Available` | Pretty-print, beautify, and minify SAP IDocs, SOAP envelopes, and XML payloads | 100% In-Browser |
-| **[XML Validator](https://tool-sap.vercel.app/tools/xml-validator)** | `🟢 Available` | Validate XML well-formedness and XSD schemas with line & column diagnostics | 100% In-Browser |
-| **[XML → XSD Generator](https://tool-sap.vercel.app/tools/xml-to-xsd)** | `🟢 Available` | Automatically infer and generate XSD message schemas from sample XML payloads | 100% In-Browser |
-| **[XPath Tester](https://tool-sap.vercel.app/tools/xpath-tester)** | `🟢 Available` | Test and debug XPath expressions for CPI Content-Based Routers and filters | 100% In-Browser |
-| **[XSLT Generator & Tester](https://tool-sap.vercel.app/tools/xslt-generator)** | `🟢 Available` | Generate XSLT mappings from XML samples with 12 enterprise CPI recipes | 100% In-Browser |
-| **[Groovy Script Tester](https://tool-sap.vercel.app/tools/groovy-tester)** | `🟢 Available` | Simulate and debug CPI Groovy scripts, inspect headers, properties & body diffs | 100% In-Browser |
+| **[XML Formatter](https://toolsap.in/tools/xml-formatter)** | `🟢 Available` | Pretty-print, beautify, and minify SAP IDocs, SOAP envelopes, and XML payloads | 100% In-Browser |
+| **[XML Validator](https://toolsap.in/tools/xml-validator)** | `🟢 Available` | Validate XML well-formedness and XSD schemas with line & column diagnostics | 100% In-Browser |
+| **[XML → XSD Generator](https://toolsap.in/tools/xml-to-xsd)** | `🟢 Available` | Automatically infer and generate XSD message schemas from sample XML payloads | 100% In-Browser |
+| **[XPath Tester](https://toolsap.in/tools/xpath-tester)** | `🟢 Available` | Test and debug XPath expressions for CPI Content-Based Routers and filters | 100% In-Browser |
+| **[XSLT Generator & Tester](https://toolsap.in/tools/xslt-generator)** | `🟢 Available` | Generate XSLT mappings from XML samples with 12 enterprise CPI recipes | 100% In-Browser |
+| **[Groovy Script Tester](https://toolsap.in/tools/groovy-tester)** | `🟢 Available` | Simulate and debug CPI Groovy scripts, inspect headers, properties & body diffs | 100% In-Browser |
 | **JSON ↔ XML Converter** | `🟡 Coming Soon` | Bi-directional format transformation for REST-to-SOAP and OData scenarios | 100% In-Browser |
 | **Base64 Payload Converter** | `🟡 Coming Soon` | Encode/decode Base64 payloads, Basic Auth strings, and binary MIME attachments | 100% In-Browser |
 | **SAP JWT & OAuth2 Decoder** | `🟡 Coming Soon` | Decode and inspect SAP BTP XSUAA and IAS OAuth tokens with scope validation | 100% In-Browser |

@@ -590,7 +590,7 @@ export function XmlFormatterPage() {
                   'Free Online XML Formatter',
                   'SAP XML Formatter',
                 ],
-                url: 'https://tool-sap.vercel.app/tools/xml-formatter',
+                url: 'https://toolsap.in/tools/xml-formatter',
                 description:
                   'Best free online XML formatter and beautifier. Pretty print, indent, tidy, and safely minify XML code with 100% in-browser privacy. Fast, secure, and preserves CDATA, entities & SAP IDocs.',
                 applicationCategory: 'DeveloperApplication',
@@ -619,7 +619,7 @@ export function XmlFormatterPage() {
                 creator: {
                   '@type': 'Organization',
                   name: 'ToolSAP',
-                  url: 'https://tool-sap.vercel.app/',
+                  url: 'https://toolsap.in/',
                 },
               },
               {
@@ -661,19 +661,19 @@ export function XmlFormatterPage() {
                     '@type': 'ListItem',
                     position: 1,
                     name: 'Home',
-                    item: 'https://tool-sap.vercel.app/',
+                    item: 'https://toolsap.in/',
                   },
                   {
                     '@type': 'ListItem',
                     position: 2,
                     name: 'Tools',
-                    item: 'https://tool-sap.vercel.app/tools',
+                    item: 'https://toolsap.in/tools',
                   },
                   {
                     '@type': 'ListItem',
                     position: 3,
                     name: 'Best Free XML Formatter Online',
-                    item: 'https://tool-sap.vercel.app/tools/xml-formatter',
+                    item: 'https://toolsap.in/tools/xml-formatter',
                   },
                 ],
               },

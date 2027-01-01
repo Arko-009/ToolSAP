@@ -70,9 +70,9 @@ export const STATIC_PAGE_SEO: Record<string, RouteSeoData> = {
   },
   '/learning/mcq-tests': {
     path: '/learning/mcq-tests',
-    title: 'SAP BTP & Integration Suite MCQ Quiz — Questions, Answers & Practice Tests | ToolSAP',
+    title: 'SAP BTP Integration Suite MCQ Quiz — Questions, Answers & Practice Tests | ToolSAP',
     description:
-      'Free online SAP BTP and SAP Integration Suite (CPI) MCQ questions and answers. Practice topic-wise quizzes or take timed certification-style tests with instant explanations.',
+      'Free online SAP BTP Integration Suite (CPI) MCQ questions and answers. Practice SAP BTP & Integration Suite quizzes or take timed certification-style tests with instant explanations.',
     canonical: '/learning/mcq-tests',
     keywords: [
       'SAP BTP MCQ questions and answers',

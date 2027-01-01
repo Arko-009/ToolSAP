@@ -1,4 +1,4 @@
-import React, { useRef, useState, useEffect } from 'react';
+import React, { useRef, useState, useEffect, useId } from 'react';
 import { Search, X } from 'lucide-react';
 
 interface AnimatedSearchBarProps {
@@ -13,6 +13,7 @@ interface AnimatedSearchBarProps {
   onChange?: (val: string) => void;
   onKeyDown?: (e: React.KeyboardEvent<HTMLInputElement>) => void;
   onClear?: () => void;
+  accentTheme?: 'primary' | 'emerald' | 'sky';
 }
 
 export function AnimatedSearchBar({
@@ -27,7 +28,11 @@ export function AnimatedSearchBar({
   onChange,
   onKeyDown,
   onClear,
+  accentTheme = 'primary',
 }: AnimatedSearchBarProps) {
+  const gradientId = useId();
+  const isEmerald = accentTheme === 'emerald';
+  const isSky = accentTheme === 'sky';
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [sizeDimensions, setSizeDimensions] = useState({ width: 0, height: 0 });
@@ -86,7 +91,19 @@ export function AnimatedSearchBar({
         relative group search-bar-container rounded-full cursor-pointer select-none
         transition-all duration-300 ease-out flex items-center
         ${sizeClasses[size]}
-        ${isActive ? 'bg-white shadow-md' : 'bg-neutral-50/90 hover:bg-white hover:shadow-xs'}
+        ${
+          isEmerald
+            ? isActive
+              ? 'bg-white shadow-md shadow-emerald-500/10'
+              : 'bg-emerald-50/55 hover:bg-emerald-50/85 hover:shadow-xs'
+            : isSky
+              ? isActive
+                ? 'bg-white shadow-md shadow-sky-500/10'
+                : 'bg-sky-50/60 hover:bg-sky-50/90 hover:shadow-xs'
+              : isActive
+                ? 'bg-white shadow-md'
+                : 'bg-neutral-50/90 hover:bg-white hover:shadow-xs'
+        }
         ${className}
       `}
       role={readOnly ? 'button' : undefined}
@@ -105,10 +122,26 @@ export function AnimatedSearchBar({
           style={{ width: sizeDimensions.width, height: sizeDimensions.height }}
         >
           <defs>
-            <linearGradient id="searchEdgeGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="#2563eb" />
-              <stop offset="50%" stopColor="#0284c7" />
-              <stop offset="100%" stopColor="#1e293b" />
+            <linearGradient id={gradientId} x1="0%" y1="0%" x2="100%" y2="100%">
+              {isEmerald ? (
+                <>
+                  <stop offset="0%" stopColor="#34d399" />
+                  <stop offset="50%" stopColor="#14b8a6" />
+                  <stop offset="100%" stopColor="#10b981" />
+                </>
+              ) : isSky ? (
+                <>
+                  <stop offset="0%" stopColor="#60a5fa" />
+                  <stop offset="50%" stopColor="#38bdf8" />
+                  <stop offset="100%" stopColor="#3b82f6" />
+                </>
+              ) : (
+                <>
+                  <stop offset="0%" stopColor="#2563eb" />
+                  <stop offset="50%" stopColor="#0284c7" />
+                  <stop offset="100%" stopColor="#1e293b" />
+                </>
+              )}
             </linearGradient>
           </defs>
 
@@ -121,9 +154,21 @@ export function AnimatedSearchBar({
             rx={radius}
             ry={radius}
             fill="none"
-            stroke="#e2e8f0"
+            stroke={isEmerald ? '#d1fae5' : isSky ? '#dbeafe' : '#e2e8f0'}
             strokeWidth={strokeWidth}
-            className={`transition-colors duration-300 ${isActive ? 'stroke-neutral-200' : 'group-hover:stroke-neutral-300'}`}
+            className={`transition-colors duration-300 ${
+              isEmerald
+                ? isActive
+                  ? 'stroke-emerald-200'
+                  : 'group-hover:stroke-emerald-200'
+                : isSky
+                  ? isActive
+                    ? 'stroke-sky-200'
+                    : 'group-hover:stroke-sky-200'
+                  : isActive
+                    ? 'stroke-neutral-200'
+                    : 'group-hover:stroke-neutral-300'
+            }`}
           />
 
           {/* Dynamic Corner -> Full Edge Border Stroke */}
@@ -135,7 +180,7 @@ export function AnimatedSearchBar({
             rx={radius}
             ry={radius}
             fill="none"
-            stroke="url(#searchEdgeGradient)"
+            stroke={`url(#${gradientId})`}
             strokeWidth={strokeWidth + 0.4}
             strokeLinecap="round"
             pathLength="100"
@@ -147,7 +192,17 @@ export function AnimatedSearchBar({
       {/* Search Icon */}
       <div
         className={`relative z-10 flex items-center justify-center shrink-0 mr-2 transition-all duration-300 ${
-          isActive ? 'text-primary-600 scale-105' : 'text-neutral-400 group-hover:text-primary-600'
+          isEmerald
+            ? isActive
+              ? 'text-emerald-600 scale-105'
+              : 'text-emerald-500 group-hover:text-emerald-600'
+            : isSky
+              ? isActive
+                ? 'text-blue-600 scale-105'
+                : 'text-sky-500 group-hover:text-blue-600'
+              : isActive
+                ? 'text-primary-600 scale-105'
+                : 'text-neutral-400 group-hover:text-primary-600'
         }`}
       >
         <Search className={`${iconSizes[size]} transition-transform duration-300`} />
@@ -199,9 +254,17 @@ export function AnimatedSearchBar({
       {showShortcut && readOnly && (
         <div
           className={`relative z-10 hidden sm:flex items-center gap-0.5 ml-2 pl-1.5 py-0.5 pr-1.5 text-[10px] font-mono font-semibold rounded border shadow-2xs transition-all duration-200 ${
-            isActive
-              ? 'bg-primary-50 border-primary-200 text-primary-700 scale-105'
-              : 'bg-white/80 border-neutral-200/80 text-neutral-400 group-hover:border-neutral-300 group-hover:text-neutral-600'
+            isEmerald
+              ? isActive
+                ? 'bg-emerald-50 border-emerald-300 text-emerald-700 scale-105'
+                : 'bg-white/90 border-emerald-200/80 text-emerald-600/80 group-hover:border-emerald-300 group-hover:text-emerald-700'
+              : isSky
+                ? isActive
+                  ? 'bg-sky-50 border-sky-300 text-blue-700 scale-105'
+                  : 'bg-white/90 border-sky-200/80 text-sky-600/80 group-hover:border-sky-300 group-hover:text-blue-700'
+                : isActive
+                  ? 'bg-primary-50 border-primary-200 text-primary-700 scale-105'
+                  : 'bg-white/80 border-neutral-200/80 text-neutral-400 group-hover:border-neutral-300 group-hover:text-neutral-600'
           }`}
         >
           <span>⌘</span>

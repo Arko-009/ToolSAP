@@ -39,7 +39,7 @@ export function Button({
   return (
     <button
       className={`
-        inline-flex items-center justify-center
+        inline-flex items-center justify-center select-none
         font-medium rounded-lg
         transition-all duration-150 ease-in-out
         focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary-500

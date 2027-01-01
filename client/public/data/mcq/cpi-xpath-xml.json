@@ -1,0 +1,1283 @@
+[
+  {
+    "id": "cpi-xp-1",
+    "domainSlug": "integration-development",
+    "topic": "XPath in CPI",
+    "difficulty": "intermediate",
+    "question": "Which XPath version is used by default in SAP Cloud Integration (CPI) Content-Based Routers and Content Modifiers for XPath conditions?",
+    "options": [
+      "XPath 3.1",
+      "XPath 2.0",
+      "XPath 1.0",
+      "XQuery 3.0"
+    ],
+    "correctIndex": 2,
+    "explanation": "SAP CPI Content-Based Routers and Content Modifiers evaluate XPath 1.0 expressions (unlike XSLT 2.0/3.0 mapping steps), so XPath 3.1 operators like `!` or `array {}` will fail in a router.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-2",
+    "domainSlug": "integration-development",
+    "topic": "Namespaces",
+    "difficulty": "intermediate",
+    "question": "An incoming SOAP XML payload has a default namespace `<Order xmlns=\"http://sap.com/xi/EDI\">`. Your router condition `/Order/Status = 'READY'` returns false even though Status is READY. Why?",
+    "options": [
+      "Single quotes are invalid in XPath",
+      "Unprefixed element names in XPath 1.0 match only elements in NO namespace unless a prefix is bound or local-name() is used",
+      "Status must be checked with `contains()` only",
+      "SOAP envelopes cannot be routed in CPI"
+    ],
+    "correctIndex": 1,
+    "explanation": "In XPath 1.0, `/Order/Status` looks for elements in no namespace. You must declare a namespace prefix in Runtime Configuration (e.g. `ns0:Order/ns0:Status`) or use `*[local-name()='Order']/*[local-name()='Status']`.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-3",
+    "domainSlug": "integration-development",
+    "topic": "XSD Schemas",
+    "difficulty": "beginner",
+    "question": "When generating an XSD schema from an SAP IDoc XML sample, why must fields like `<EBELN>00004500019283</EBELN>` be typed as `xs:string` rather than `xs:integer`?",
+    "options": [
+      "SAP CPI does not support `xs:integer`",
+      "Significant leading zeros in Purchase Order / Material / Vendor IDs would be stripped or cause mapping mismatches if treated as integers",
+      "Integers cannot exceed 6 digits in XSD 1.0",
+      "XSD 1.0 has no numeric data types"
+    ],
+    "correctIndex": 1,
+    "explanation": "ERP identifiers such as PO numbers (`EBELN`), company codes (`0001`), and item numbers (`000010`) rely on exact leading zeros, so keeping them `xs:string` prevents silent data corruption.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-4",
+    "domainSlug": "integration-development",
+    "topic": "XML Validation",
+    "difficulty": "beginner",
+    "question": "Which error in SAP CPI typically indicates that an incoming payload contains an unescaped `&` character (e.g., `<Name>R&D</Name>`) before XSD validation even runs?",
+    "options": [
+      "XML is not well-formed (SAXParseException)",
+      "OAuth2 token expired",
+      "Missing Externalized Parameter",
+      "404 Not Found on ProcessDirect"
+    ],
+    "correctIndex": 0,
+    "explanation": "Bare `&` is illegal in XML text unless escaped as `&amp;` (or wrapped in CDATA), causing the XML parser to throw a well-formedness SAXParseException.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-5",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Mapping",
+    "difficulty": "intermediate",
+    "question": "When transforming complex hierarchical XML payloads in SAP CPI where you also need grouping, sorting, or stripping namespaces cleanly, which built-in mapping step is best suited without writing Groovy DOM code?",
+    "options": [
+      "CSV to XML Converter",
+      "XSLT Mapping",
+      "Base64 Encoder",
+      "Digest"
+    ],
+    "correctIndex": 1,
+    "explanation": "XSLT Mapping runs declaratively on XML trees and excels at structural transformations, namespace stripping/rewriting, sorting, and conditional templates.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-6",
+    "domainSlug": "integration-development",
+    "topic": "XPath Paths",
+    "difficulty": "beginner",
+    "question": "An Order document has a direct child Buyer. Which XPath selects that element from the document root?",
+    "options": [
+      "/Buyer/Order",
+      "/Order/@Buyer",
+      "/Order/Buyer",
+      "/Order/text()"
+    ],
+    "correctIndex": 2,
+    "explanation": "Each slash advances to a child element. Buyer is a child of Order in this document.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-7",
+    "domainSlug": "integration-development",
+    "topic": "XPath Attributes",
+    "difficulty": "beginner",
+    "question": "Given <Item sku=\"A7\"/>, which relative expression selects the sku attribute when Item is current?",
+    "options": [
+      "sku",
+      "@sku",
+      "text()",
+      "@Item"
+    ],
+    "correctIndex": 1,
+    "explanation": "The @ abbreviation selects attributes of the current element.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-8",
+    "domainSlug": "integration-development",
+    "topic": "XPath Counting",
+    "difficulty": "beginner",
+    "question": "Which XPath returns the number of Line children in a Delivery document?",
+    "options": [
+      "sum(/Delivery/Line)",
+      "string(/Delivery/Line)",
+      "count(/Delivery/Line)",
+      "name(/Delivery/Line)"
+    ],
+    "correctIndex": 2,
+    "explanation": "count returns the number of nodes selected, including lines with empty content.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-9",
+    "domainSlug": "integration-development",
+    "topic": "XPath Positions",
+    "difficulty": "beginner",
+    "question": "Which XPath selects the first Item child of Order?",
+    "options": [
+      "/Order/Item[0]",
+      "/Order/Item[1]",
+      "/Order/Item[2]",
+      "/Order/Item[last()]"
+    ],
+    "correctIndex": 1,
+    "explanation": "XPath positions begin at one. A numeric predicate selects the node at that position.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-10",
+    "domainSlug": "integration-development",
+    "topic": "XPath Predicates",
+    "difficulty": "beginner",
+    "question": "A batch contains many Order elements. Which path selects orders with a Status child equal to OPEN?",
+    "options": [
+      "/Batch/Order/Status[.='OPEN']",
+      "/Batch/Order[Status='OPEN']",
+      "/Batch/Order[@Status='OPEN']",
+      "/Batch/Order[Status='CLOSED']"
+    ],
+    "correctIndex": 1,
+    "explanation": "The predicate filters Order elements by their child value. Selecting Status itself would return the status nodes.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-11",
+    "domainSlug": "integration-development",
+    "topic": "XML Syntax",
+    "difficulty": "beginner",
+    "question": "A supplier sends <Order><Item></Order></Item>. Which correction preserves Item as a child of Order?",
+    "options": [
+      "<Item><Order/></Item>",
+      "<Order/><Item/>",
+      "<Order><Item></Order>",
+      "<Order><Item/></Order>"
+    ],
+    "correctIndex": 3,
+    "explanation": "XML elements must nest properly. The empty Item closes before its parent Order closes.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-12",
+    "domainSlug": "integration-development",
+    "topic": "XML Syntax",
+    "difficulty": "beginner",
+    "question": "An import receives two adjacent top-level Invoice elements. How can both invoices form one well-formed XML document?",
+    "options": [
+      "Add a declaration before each invoice",
+      "Insert a blank line between them",
+      "Wrap them in a single Invoices element",
+      "Give each a different prefix"
+    ],
+    "correctIndex": 2,
+    "explanation": "An XML document has exactly one document element. A parent wrapper can contain multiple invoices.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-13",
+    "domainSlug": "integration-development",
+    "topic": "XML Attributes",
+    "difficulty": "beginner",
+    "question": "A message contains <Line qty=2/>. Which form is valid XML with qty as an attribute?",
+    "options": [
+      "<Line qty:2/>",
+      "<Line qty=\"2\"/>",
+      "<Line @qty=\"2\"/>",
+      "<Line>qty=2</Line>"
+    ],
+    "correctIndex": 1,
+    "explanation": "An XML attribute value must be quoted. Content between start and end tags is element content.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-14",
+    "domainSlug": "integration-development",
+    "topic": "XML Namespaces",
+    "difficulty": "beginner",
+    "question": "The parser reports that prefix p is unbound in <p:Order/>. Which declaration binds it to urn:orders?",
+    "options": [
+      "xmlns=\"urn:orders\"",
+      "p=\"urn:orders\"",
+      "xmlns:p=\"urn:orders\"",
+      "namespace:p=\"urn:orders\""
+    ],
+    "correctIndex": 2,
+    "explanation": "A prefixed namespace declaration associates p with its URI for the element and its descendants in scope.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-15",
+    "domainSlug": "integration-development",
+    "topic": "XSD Types",
+    "difficulty": "beginner",
+    "question": "An invoice amount may contain a decimal fraction such as 19.95. Which XSD type models that number directly?",
+    "options": [
+      "xs:integer",
+      "xs:boolean",
+      "xs:date",
+      "xs:decimal"
+    ],
+    "correctIndex": 3,
+    "explanation": "xs:decimal represents decimal values including fractional parts, as required for this amount.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-16",
+    "domainSlug": "integration-development",
+    "topic": "XSD Occurrences",
+    "difficulty": "beginner",
+    "question": "A Note element may be omitted. Which setting on its local XSD particle allows zero occurrences?",
+    "options": [
+      "minOccurs=\"0\"",
+      "maxOccurs=\"1\"",
+      "minOccurs=\"1\"",
+      "nillable=\"true\""
+    ],
+    "correctIndex": 0,
+    "explanation": "minOccurs controls the minimum number of appearances. A nil element is still present.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-17",
+    "domainSlug": "integration-development",
+    "topic": "XSD Occurrences",
+    "difficulty": "beginner",
+    "question": "A shipment may have any number of Package elements with no fixed upper bound. Which maxOccurs value fits?",
+    "options": [
+      "any",
+      "unbounded",
+      "infinite",
+      "-1"
+    ],
+    "correctIndex": 1,
+    "explanation": "XSD uses the special value unbounded to express an unlimited maximum.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-18",
+    "domainSlug": "integration-development",
+    "topic": "XPath Text",
+    "difficulty": "beginner",
+    "question": "A router should accept any Code starting with IN-. Which XPath function directly tests that prefix?",
+    "options": [
+      "starts-with(Code, 'IN-')",
+      "contains(Code, 'IN-')",
+      "Code = 'IN-'",
+      "substring-after(Code, 'IN-')"
+    ],
+    "correctIndex": 0,
+    "explanation": "starts-with checks the beginning. contains would also match the text in the middle of a code.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-19",
+    "domainSlug": "integration-development",
+    "topic": "XPath Arithmetic",
+    "difficulty": "beginner",
+    "question": "Every Amount child contains a valid number. Which XPath 1.0 expression totals them for an Invoice?",
+    "options": [
+      "count(/Invoice/Amount)",
+      "number(/Invoice/Amount)",
+      "sum(/Invoice/Amount)",
+      "string-length(/Invoice/Amount)"
+    ],
+    "correctIndex": 2,
+    "explanation": "sum converts each selected node's string value to a number and adds the values.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-20",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Output",
+    "difficulty": "beginner",
+    "question": "An XSLT template needs to output the text value of the current item's Product child. Which instruction does that directly?",
+    "options": [
+      "<xsl:copy-of select=\"Product\"/>",
+      "<xsl:if test=\"Product\"/>",
+      "<xsl:value-of select=\"Product\"/>",
+      "<xsl:sort select=\"Product\"/>"
+    ],
+    "correctIndex": 2,
+    "explanation": "xsl:value-of creates text from the selected value. copy-of would include the Product element itself.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-21",
+    "domainSlug": "integration-development",
+    "topic": "XML Case",
+    "difficulty": "beginner",
+    "question": "An interface expects <OrderID> but the file contains <OrderId>. Why can an exact element lookup miss it?",
+    "options": [
+      "XML names are case-sensitive",
+      "XML ignores the final character",
+      "ID is a reserved namespace",
+      "Element names must be lowercase"
+    ],
+    "correctIndex": 0,
+    "explanation": "An uppercase D and a lowercase d produce different element names.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-22",
+    "domainSlug": "integration-development",
+    "topic": "XPath Navigation",
+    "difficulty": "beginner",
+    "question": "A mapping runs with Line as the context node. Which XPath abbreviation selects its parent?",
+    "options": [
+      "..",
+      ".",
+      "@*",
+      "*"
+    ],
+    "correctIndex": 0,
+    "explanation": "Two dots select the parent. One dot denotes the current node and * selects child elements here.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-23",
+    "domainSlug": "integration-development",
+    "topic": "XML Text",
+    "difficulty": "beginner",
+    "question": "A comment field must carry the literal text 3 < 5. Which XML text encoding parses back to that value?",
+    "options": [
+      "3 &lt; 5",
+      "3 &gt; 5",
+      "3 &amp;lt; 5",
+      "3 < 5"
+    ],
+    "correctIndex": 0,
+    "explanation": "The predefined lt entity represents a less-than character in XML text. Escaping the ampersand again would leave literal entity text.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-24",
+    "domainSlug": "integration-development",
+    "topic": "XPath Whitespace",
+    "difficulty": "intermediate",
+    "question": "A Status contains spaces and tabs around IN and PROGRESS. Which XPath 1.0 test also collapses internal runs of XML whitespace?",
+    "options": [
+      "string(Status) = 'IN PROGRESS'",
+      "Status = 'INPROGRESS'",
+      "contains(Status, 'IN PROGRESS')",
+      "normalize-space(Status) = 'IN PROGRESS'"
+    ],
+    "correctIndex": 3,
+    "explanation": "normalize-space removes surrounding XML whitespace and reduces internal runs to one space.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-25",
+    "domainSlug": "integration-development",
+    "topic": "XPath Positions",
+    "difficulty": "intermediate",
+    "question": "Which path returns the final Line child of each Order in a Batch?",
+    "options": [
+      "(/Batch/Order/Line)[last()]",
+      "/Batch/Order[last()]/Line",
+      "/Batch/Order/Line[last()]",
+      "/Batch/Order/Line[1]"
+    ],
+    "correctIndex": 2,
+    "explanation": "The predicate applies to each parent's Line children. Parentheses around the full path would form one combined selection.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-26",
+    "domainSlug": "integration-development",
+    "topic": "XPath Attributes",
+    "difficulty": "intermediate",
+    "question": "Which expression selects Item elements where the optional discount attribute is absent?",
+    "options": [
+      "Item[@discount='']",
+      "Item[@discount='0']",
+      "Item[@discount]",
+      "Item[not(@discount)]"
+    ],
+    "correctIndex": 3,
+    "explanation": "An empty attribute node-set is false in a boolean context. An attribute with an empty value still exists.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-27",
+    "domainSlug": "integration-development",
+    "topic": "XPath Strings",
+    "difficulty": "intermediate",
+    "question": "An identifier has the form EU:45001. Which expression extracts everything after the first colon?",
+    "options": [
+      "substring-before(Id, ':')",
+      "concat(Id, ':')",
+      "contains(Id, ':')",
+      "substring-after(Id, ':')"
+    ],
+    "correctIndex": 3,
+    "explanation": "substring-after returns the suffix following the first occurrence of the delimiter.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-28",
+    "domainSlug": "integration-development",
+    "topic": "XPath Conditions",
+    "difficulty": "intermediate",
+    "question": "An order qualifies only when both Approved equals Y and Total exceeds 500. Which predicate fits?",
+    "options": [
+      "[Approved='Y' and Total > 500]",
+      "[Approved='Y' or Total > 500]",
+      "[Approved='Y' and Total >= 500]",
+      "[Approved='Y' and Total < 500]"
+    ],
+    "correctIndex": 0,
+    "explanation": "Both conditions must hold and the strict greater-than comparison excludes exactly 500.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-29",
+    "domainSlug": "integration-development",
+    "topic": "XPath Axes",
+    "difficulty": "intermediate",
+    "question": "An Item may be nested several levels below Order. Which relative path finds the nearest ancestor Order?",
+    "options": [
+      "parent::Order",
+      "ancestor::Order[1]",
+      "descendant::Order[1]",
+      "following::Order[1]"
+    ],
+    "correctIndex": 1,
+    "explanation": "The ancestor axis runs toward the root. Its first matching Order is the closest enclosing one.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-30",
+    "domainSlug": "integration-development",
+    "topic": "XML Namespaces",
+    "difficulty": "intermediate",
+    "question": "Two suppliers use a:Line and b:Line with both prefixes bound to urn:sales. What do the elements share?",
+    "options": [
+      "Different namespace URIs",
+      "The same lexical prefix",
+      "The same expanded name",
+      "No namespace"
+    ],
+    "correctIndex": 2,
+    "explanation": "An expanded name combines the namespace URI and local name. The spelling of the prefix may vary.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-31",
+    "domainSlug": "integration-development",
+    "topic": "XSD Structure",
+    "difficulty": "intermediate",
+    "question": "The target requires Header followed by Body, each exactly once. Which compositor enforces that order with default occurrence counts?",
+    "options": [
+      "xs:choice",
+      "xs:all",
+      "xs:any",
+      "xs:sequence"
+    ],
+    "correctIndex": 3,
+    "explanation": "A sequence requires its particles in declared order. The default minimum and maximum are both one.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-32",
+    "domainSlug": "integration-development",
+    "topic": "XSD Structure",
+    "difficulty": "intermediate",
+    "question": "Payment must contain exactly one of Card or Transfer. Which construct with default occurrences expresses this alternative?",
+    "options": [
+      "xs:all",
+      "xs:choice",
+      "xs:sequence",
+      "xs:extension"
+    ],
+    "correctIndex": 1,
+    "explanation": "A choice selects one of the alternatives for each occurrence of the group.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-33",
+    "domainSlug": "integration-development",
+    "topic": "XSD Restrictions",
+    "difficulty": "intermediate",
+    "question": "A Status must be one of NEW, SENT or PAID. Which facet directly lists allowed values?",
+    "options": [
+      "xs:length",
+      "xs:minInclusive",
+      "xs:whiteSpace",
+      "xs:enumeration"
+    ],
+    "correctIndex": 3,
+    "explanation": "Each enumeration facet contributes an allowed value to the restricted type.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-34",
+    "domainSlug": "integration-development",
+    "topic": "XSD Attributes",
+    "difficulty": "intermediate",
+    "question": "A Line must always supply its sku attribute. Which setting on the local attribute declaration enforces this?",
+    "options": [
+      "minOccurs=\"1\"",
+      "use=\"optional\"",
+      "nillable=\"false\"",
+      "use=\"required\""
+    ],
+    "correctIndex": 3,
+    "explanation": "XSD attributes use the use property to control presence. Occurrence particles apply to elements and groups.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-35",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Iteration",
+    "difficulty": "intermediate",
+    "question": "Inside a template matching Order, which instruction repeats its body once for every direct Line child?",
+    "options": [
+      "<xsl:if test=\"Line\">",
+      "<xsl:for-each select=\"Line\">",
+      "<xsl:for-each select=\".\">",
+      "<xsl:choose>"
+    ],
+    "correctIndex": 1,
+    "explanation": "for-each changes the context to each selected Line in turn. A conditional only decides whether to run its body.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-36",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Conditions",
+    "difficulty": "intermediate",
+    "question": "A stylesheet assigns one of three mutually exclusive price bands. Which structure evaluates alternatives in order and supports a fallback?",
+    "options": [
+      "xsl:choose with xsl:when and xsl:otherwise",
+      "Three unconditional xsl:value-of instructions",
+      "xsl:sort followed by xsl:copy",
+      "xsl:for-each over the price text"
+    ],
+    "correctIndex": 0,
+    "explanation": "xsl:choose runs the first matching when branch, or otherwise if no test succeeds.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-37",
+    "domainSlug": "integration-development",
+    "topic": "XPath Positions",
+    "difficulty": "intermediate",
+    "question": "An export needs all Line elements except the first two in a single Order. Which predicate selects them?",
+    "options": [
+      "Line[position() >= 2]",
+      "Line[2]",
+      "Line[position() > 2]",
+      "Line[last() - 2]"
+    ],
+    "correctIndex": 2,
+    "explanation": "Positions greater than two begin at the third Line and include all remaining lines.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-38",
+    "domainSlug": "integration-development",
+    "topic": "XPath Wildcards",
+    "difficulty": "intermediate",
+    "question": "An extension element has child elements with different names plus indentation text. Which expression selects only its direct child elements?",
+    "options": [
+      "Extension/*",
+      "Extension/node()",
+      "Extension/@*",
+      "Extension//*"
+    ],
+    "correctIndex": 0,
+    "explanation": "The child element wildcard skips text and comments and stays at one level.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-39",
+    "domainSlug": "integration-development",
+    "topic": "XML Validation",
+    "difficulty": "intermediate",
+    "question": "An XML file parses successfully but lacks a mandatory Currency child. Which check is designed to detect that omission?",
+    "options": [
+      "UTF-8 decoding",
+      "Validation against the target XSD",
+      "Checking tag nesting only",
+      "Checking the XML declaration"
+    ],
+    "correctIndex": 1,
+    "explanation": "Well-formedness checks syntax. The schema describes the required business document structure.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-40",
+    "domainSlug": "integration-development",
+    "topic": "XPath Conversion",
+    "difficulty": "intermediate",
+    "question": "An Order has exactly one Quantity containing 007. What does number(Quantity) return in XPath 1.0?",
+    "options": [
+      "7",
+      "The string 007",
+      "3",
+      "NaN"
+    ],
+    "correctIndex": 0,
+    "explanation": "Numeric conversion reads the decimal value. Leading zeros affect the source spelling but do not change the number.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-41",
+    "domainSlug": "integration-development",
+    "topic": "XPath Comparisons",
+    "difficulty": "advanced",
+    "question": "In XPath 1.0, an order has Status children OPEN and CLOSED. What are the results of Status = 'OPEN' and Status != 'OPEN', in that order?",
+    "options": [
+      "true and false",
+      "false and true",
+      "false and false",
+      "true and true"
+    ],
+    "correctIndex": 3,
+    "explanation": "Each comparison needs a matching pair. OPEN satisfies equality and CLOSED satisfies inequality.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-42",
+    "domainSlug": "integration-development",
+    "topic": "XPath Comparisons",
+    "difficulty": "advanced",
+    "question": "A rule must accept an order if no Item has Blocked equal to Y, even when the order has no items. Which test works?",
+    "options": [
+      "Item/Blocked != 'Y'",
+      "Item[Blocked = 'Y']",
+      "count(Item) > 0",
+      "not(Item/Blocked = 'Y')"
+    ],
+    "correctIndex": 3,
+    "explanation": "Negating the existence of a Y match also succeeds for an empty selection. Inequality merely looks for a different value.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-43",
+    "domainSlug": "integration-development",
+    "topic": "XPath Conversion",
+    "difficulty": "advanced",
+    "question": "An order has a single empty <Flag/>. What does boolean(Flag) return in XPath 1.0?",
+    "options": [
+      "false",
+      "true",
+      "An empty string",
+      "NaN"
+    ],
+    "correctIndex": 1,
+    "explanation": "A node-set converts to true whenever it contains a node, regardless of that node's text content.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-44",
+    "domainSlug": "integration-development",
+    "topic": "XPath Strings",
+    "difficulty": "advanced",
+    "question": "A mapping uses substring('ABCDE', 2, 3) in XPath 1.0. Which text reaches the receiver?",
+    "options": [
+      "BC",
+      "CDE",
+      "BCD",
+      "ABC"
+    ],
+    "correctIndex": 2,
+    "explanation": "The first character is position one. Starting at position two and taking three characters yields BCD.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-45",
+    "domainSlug": "integration-development",
+    "topic": "XPath Conversion",
+    "difficulty": "advanced",
+    "question": "Two Code elements contain X then Y. What is string(Code) in XPath 1.0?",
+    "options": [
+      "Y",
+      "XY",
+      "X Y",
+      "X"
+    ],
+    "correctIndex": 3,
+    "explanation": "Converting a node-set to a string uses its first node in document order.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-46",
+    "domainSlug": "integration-development",
+    "topic": "XPath Numbers",
+    "difficulty": "advanced",
+    "question": "A batch contains Amount values 10, unknown and 20. What does sum(Amount) produce in XPath 1.0?",
+    "options": [
+      "30",
+      "10",
+      "NaN",
+      "0"
+    ],
+    "correctIndex": 2,
+    "explanation": "The nonnumeric text converts to NaN. Adding that value makes the entire sum NaN.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-47",
+    "domainSlug": "integration-development",
+    "topic": "XPath Axes",
+    "difficulty": "advanced",
+    "question": "From a Line, which XPath selects the closest earlier Line sibling even when a Note intervenes?",
+    "options": [
+      "(preceding-sibling::Line)[1]",
+      "preceding-sibling::*[1]",
+      "preceding-sibling::Line[1]",
+      "following-sibling::Line[1]"
+    ],
+    "correctIndex": 2,
+    "explanation": "The reverse axis gives position one to the nearest matching Line. Parenthesizing the axis before filtering changes the order used for positions.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-48",
+    "domainSlug": "integration-development",
+    "topic": "XPath Namespaces",
+    "difficulty": "advanced",
+    "question": "Order and its children inherit a default namespace urn:o. The unprefixed id attribute is on Order. With o bound to urn:o, which XPath 1.0 selects it?",
+    "options": [
+      "/o:Order/@id",
+      "/o:Order/@o:id",
+      "/Order/@id",
+      "/o:Order/o:id"
+    ],
+    "correctIndex": 0,
+    "explanation": "A default namespace applies to unprefixed element names. An unprefixed attribute remains in no namespace.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-49",
+    "domainSlug": "integration-development",
+    "topic": "XPath Strings",
+    "difficulty": "advanced",
+    "question": "A Description contains A<b>B</b>C with no extra whitespace. What is string(Description) in XPath 1.0?",
+    "options": [
+      "AC",
+      "ABC",
+      "A",
+      "A<b>B</b>C"
+    ],
+    "correctIndex": 1,
+    "explanation": "The element string value concatenates all descendant text nodes in document order without markup.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-50",
+    "domainSlug": "integration-development",
+    "topic": "XPath Predicates",
+    "difficulty": "advanced",
+    "question": "A file contains cancelled lines before active lines. Which XPath returns only the first active Line child of the current Order?",
+    "options": [
+      "Line[1][@active='Y']",
+      "Line[@active='Y'][1]",
+      "Line[@active='Y' and position()=1]",
+      "Line[last()][@active='Y']"
+    ],
+    "correctIndex": 1,
+    "explanation": "The first predicate retains active lines. The second chooses position one within that filtered set.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-51",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Sorting",
+    "difficulty": "advanced",
+    "question": "An XSLT 1.0 report sorts quantities 2, 11 and 3 as 11, 2, 3. Which xsl:sort setting gives ascending numerical order?",
+    "options": [
+      "data-type=\"number\" order=\"ascending\"",
+      "data-type=\"text\" order=\"ascending\"",
+      "data-type=\"number\" order=\"descending\"",
+      "data-type=\"text\" order=\"descending\""
+    ],
+    "correctIndex": 0,
+    "explanation": "Numeric sorting compares quantity values. Text sorting compares the characters, placing 11 before 2.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-52",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Copying",
+    "difficulty": "advanced",
+    "question": "A stylesheet must preserve an entire Extension subtree with all its attributes and descendants. Which single instruction makes a deep copy?",
+    "options": [
+      "<xsl:value-of select=\"Extension\"/>",
+      "<xsl:copy/>",
+      "<xsl:copy-of select=\"Extension\"/>",
+      "<xsl:text>Extension</xsl:text>"
+    ],
+    "correctIndex": 2,
+    "explanation": "copy-of copies the selected subtree. An empty xsl:copy does not recursively copy the current element's contents.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-53",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Attributes",
+    "difficulty": "advanced",
+    "question": "In a literal result element, how can XSLT set attribute sku from the current Line's Code child using an attribute value template?",
+    "options": [
+      "sku=\"Code\"",
+      "sku=\"$Code\"",
+      "sku=\"{Code}\"",
+      "sku=\"[Code]\""
+    ],
+    "correctIndex": 2,
+    "explanation": "Braces in an attribute value template enclose an XPath expression evaluated in the current context.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-54",
+    "domainSlug": "integration-development",
+    "topic": "XSD Nil Values",
+    "difficulty": "advanced",
+    "question": "A required DeliveryDate element is nillable and typed xs:date. How can an unknown date be sent with xsi correctly bound?",
+    "options": [
+      "Omit DeliveryDate",
+      "<DeliveryDate/>",
+      "<DeliveryDate>unknown</DeliveryDate>",
+      "<DeliveryDate xsi:nil=\"true\"/>"
+    ],
+    "correctIndex": 3,
+    "explanation": "The nil marker permits an explicit absence of a value while satisfying required presence. An empty string is not a date.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-55",
+    "domainSlug": "integration-development",
+    "topic": "XSD Precision",
+    "difficulty": "advanced",
+    "question": "An amount may have at most two fractional digits and at most nine digits in total. Which restriction on xs:decimal expresses both?",
+    "options": [
+      "maxLength=9 and minLength=2",
+      "fractionDigits=2 and totalDigits=9",
+      "fractionDigits=9 and totalDigits=2",
+      "minInclusive=2 and maxInclusive=9"
+    ],
+    "correctIndex": 1,
+    "explanation": "fractionDigits limits the fractional precision of the value and totalDigits limits overall decimal precision.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-56",
+    "domainSlug": "integration-development",
+    "topic": "XSD Identity",
+    "difficulty": "advanced",
+    "question": "Every Product in a catalog must have a code and each code must be unique in that catalog. Which XSD identity constraint requires both properties?",
+    "options": [
+      "xs:unique on Product with field @code alone",
+      "xs:keyref to a customer key",
+      "xs:key on Product with field @code",
+      "xs:enumeration on the catalog"
+    ],
+    "correctIndex": 2,
+    "explanation": "A key requires a value for each selected entry and enforces uniqueness. A unique constraint alone permits missing fields.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-57",
+    "domainSlug": "integration-development",
+    "topic": "XML Namespaces",
+    "difficulty": "advanced",
+    "question": "A document declares xmlns=\"urn:a\" on Root and xmlns=\"\" on Child. In which namespace is an unprefixed Grandchild under Child with no further declarations?",
+    "options": [
+      "urn:a",
+      "The XML Schema namespace",
+      "The namespace of the first attribute",
+      "No namespace"
+    ],
+    "correctIndex": 3,
+    "explanation": "The empty default namespace declaration clears the inherited default for unprefixed elements in that scope.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-58",
+    "domainSlug": "integration-development",
+    "topic": "XPath Boolean Logic",
+    "difficulty": "advanced",
+    "question": "A routing rule uses boolean('false') in XPath 1.0. Why does the true branch run?",
+    "options": [
+      "The function interprets false as a number",
+      "Every nonempty string converts to true",
+      "The quotes produce an empty node-set",
+      "The function reads the element named false"
+    ],
+    "correctIndex": 1,
+    "explanation": "String conversion to boolean tests length. To interpret a lexical flag, compare the text to the expected literal.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-59",
+    "domainSlug": "integration-development",
+    "topic": "XPath Context",
+    "difficulty": "advanced",
+    "question": "Inside a Line context, which path selects the Currency child of its direct parent Order?",
+    "options": [
+      "../Currency",
+      "./Currency",
+      "/Currency",
+      "@Currency"
+    ],
+    "correctIndex": 0,
+    "explanation": "The parent step goes up to Order. The next step selects Currency from that parent.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-60",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Templates",
+    "difficulty": "advanced",
+    "question": "An XSLT 1.0 stylesheet uses apply-templates on an element with no matching explicit template. Its text still appears. What explains it?",
+    "options": [
+      "Built-in rules descend into children and emit text",
+      "The processor copies every element by default",
+      "An implicit identity transform copies all attributes",
+      "Unmatched elements always trigger a validation error"
+    ],
+    "correctIndex": 0,
+    "explanation": "The built-in element rule applies templates to children and the built-in text rule emits text values.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-61",
+    "domainSlug": "integration-development",
+    "topic": "XPath Scope",
+    "difficulty": "professionals",
+    "question": "A batch has a high-value blocked order and a low-value approved order. The rule must find one order that is both approved and over 1000. Which XPath avoids a false positive?",
+    "options": [
+      "Order[Approved='Y' and Amount > 1000]",
+      "Order/Approved='Y' and Order/Amount > 1000",
+      "Order[Approved='Y'] and Order[Amount > 1000]",
+      "Order[Approved='Y' or Amount > 1000]"
+    ],
+    "correctIndex": 0,
+    "explanation": "Evaluating both tests in one Order predicate keeps the evidence on the same record. Separate searches can match different orders.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-62",
+    "domainSlug": "integration-development",
+    "topic": "XPath Validation",
+    "difficulty": "professionals",
+    "question": "A positive quantity is required on every Line and at least one Line is required. Each line has at most one Qty. Which XPath 1.0 condition also rejects missing and nonnumeric quantities?",
+    "options": [
+      "Line and not(Line[not(number(Qty) > 0)])",
+      "Line/Qty > 0",
+      "not(Line[Qty <= 0])",
+      "count(Line/Qty) = count(Line)"
+    ],
+    "correctIndex": 0,
+    "explanation": "The outer Line test requires a line. The inner negation catches every value that fails the positive test, including NaN.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-63",
+    "domainSlug": "integration-development",
+    "topic": "XPath Namespaces",
+    "difficulty": "professionals",
+    "question": "Two namespaces define Amount. A partner changes prefixes regularly. Without binding a prefix, which predicate selects only Amount in urn:net?",
+    "options": [
+      "*[local-name()='Amount']",
+      "*[name()='net:Amount' and namespace-uri()='urn:net']",
+      "*[namespace-uri()='urn:net']",
+      "*[local-name()='Amount' and namespace-uri()='urn:net']"
+    ],
+    "correctIndex": 3,
+    "explanation": "Checking the local name and URI together identifies the expanded name independently of the supplied prefix.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-64",
+    "domainSlug": "integration-development",
+    "topic": "XPath Precision",
+    "difficulty": "professionals",
+    "question": "A system compares adjacent 19-digit document IDs in XPath 1.0. Why can number(A) = number(B) incorrectly match?",
+    "options": [
+      "XPath automatically compares only the last digit",
+      "Numeric conversion pads both to 20 digits",
+      "The equality operator always ignores digits after the first space",
+      "Double precision can round both to the same number"
+    ],
+    "correctIndex": 3,
+    "explanation": "XPath 1.0 numbers have finite binary precision. Exact identifier comparisons should preserve the string values.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-65",
+    "domainSlug": "integration-development",
+    "topic": "XPath Deduplication",
+    "difficulty": "professionals",
+    "question": "A flat Batch has Line siblings with mandatory sku attributes. Which XPath 1.0 path retains the first Line for each distinct sku?",
+    "options": [
+      "Line[@sku != preceding-sibling::Line/@sku]",
+      "Line[not(@sku = following-sibling::Line/@sku)]",
+      "Line[1]",
+      "Line[not(@sku = preceding-sibling::Line/@sku)]"
+    ],
+    "correctIndex": 3,
+    "explanation": "The predicate excludes a line when any earlier sibling has the same sku. Looking forward would retain the last occurrence.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-66",
+    "domainSlug": "integration-development",
+    "topic": "XPath Scoping",
+    "difficulty": "professionals",
+    "question": "A report needs the first Item anywhere in the document, even when several Orders each contain items. Which expression guarantees at most one result?",
+    "options": [
+      "//Item[1]",
+      "//Order/Item[1]",
+      "(//Item)[1]",
+      "//Order[1]/Item"
+    ],
+    "correctIndex": 2,
+    "explanation": "Parentheses form a single node-set before applying the position test. A local Item[1] test can succeed under multiple parents.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-67",
+    "domainSlug": "integration-development",
+    "topic": "XPath Normalization",
+    "difficulty": "professionals",
+    "question": "An upstream system inserts a nonbreaking space between words. Why can normalize-space() alone fail to make the value equal to ordinary space-separated text?",
+    "options": [
+      "normalize-space only runs on attributes",
+      "The function removes only leading tabs",
+      "U+00A0 falls outside XML whitespace",
+      "XPath converts nonbreaking spaces into line feeds"
+    ],
+    "correctIndex": 2,
+    "explanation": "XML whitespace includes space, tab, carriage return and line feed. Translate nonbreaking spaces explicitly before normalizing.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-68",
+    "domainSlug": "integration-development",
+    "topic": "XPath Logic",
+    "difficulty": "professionals",
+    "question": "A restriction should reject countries DE and AT. Country is always one string. Why does Country != 'DE' or Country != 'AT' let both through?",
+    "options": [
+      "XPath ignores two-letter literals",
+      "Both comparisons use the same right operand",
+      "At least one inequality is always true",
+      "The or operator requires both sides to be true"
+    ],
+    "correctIndex": 2,
+    "explanation": "For DE the AT test succeeds, and vice versa. Reject the union of the two equality tests with not().",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-69",
+    "domainSlug": "integration-development",
+    "topic": "XPath Arithmetic",
+    "difficulty": "professionals",
+    "question": "A batch has two Line elements, each with different Qty and Price values. Why does sum(Line/Qty) * sum(Line/Price) overstate the total for positive values?",
+    "options": [
+      "sum discards all but the first node",
+      "The multiplication operator rounds each input",
+      "It includes cross-products between unrelated lines",
+      "XPath treats all quantities as booleans"
+    ],
+    "correctIndex": 2,
+    "explanation": "Each quantity must multiply its own price before summation. Multiplying totals also combines values from different lines.",
+    "relatedToolSlug": "xpath-tester"
+  },
+  {
+    "id": "cpi-xp-70",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Keys",
+    "difficulty": "professionals",
+    "question": "A large XSLT 1.0 invoice repeatedly looks up Product elements by @id in the same document. Which declaration supports key('byId', @sku) from a Line?",
+    "options": [
+      "<xsl:key name=\"byId\" match=\"Line\" use=\"@sku\"/>",
+      "<xsl:key name=\"byId\" match=\"Product\" use=\"@id\"/>",
+      "<xsl:key name=\"byId\" match=\"Product\" use=\"@sku\"/>",
+      "<xsl:key name=\"id\" match=\"Product\" use=\"@id\"/>"
+    ],
+    "correctIndex": 1,
+    "explanation": "The lookup name must match the declared key. Its match selects the records to return and use extracts their lookup value.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-71",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Grouping",
+    "difficulty": "professionals",
+    "question": "An XSLT 2.0 mapping needs one summary for each supplier, including nonadjacent lines with the same SupplierId. Which grouping attribute fits xsl:for-each-group?",
+    "options": [
+      "group-by=\"SupplierId\"",
+      "group-adjacent=\"SupplierId\"",
+      "group-starting-with=\"Line\"",
+      "group-ending-with=\"Line\""
+    ],
+    "correctIndex": 0,
+    "explanation": "group-by brings together all members with the same key. Adjacent grouping would split repeated supplier runs.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-72",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Context",
+    "difficulty": "professionals",
+    "question": "An XSLT 1.0 template on Line must find /Catalog/Product whose @id equals the current Line's @sku. Which select expression keeps the Line reference inside the predicate?",
+    "options": [
+      "/Catalog/Product[@id = current()/@sku]",
+      "/Catalog/Product[@id = @sku]",
+      "/Catalog/Product[@id = ./@sku]",
+      "/Catalog/Product[@id = ../@sku]"
+    ],
+    "correctIndex": 0,
+    "explanation": "In this outer select expression current() refers to the Line. The predicate's context node is the candidate Product.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-73",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Modes",
+    "difficulty": "professionals",
+    "question": "A stylesheet processes the same Order twice, once for a summary and once for audit detail. How can it dispatch to separate matching templates for each pass?",
+    "options": [
+      "Use a separate template mode for each pass",
+      "Set both templates to the same higher priority",
+      "Reverse the order of source nodes",
+      "Declare two default namespaces"
+    ],
+    "correctIndex": 0,
+    "explanation": "Modes separate template rule sets so the same input node can have distinct renderings in each pass.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-74",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Variables",
+    "difficulty": "professionals",
+    "question": "In XSLT 1.0, a variable n is declared with content 2 instead of select=\"2\". Why can Line[$n] select every Line?",
+    "options": [
+      "Content always creates a numeric variable",
+      "The predicate always treats 2 as last()",
+      "The variable is evaluated as a Line name",
+      "The result tree fragment converts to true in the predicate"
+    ],
+    "correctIndex": 3,
+    "explanation": "A content-created result tree fragment has a root node and converts to true. A numeric select or position() = $n makes the positional intent explicit.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-75",
+    "domainSlug": "integration-development",
+    "topic": "XSLT Namespaces",
+    "difficulty": "professionals",
+    "question": "An XSLT 1.0 stylesheet declares a default namespace for literal output. Its unprefixed match=\"Order\" misses input Order in urn:in. What resolves this?",
+    "options": [
+      "Change the default output namespace to urn:in only",
+      "Bind an input prefix to urn:in and match that prefixed name",
+      "Set the output encoding to UTF-8",
+      "Use exclude-result-prefixes alone"
+    ],
+    "correctIndex": 1,
+    "explanation": "Unprefixed XPath 1.0 name tests select names in no namespace. A bound prefix identifies the qualified source element.",
+    "relatedToolSlug": "xslt-generator"
+  },
+  {
+    "id": "cpi-xp-76",
+    "domainSlug": "integration-development",
+    "topic": "XSD Reuse",
+    "difficulty": "professionals",
+    "question": "A schema for urn:orders must reference a named type from a schema whose target namespace is urn:address. Which XSD mechanism fits?",
+    "options": [
+      "xs:import for urn:address",
+      "xs:include of the different namespace",
+      "xs:restriction on urn:orders",
+      "xs:annotation containing the schema path"
+    ],
+    "correctIndex": 0,
+    "explanation": "Import makes components from another namespace available. Include is for assembling components of the same target namespace or a compatible no-namespace schema.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-77",
+    "domainSlug": "integration-development",
+    "topic": "XSD Qualification",
+    "difficulty": "professionals",
+    "question": "A schema has targetNamespace urn:s, elementFormDefault=\"unqualified\" and a global Order with a locally declared Line. No form overrides exist. Which instance matches those names?",
+    "options": [
+      "<Order xmlns=\"urn:s\"><Line/></Order>",
+      "<Order><Line/></Order>",
+      "<s:Order xmlns:s=\"urn:s\"><s:Line/></s:Order>",
+      "<s:Order xmlns:s=\"urn:s\"><Line/></s:Order>"
+    ],
+    "correctIndex": 3,
+    "explanation": "The global Order belongs to the target namespace. The local Line is unqualified, so the default namespace must not qualify it.",
+    "relatedToolSlug": "xml-to-xsd"
+  },
+  {
+    "id": "cpi-xp-78",
+    "domainSlug": "integration-development",
+    "topic": "XML Encoding",
+    "difficulty": "professionals",
+    "question": "A transformer emits UTF-8 bytes but the XML declaration says UTF-16. The receiver fails before schema validation. What should be corrected first?",
+    "options": [
+      "Change the schema target namespace",
+      "Align the declaration with the bytes",
+      "Mark all text nodes nillable",
+      "Increase maxOccurs on the root"
+    ],
+    "correctIndex": 1,
+    "explanation": "The parser must decode the byte stream before it can build a tree. A contradictory encoding declaration can prevent that.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-79",
+    "domainSlug": "integration-development",
+    "topic": "XML Canonicalization",
+    "difficulty": "professionals",
+    "question": "Two exports differ only in the order of attributes on each element. A raw text comparison reports a difference. Which comparison ignores this ordering while retaining attribute values?",
+    "options": [
+      "Compare the original byte streams",
+      "Compare only element text",
+      "Compare serialized start tags character by character",
+      "Compare parsed attributes by expanded name and value"
+    ],
+    "correctIndex": 3,
+    "explanation": "Attribute order has no significance in XML. Comparing names and values preserves meaningful differences without relying on serialization order.",
+    "relatedToolSlug": "xml-validator"
+  },
+  {
+    "id": "cpi-xp-80",
+    "domainSlug": "integration-development",
+    "topic": "XPath Validation",
+    "difficulty": "professionals",
+    "question": "A partner sends prices as text. Which XPath 1.0 predicate identifies a Price whose numeric conversion is NaN, including an empty Price element?",
+    "options": [
+      "Price[number(.) = 0]",
+      "Price[not(number(.))]",
+      "Price[number(.) < 0]",
+      "Price[number(.) != number(.)]"
+    ],
+    "correctIndex": 3,
+    "explanation": "NaN is unequal to itself. Testing a number as a boolean would also flag a valid zero price.",
+    "relatedToolSlug": "xpath-tester"
+  }
+]
+

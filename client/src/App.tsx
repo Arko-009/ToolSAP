@@ -9,6 +9,10 @@ import { LoadingState } from '@/components/common/LoadingState';
 const HomePage = lazy(() => import('@/pages/HomePage').then((m) => ({ default: m.HomePage })));
 const LearningHubPage = lazy(() => import('@/pages/LearningHubPage').then((m) => ({ default: m.LearningHubPage })));
 const LearningSectionPage = lazy(() => import('@/pages/LearningSectionPage').then((m) => ({ default: m.LearningSectionPage })));
+const LearningFeaturePreviewPage = lazy(() =>
+  import('@/pages/LearningFeaturePreviewPage').then((m) => ({ default: m.LearningFeaturePreviewPage }))
+);
+const McqTestsPage = lazy(() => import('@/pages/McqTestsPage').then((m) => ({ default: m.McqTestsPage })));
 const RoadmapsLandingPage = lazy(() => import('@/pages/RoadmapsLandingPage').then((m) => ({ default: m.RoadmapsLandingPage })));
 const RoadmapDetailPage = lazy(() => import('@/pages/RoadmapDetailPage').then((m) => ({ default: m.RoadmapDetailPage })));
 const ToolsPage = lazy(() => import('@/pages/ToolsPage').then((m) => ({ default: m.ToolsPage })));
@@ -77,6 +81,22 @@ export function App() {
                 element={
                   <Suspense fallback={<PageLoader />}>
                     <RoadmapDetailPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="learning/mcq-tests"
+                element={
+                  <Suspense fallback={<PageLoader />}>
+                    <McqTestsPage />
+                  </Suspense>
+                }
+              />
+              <Route
+                path="learning/interviews"
+                element={
+                  <Suspense fallback={<PageLoader />}>
+                    <LearningFeaturePreviewPage mode="interviews" />
                   </Suspense>
                 }
               />

@@ -14,9 +14,11 @@ import {
   Layers,
   Globe,
   Clock,
+  ShieldCheck,
+  Sparkles,
 } from 'lucide-react';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { SEOHead } from '@/components/common/SEOHead';
-import { PageHeader } from '@/components/common/PageHeader';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { Card } from '@/components/ui/Card';
@@ -48,23 +50,73 @@ export function ToolsPage() {
         keywords={['SAP tools', 'XML formatter', 'XML validator', 'XPath tester', 'SAP developer tools']}
       />
 
-      <PageHeader
-        title="Developer Tools"
-        description="Free browser-based tools built for SAP integration development. All data is processed locally in your browser."
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Tools' },
-        ]}
-        align="center"
-      />
+      {/* Compact, Centered High-Craft Hero Header (Blue/Sky Tools Theme) */}
+      <div className="relative overflow-hidden border-b border-neutral-200/80 bg-gradient-to-b from-slate-50/90 via-white to-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-35"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-52 w-[40rem] rounded-full bg-gradient-to-r from-primary-100/55 via-sky-100/45 to-indigo-100/40 blur-3xl"
+        />
 
-      <Section padding="lg">
+        <Container className="relative">
+          <div className="pt-3.5 pb-5 sm:pt-4 sm:pb-5">
+            {/* Top row: Breadcrumbs & Privacy pill */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <Breadcrumbs
+                items={[
+                  { label: 'Home', href: '/' },
+                  { label: 'Tools' },
+                ]}
+              />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary-50/90 border border-primary-200/80 text-[11px] font-semibold text-primary-700 font-['Inter',system-ui,sans-serif] shadow-2xs">
+                <ShieldCheck className="h-3.5 w-3.5 text-primary-600" />
+                100% In-Browser · Zero Server Uploads
+              </span>
+            </div>
+
+            {/* Centered Hero Title & Subtitle */}
+            <div className="max-w-2xl mx-auto text-center">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-neutral-200/80 shadow-2xs mb-2">
+                <Sparkles className="h-3 w-3 text-primary-600" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-700 font-['Inter',system-ui,sans-serif]">
+                  ToolSAP Utilities · Privacy-First Playgrounds
+                </span>
+              </div>
+
+              <h1 className="font-['Inter',system-ui,sans-serif] text-3xl sm:text-[2.5rem] font-extrabold text-neutral-950 tracking-[-0.03em] leading-[1.1]">
+                SAP{' '}
+                <span className="bg-gradient-to-r from-primary-600 via-blue-600 to-sky-600 bg-clip-text text-transparent">
+                  Developer Tools
+                </span>
+              </h1>
+
+              <p className="mt-1.5 text-sm sm:text-[15px] text-neutral-600 leading-relaxed font-['Inter',system-ui,sans-serif] max-w-xl mx-auto">
+                Free browser-based utilities built for SAP Integration Suite, CPI, and XML workflows — fast, private, and zero registration.
+              </p>
+            </div>
+          </div>
+        </Container>
+      </div>
+
+      <Section padding="none" className="pt-5 pb-14">
         <Container>
-          <div className="mb-8">
-            <h2 className="text-xl font-bold text-neutral-900 mb-1">Integration Developer Tools</h2>
-            <p className="text-sm text-neutral-600">
-              Essential utilities for SAP Cloud Integration and Integration Suite development.
-            </p>
+          <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <div className="flex items-center gap-2.5 mb-1">
+                <h2 className="font-['Inter',system-ui,sans-serif] text-lg sm:text-xl font-bold text-neutral-900 tracking-tight">
+                  Integration Developer Tools
+                </h2>
+                <Badge variant="neutral" size="sm">
+                  {tools.filter((t) => t.status === 'available').length} Live · {tools.filter((t) => t.status === 'coming-soon').length} Upcoming
+                </Badge>
+              </div>
+              <p className="text-xs sm:text-sm text-neutral-600">
+                Essential utilities for SAP Cloud Integration and Integration Suite development.
+              </p>
+            </div>
           </div>
 
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">

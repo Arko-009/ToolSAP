@@ -1,4 +1,3 @@
-import { useState, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import {
   BookOpen,
@@ -9,7 +8,6 @@ import {
   ArrowRightLeft,
   Package,
   ArrowRight,
-  Search,
   Sparkles,
   Layers,
   GraduationCap,
@@ -17,13 +15,16 @@ import {
   Route,
   Compass,
   Map,
+  CheckSquare,
+  Briefcase,
 } from 'lucide-react';
+import { Breadcrumbs } from '@/components/common/Breadcrumbs';
 import { SEOHead } from '@/components/common/SEOHead';
-import { PageHeader } from '@/components/common/PageHeader';
 import { Container } from '@/components/layout/Container';
 import { Section } from '@/components/layout/Section';
 import { Badge } from '@/components/ui/Badge';
 import { learningDomains } from '@/data/learningDomains';
+import { learningPillars } from '@/data/learningPillars';
 
 const iconMap: Record<string, React.ElementType> = {
   Workflow,
@@ -37,6 +38,31 @@ const iconMap: Record<string, React.ElementType> = {
   Route,
   Compass,
   Map,
+  CheckSquare,
+  Briefcase,
+};
+
+const pillarAccentStyles: Record<string, { iconBox: string; badge: string; border: string }> = {
+  emerald: {
+    iconBox: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+    badge: 'bg-emerald-50 text-emerald-700 border-emerald-200/80',
+    border: 'hover:border-emerald-300',
+  },
+  sky: {
+    iconBox: 'bg-sky-50 text-sky-600 border-sky-100',
+    badge: 'bg-sky-50 text-sky-700 border-sky-200/80',
+    border: 'hover:border-sky-300',
+  },
+  indigo: {
+    iconBox: 'bg-indigo-50 text-indigo-600 border-indigo-100',
+    badge: 'bg-neutral-100 text-neutral-600 border-neutral-200/80',
+    border: 'hover:border-indigo-300',
+  },
+  amber: {
+    iconBox: 'bg-amber-50 text-amber-600 border-amber-100',
+    badge: 'bg-neutral-100 text-neutral-600 border-neutral-200/80',
+    border: 'hover:border-amber-300',
+  },
 };
 
 // Color theme accent styling for each track
@@ -80,21 +106,6 @@ const accentStyles: Record<string, { bg: string; text: string; border: string; g
 };
 
 export function LearningHubPage() {
-  const [searchQuery, setSearchQuery] = useState('');
-
-  // Filter sections by title, subtitle, or highlights
-  const filteredDomains = useMemo(() => {
-    if (!searchQuery.trim()) return learningDomains;
-    const q = searchQuery.toLowerCase();
-    return learningDomains.filter(
-      (d) =>
-        d.title.toLowerCase().includes(q) ||
-        (d.subtitle && d.subtitle.toLowerCase().includes(q)) ||
-        d.description.toLowerCase().includes(q) ||
-        (d.highlights && d.highlights.some((h) => h.toLowerCase().includes(q)))
-    );
-  }, [searchQuery]);
-
   return (
     <>
       <SEOHead
@@ -113,70 +124,136 @@ export function LearningHubPage() {
         ]}
       />
 
-      <PageHeader
-        title="Learning Hub"
-        description="Structured, practical SAP learning designed for developers who build."
-        breadcrumbs={[
-          { label: 'Home', href: '/' },
-          { label: 'Learning' },
-        ]}
-        align="center"
-      />
+      {/* Compact, Centered High-Craft Hero Header */}
+      <div className="relative overflow-hidden border-b border-neutral-200/80 bg-gradient-to-b from-slate-50/90 via-white to-white">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-35"
+        />
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 h-52 w-[40rem] rounded-full bg-gradient-to-r from-emerald-100/55 via-sky-100/45 to-indigo-100/45 blur-3xl"
+        />
 
-      {/* Stats & Quick Highlights Strip */}
-      <div className="bg-neutral-50/80 border-b border-neutral-200/80 py-4">
-        <Container>
-          <div className="flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-6 flex-wrap text-xs text-neutral-600">
-              <div className="flex items-center gap-2">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                <span className="font-semibold text-neutral-900">
-                  {learningDomains.length} Major Learning Tracks
-                </span>
-              </div>
-              <div className="hidden sm:flex items-center gap-1.5 text-neutral-500">
-                <GraduationCap className="h-3.5 w-3.5 text-neutral-400" />
-                <span>Hands-on, Real-World SAP Scenarios</span>
-              </div>
-              <div className="hidden md:flex items-center gap-1.5 text-neutral-500">
-                <Sparkles className="h-3.5 w-3.5 text-neutral-400" />
-                <span>100% Free Developer Resources</span>
-              </div>
+        <Container className="relative">
+          <div className="pt-3.5 pb-5 sm:pt-4 sm:pb-5">
+            {/* Top row: Breadcrumbs & Free pill */}
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+              <Breadcrumbs
+                items={[
+                  { label: 'Home', href: '/' },
+                  { label: 'Learning' },
+                ]}
+              />
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-50/90 border border-emerald-200/80 text-[11px] font-semibold text-emerald-700 font-['Inter',system-ui,sans-serif] shadow-2xs">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
+                100% Free · Hands-On SAP Scenarios
+              </span>
             </div>
 
-            {/* Quick Filter Search */}
-            <div className="relative w-full sm:w-64">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-neutral-400" />
-              <input
-                type="text"
-                placeholder="Filter tracks or topics..."
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-8 pr-3 py-1.5 text-xs rounded-lg border border-neutral-200 bg-white placeholder-neutral-400 focus:outline-none focus:ring-1 focus:ring-emerald-500 focus:border-emerald-500 transition-all"
-              />
+            {/* Centered Hero Title & Subtitle */}
+            <div className="max-w-2xl mx-auto text-center">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/90 border border-neutral-200/80 shadow-2xs mb-2">
+                <Sparkles className="h-3 w-3 text-emerald-600" />
+                <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-700 font-['Inter',system-ui,sans-serif]">
+                  ToolSAP Academy · Architecture &amp; Playgrounds
+                </span>
+              </div>
+
+              <h1 className="font-['Inter',system-ui,sans-serif] text-3xl sm:text-[2.5rem] font-extrabold text-neutral-950 tracking-[-0.03em] leading-[1.1]">
+                SAP{' '}
+                <span className="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-600 bg-clip-text text-transparent">
+                  Learning Hub
+                </span>
+              </h1>
+
+              <p className="mt-1.5 text-sm sm:text-[15px] text-neutral-600 leading-relaxed font-['Inter',system-ui,sans-serif] max-w-xl mx-auto">
+                Structured, visual SAP learning designed for developers who build — paired with live in-browser playgrounds.
+              </p>
             </div>
           </div>
         </Container>
       </div>
 
-      <Section padding="lg">
+      <Section padding="none" className="pt-5 pb-14">
         <Container>
-          {/* Section Header */}
+          {/* Layer 1: Compact 4-Pillar Learning Modes Launchpad */}
           <div className="mb-8">
-            <div className="flex items-center gap-3 mb-2">
-              <h2 className="text-xl font-bold text-neutral-900">Curriculum Tracks</h2>
-              <Badge variant="coming-soon" size="sm">
-                {learningDomains.length} Tracks Ready
-              </Badge>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+              {learningPillars.map((pillar) => {
+                const PillarIcon = iconMap[pillar.icon] || BookOpen;
+                const style = pillarAccentStyles[pillar.accent] || pillarAccentStyles.emerald;
+                const isAnchor = pillar.to.startsWith('#');
+                const cardInner = (
+                  <div
+                    className={`h-full rounded-xl bg-white border border-neutral-200/85 p-3.5 shadow-2xs hover:shadow-sm transition-all duration-200 hover:-translate-y-0.5 flex flex-col justify-between ${style.border}`}
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <div className={`w-8 h-8 rounded-lg border flex items-center justify-center shrink-0 ${style.iconBox}`}>
+                          <PillarIcon className="h-4 w-4" />
+                        </div>
+                        <span className={`px-2 py-0.5 rounded-full text-[10px] font-semibold border ${style.badge}`}>
+                          {pillar.status === 'available' ? pillar.metaLabel : 'Coming Soon'}
+                        </span>
+                      </div>
+                      <h2 className="font-['Inter',system-ui,sans-serif] text-sm font-bold text-neutral-900 tracking-tight">
+                        {pillar.title}
+                      </h2>
+                      <p className="mt-1 text-[11px] text-neutral-600 leading-snug line-clamp-2">
+                        {pillar.subtitle}
+                      </p>
+                    </div>
+                    <div className="mt-2.5 pt-2 border-t border-neutral-100 flex items-center justify-between text-[11px] font-semibold text-neutral-700 group-hover:text-emerald-700">
+                      <span>{pillar.status === 'available' ? 'Open' : 'Preview'}</span>
+                      <ArrowRight className="h-3 w-3 group-hover:translate-x-0.5 transition-transform" />
+                    </div>
+                  </div>
+                );
+
+                return isAnchor ? (
+                  <a key={pillar.id} href={pillar.to} className="group block focus:outline-none">
+                    {cardInner}
+                  </a>
+                ) : (
+                  <Link key={pillar.id} to={pillar.to} className="group block focus:outline-none">
+                    {cardInner}
+                  </Link>
+                );
+              })}
             </div>
-            <p className="text-neutral-600 text-sm max-w-2xl">
-              Choose a dedicated track below to explore its structured modules, lesson plans, and practical hands-on exercises.
-            </p>
+          </div>
+
+          {/* Layer 2: Curriculum Topic Tracks */}
+          <div id="curriculum-tracks" className="mb-5 flex flex-wrap items-end justify-between gap-3 scroll-mt-20">
+            <div>
+              <div className="flex items-center gap-2.5 mb-1">
+                <h2 className="font-['Inter',system-ui,sans-serif] text-lg sm:text-xl font-bold text-neutral-900 tracking-tight">
+                  Curriculum Tracks
+                </h2>
+                <Badge variant="neutral" size="sm">
+                  {learningDomains.length} Tracks
+                </Badge>
+              </div>
+              <p className="text-neutral-600 text-xs sm:text-sm max-w-2xl">
+                Focused SAP technical and functional tracks — structured with visual architectures and live playground exercises.
+              </p>
+            </div>
+            <div className="hidden sm:flex items-center gap-4 text-xs text-neutral-500">
+              <span className="inline-flex items-center gap-1.5">
+                <GraduationCap className="h-3.5 w-3.5 text-emerald-600" />
+                Real-World SAP Scenarios
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <Sparkles className="h-3.5 w-3.5 text-sky-600" />
+                In-Browser Practice
+              </span>
+            </div>
           </div>
 
           {/* 5-6 Major Learning Sections Grid */}
           <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {filteredDomains.map((domain, index) => {
+            {learningDomains.map((domain, index) => {
               const IconComponent = iconMap[domain.icon] || BookOpen;
               const accent = accentStyles[domain.accentColor || 'emerald'] || accentStyles.emerald;
 
@@ -251,23 +328,6 @@ export function LearningHubPage() {
               );
             })}
           </div>
-
-          {/* Empty search state */}
-          {filteredDomains.length === 0 && (
-            <div className="text-center py-12 bg-neutral-50 rounded-2xl border border-neutral-200/70">
-              <Search className="h-8 w-8 text-neutral-400 mx-auto mb-2" />
-              <p className="text-sm font-semibold text-neutral-700">No tracks found</p>
-              <p className="text-xs text-neutral-500 mt-1">
-                Try searching for keywords like "CPI", "Groovy", "BTP", "ABAP", or "Fiori".
-              </p>
-              <button
-                onClick={() => setSearchQuery('')}
-                className="mt-3 text-xs text-emerald-600 font-medium hover:underline"
-              >
-                Clear filter
-              </button>
-            </div>
-          )}
 
           {/* Bottom Suggestion Callout */}
           <div className="mt-14 p-6 sm:p-8 rounded-2xl bg-gradient-to-r from-emerald-50/60 via-white to-sky-50/60 border border-neutral-200/80 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">

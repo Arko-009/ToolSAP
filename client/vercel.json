@@ -18,6 +18,14 @@
       "destination": "/learning/roadmaps.html"
     },
     {
+      "source": "/learning/mcq-tests",
+      "destination": "/learning/mcq-tests.html"
+    },
+    {
+      "source": "/learning/interviews",
+      "destination": "/learning/interviews.html"
+    },
+    {
       "source": "/about",
       "destination": "/about.html"
     },

@@ -7,14 +7,15 @@ import {
   useTransform,
   MotionValue,
 } from 'framer-motion';
-import { Home, Wrench, BookOpen, Info } from 'lucide-react';
+import { Home, Wrench, BookOpen, Info, LayoutGrid, Route, CheckSquare, Briefcase } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 
-interface NavItemData {
+export interface NavItemData {
   label: string;
   to: string;
   icon: LucideIcon;
   end?: boolean;
+  match?: (pathname: string) => boolean;
 }
 
 const navItems: NavItemData[] = [
@@ -24,11 +25,50 @@ const navItems: NavItemData[] = [
   { label: 'About', to: '/about', icon: Info },
 ];
 
+export const learningDockItems: NavItemData[] = [
+  {
+    label: 'Overview',
+    to: '/learning',
+    icon: LayoutGrid,
+    end: true,
+    match: (p) => p === '/learning',
+  },
+  {
+    label: 'Roadmaps',
+    to: '/learning/roadmaps',
+    icon: Route,
+    match: (p) => p.startsWith('/learning/roadmaps') || p.startsWith('/roadmaps'),
+  },
+  {
+    label: 'Courses',
+    to: '/learning/integration-development',
+    icon: BookOpen,
+    match: (p) =>
+      p.startsWith('/learning/') &&
+      !p.startsWith('/learning/roadmaps') &&
+      !p.startsWith('/learning/mcq-tests') &&
+      !p.startsWith('/learning/interviews'),
+  },
+  {
+    label: 'MCQ Tests',
+    to: '/learning/mcq-tests',
+    icon: CheckSquare,
+    match: (p) => p.startsWith('/learning/mcq-tests'),
+  },
+  {
+    label: 'Interview Prep',
+    to: '/learning/interviews',
+    icon: Briefcase,
+    match: (p) => p.startsWith('/learning/interviews'),
+  },
+];
+
 interface DockItemProps {
   item: NavItemData;
   mouseX: MotionValue<number>;
   distance?: number;
   magnification?: number;
+  compact?: boolean;
 }
 
 function DockItem({
@@ -36,12 +76,15 @@ function DockItem({
   mouseX,
   distance = 140,
   magnification = 1.18,
+  compact = false,
 }: DockItemProps) {
   const ref = useRef<HTMLDivElement>(null);
   const location = useLocation();
-  const isActive = item.end
-    ? location.pathname === item.to
-    : location.pathname.startsWith(item.to);
+  const isActive = item.match
+    ? item.match(location.pathname)
+    : item.end
+      ? location.pathname === item.to
+      : location.pathname.startsWith(item.to);
 
   // Proximity calculation: distance from cursor clientX to item center
   const mouseDistance = useTransform(mouseX, (val) => {
@@ -95,7 +138,11 @@ function DockItem({
         <NavLink
           to={item.to}
           end={item.end}
-          className={`relative z-10 flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-semibold rounded-lg select-none transition-colors duration-200 ${
+          draggable={false}
+          onDragStart={(e) => e.preventDefault()}
+          className={`relative z-10 flex items-center gap-1.5 ${
+            compact ? 'px-2.5 lg:px-3 py-1.5' : 'px-3.5 py-1.5'
+          } text-xs font-semibold rounded-lg select-none whitespace-nowrap transition-colors duration-200 ${
             isActive
               ? 'text-neutral-900 font-bold'
               : 'text-neutral-600 hover:text-neutral-900'
@@ -113,29 +160,35 @@ function DockItem({
 
           <motion.span
             style={{ scale: iconScale }}
-            className="flex items-center justify-center"
+            className="flex items-center justify-center select-none"
           >
             <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
           </motion.span>
-          <span>{item.label}</span>
+          <span className="select-none">{item.label}</span>
         </NavLink>
       </motion.div>
     </div>
   );
 }
 
-export function NavDock() {
+interface NavDockProps {
+  items?: NavItemData[];
+  ariaLabel?: string;
+}
+
+export function NavDock({ items = navItems, ariaLabel = 'Primary navigation' }: NavDockProps) {
   const mouseX = useMotionValue(Infinity);
+  const compact = items.length > 4;
 
   return (
     <motion.nav
       onMouseMove={(e) => mouseX.set(e.clientX)}
       onMouseLeave={() => mouseX.set(Infinity)}
       className="hidden md:flex items-center gap-1 bg-neutral-100/80 backdrop-blur-md p-1 rounded-xl border border-neutral-200/60 shadow-[0_2px_8px_rgba(0,0,0,0.03),inset_0_1px_0_0_rgba(255,255,255,0.7)] select-none"
-      aria-label="Primary navigation"
+      aria-label={ariaLabel}
     >
-      {navItems.map((item) => (
-        <DockItem key={item.to} item={item} mouseX={mouseX} />
+      {items.map((item) => (
+        <DockItem key={item.to} item={item} mouseX={mouseX} compact={compact} />
       ))}
     </motion.nav>
   );

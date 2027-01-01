@@ -463,12 +463,19 @@ export function seoPrerenderPlugin(): Plugin {
               '@graph': [
                 {
                   '@type': 'WebApplication',
-                  name: 'Free XML to XSD Generator for SAP CPI & Schemas Online | ToolSAP',
+                  name: 'Free XML to XSD Converter & Generator Online for SAP | ToolSAP',
                   alternateName: [
                     'XML to XSD',
-                    'XML to XSD Generator',
+                    'XML to XSD Converter',
+                    'Free XML to XSD Converter',
                     'XML to XSD Converter Online',
+                    'XML to XSD Generator',
+                    'Convert XML to XSD Online',
                     'Generate XSD from XML',
+                    'Transform XML to XSD',
+                    'XML Schema Generator Online',
+                    'XML to XSD for SAP CPI',
+                    'SAP XML to XSD Converter',
                     'SAP CPI XSD Generator',
                     'ToolSAP XML to XSD',
                   ],
@@ -539,7 +546,7 @@ export function seoPrerenderPlugin(): Plugin {
                     {
                       '@type': 'ListItem',
                       position: 3,
-                      name: 'XML to XSD Generator for SAP CPI',
+                      name: 'XML to XSD Converter & Generator for SAP CPI',
                       item: 'https://toolsap.in/tools/xml-to-xsd',
                     },
                   ],
@@ -552,7 +559,15 @@ export function seoPrerenderPlugin(): Plugin {
                       name: 'How do I convert XML to an XSD schema online for free?',
                       acceptedAnswer: {
                         '@type': 'Answer',
-                        text: 'Paste your XML document into the left XML Input editor or upload an .xml file up to 5 MB, then click "Generate XSD". ToolSAP instantly infers element hierarchies, attributes, namespaces, and data types to produce a valid W3C XSD 1.0 schema ready to copy or download.',
+                        text: 'Paste your XML document into the left XML Input editor or upload an .xml file up to 5 MB, then click "Generate XSD". This free online XML to XSD converter instantly infers element hierarchies, attributes, namespaces, and data types to transform your XML into a valid W3C XSD 1.0 schema ready to copy or download without registration.',
+                      },
+                    },
+                    {
+                      '@type': 'Question',
+                      name: 'Can I transform XML with namespaces, attributes, or SAP IDocs without uploading files?',
+                      acceptedAnswer: {
+                        '@type': 'Answer',
+                        text: 'Yes. ToolSAP is a 100% browser-based XML to XSD converter and schema generator. Your XML payloads — including SAP IDocs, SOAP envelopes, cXML, UBL, and multi-namespace documents — stay completely local in your browser and are never uploaded to any server.',
                       },
                     },
                     {
@@ -1189,15 +1204,15 @@ export function seoPrerenderPlugin(): Plugin {
           noscriptContent = `
     <noscript>
       <header>
-        <h1>Free XML to XSD Generator for SAP CPI &amp; Schemas Online | ToolSAP</h1>
-        <p>Free browser-based XML to XSD converter and W3C XSD 1.0 schema generator for developers and SAP integration teams. Convert sample XML payloads into strict, valid XSD schemas with smart type inference, leading-zero protection, multi-namespace support, and 100% client-side privacy — no registration or file uploads.</p>
+        <h1>Free XML to XSD Converter &amp; Generator Online for SAP | ToolSAP</h1>
+        <p>Free online XML to XSD converter and W3C XSD 1.0 schema generator. Transform or convert sample XML payloads into strict, valid XSD schemas with smart type inference, leading-zero protection, multi-namespace support, and 100% client-side privacy for developers, SAP CPI, SAP BTP, and Integration Suite — no registration or file uploads.</p>
       </header>
       <main>
         <section>
           <h2>How to Convert XML to XSD Schema Online in 3 Steps</h2>
           <ol>
             <li><strong>Step 1: Paste or Upload Sample XML:</strong> Paste raw XML into the editor, load our SAP Purchase Order sample, or upload an .xml file up to 5 MB.</li>
-            <li><strong>Step 2: Generate W3C XSD 1.0 Schema:</strong> Click Generate XSD. ToolSAP analyzes repeating elements, preserves namespaces, protects leading zeros, and infers deterministic content models.</li>
+            <li><strong>Step 2: Generate W3C XSD 1.0 Schema:</strong> Click Generate XSD. Our XML to XSD converter analyzes repeating elements, preserves namespaces, protects leading zeros, and infers deterministic content models.</li>
             <li><strong>Step 3: Review Design Notes &amp; Download .xsd:</strong> Review severity-classified schema advisories (Error, Warning, Informational), optionally inspect Technical Details, then copy or download the .xsd file for SAP Integration Suite or XML validation.</li>
           </ol>
         </section>

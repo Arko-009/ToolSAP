@@ -1,0 +1,1203 @@
+[
+  {
+    "id": "btp-1",
+    "domainSlug": "btp-architecture",
+    "topic": "Account Model",
+    "difficulty": "beginner",
+    "question": "Applications in a specific SAP BTP subaccount fail to scale due to insufficient memory quota. At what level must an administrator first assign or increase service quotas?",
+    "options": [
+      "Space level inside Cloud Foundry",
+      "Global Account level via Entitlements (then assign to the Subaccount)",
+      "Inside the application `mta.yaml` only",
+      "Inside SAP Cloud Connector"
+    ],
+    "correctIndex": 1,
+    "explanation": "Quotas and service plans are owned as Entitlements at the Global Account level and distributed down to Directories and Subaccounts."
+  },
+  {
+    "id": "btp-2",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "intermediate",
+    "question": "How does SAP Cloud Connector establish a secure connection between an on-premise corporate network and an SAP BTP subaccount?",
+    "options": [
+      "By opening inbound firewall ports from the internet into S/4HANA",
+      "Via an outbound reverse-invoke TLS tunnel initiated from the on-premise Cloud Connector to BTP",
+      "By storing plaintext database passwords in browser cookies",
+      "Using FTP passive mode"
+    ],
+    "correctIndex": 1,
+    "explanation": "Cloud Connector initiates an outbound TLS tunnel to SAP BTP (reverse invoke), so corporate firewalls do not need inbound ports opened."
+  },
+  {
+    "id": "btp-3",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Connector Auth",
+    "difficulty": "intermediate",
+    "question": "Which credential mechanism does SAP Cloud Connector use to authenticate its trusted tunnel with an SAP BTP subaccount?",
+    "options": [
+      "Basic Auth only",
+      "X.509 Client Certificates",
+      "SSH Password",
+      "HTML Form Login"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Cloud Connector subaccount connection uses short-lived / rotatable X.509 client certificates issued during pairing with the BTP subaccount."
+  },
+  {
+    "id": "btp-4",
+    "domainSlug": "btp-architecture",
+    "topic": "API Governance",
+    "difficulty": "beginner",
+    "question": "Which SAP Integration Suite capability provides rate limiting, spike arrest, API keys, and a Developer Portal for governing external APIs?",
+    "options": [
+      "SAP Event Mesh",
+      "SAP API Management",
+      "SAP Data Intelligence",
+      "Cloud Foundry CLI"
+    ],
+    "correctIndex": 1,
+    "explanation": "SAP API Management lets teams create API Proxies, apply security/traffic policies (quotas, OAuth, spike arrest), and publish APIs to consumers."
+  },
+  {
+    "id": "btp-5",
+    "domainSlug": "btp-architecture",
+    "topic": "Process Modeling",
+    "difficulty": "beginner",
+    "question": "Which SAP BTP solution is primarily used to model, analyze, and optimize end-to-end enterprise business processes?",
+    "options": [
+      "SAP Signavio",
+      "SAP Cloud Connector",
+      "SAP Business Application Studio",
+      "SAP Connectivity Service"
+    ],
+    "correctIndex": 0,
+    "explanation": "SAP Signavio is SAP’s process transformation suite for process mining, modeling (BPMN), and workflow optimization."
+  },
+  {
+    "id": "btp-6",
+    "domainSlug": "btp-architecture",
+    "topic": "Account Model",
+    "difficulty": "beginner",
+    "question": "A company wants to organize existing subaccounts by business unit in its BTP global account. Which optional structure groups those subaccounts?",
+    "options": [
+      "Cloud Foundry space",
+      "Directory",
+      "Service plan",
+      "Role collection"
+    ],
+    "correctIndex": 1,
+    "explanation": "Directories group subaccounts within a global account and can reflect organizational structures."
+  },
+  {
+    "id": "btp-7",
+    "domainSlug": "btp-architecture",
+    "topic": "Account Model",
+    "difficulty": "beginner",
+    "question": "A team needs a regional BTP account where it can enable environments and subscribe to applications. Which account should it create?",
+    "options": [
+      "Subaccount",
+      "Global account directory",
+      "Cloud Foundry space",
+      "Service instance"
+    ],
+    "correctIndex": 0,
+    "explanation": "A subaccount is associated with a region and provides the context for environments, services and subscriptions."
+  },
+  {
+    "id": "btp-8",
+    "domainSlug": "btp-architecture",
+    "topic": "Regions",
+    "difficulty": "beginner",
+    "question": "A workload must run near users in a particular geography. Which subaccount creation choice determines the physical deployment area for regional platform resources?",
+    "options": [
+      "Display name",
+      "Region",
+      "Cost center label",
+      "Identity provider name"
+    ],
+    "correctIndex": 1,
+    "explanation": "The selected region determines where regional resources are provisioned. Check service availability there as part of planning."
+  },
+  {
+    "id": "btp-9",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "beginner",
+    "question": "Within a Cloud Foundry organization, where does a developer normally deploy an application and create its service instances?",
+    "options": [
+      "Directory",
+      "Role template",
+      "Space",
+      "Destination"
+    ],
+    "correctIndex": 2,
+    "explanation": "Spaces group applications, service instances and developer access within an organization."
+  },
+  {
+    "id": "btp-10",
+    "domainSlug": "btp-architecture",
+    "topic": "Environments",
+    "difficulty": "beginner",
+    "question": "A team wants to operate containerized extensions using managed Kubernetes on SAP BTP. Which environment fits?",
+    "options": [
+      "Kyma runtime",
+      "Cloud Foundry buildpack",
+      "ABAP environment",
+      "SAP Business Application Studio"
+    ],
+    "correctIndex": 0,
+    "explanation": "Kyma runtime provides a managed Kubernetes environment for containerized applications and extensions."
+  },
+  {
+    "id": "btp-11",
+    "domainSlug": "btp-architecture",
+    "topic": "Environments",
+    "difficulty": "beginner",
+    "question": "An extension team wants to develop using ABAP Cloud in a managed ABAP runtime on BTP. Which offering fits?",
+    "options": [
+      "SAP HANA Cloud database only",
+      "SAP Connectivity service",
+      "SAP Destination service",
+      "SAP BTP, ABAP environment"
+    ],
+    "correctIndex": 3,
+    "explanation": "The ABAP environment provides the managed runtime and development services for ABAP Cloud applications."
+  },
+  {
+    "id": "btp-12",
+    "domainSlug": "btp-architecture",
+    "topic": "Destinations",
+    "difficulty": "beginner",
+    "question": "Several applications need a named configuration describing a remote service URL and authentication method. Which BTP service manages that configuration?",
+    "options": [
+      "Destination service",
+      "Audit Log service",
+      "Job Scheduling service",
+      "Application Logging service"
+    ],
+    "correctIndex": 0,
+    "explanation": "A destination describes how an application connects to a particular remote service."
+  },
+  {
+    "id": "btp-13",
+    "domainSlug": "btp-architecture",
+    "topic": "Authorization",
+    "difficulty": "beginner",
+    "question": "An administrator wants to assign a bundle of application roles to a group of business users. What should the administrator assemble?",
+    "options": [
+      "Service key",
+      "Service binding",
+      "Role collection",
+      "Cloud Connector mapping"
+    ],
+    "correctIndex": 2,
+    "explanation": "Role collections group roles for assignment to users or through identity provider mappings."
+  },
+  {
+    "id": "btp-14",
+    "domainSlug": "btp-architecture",
+    "topic": "Identity",
+    "difficulty": "beginner",
+    "question": "Employees should sign in with their corporate accounts. What does BTP need to accept authentication from the chosen identity provider?",
+    "options": [
+      "A new service quota",
+      "An application route",
+      "A trust configuration",
+      "A directory label"
+    ],
+    "correctIndex": 2,
+    "explanation": "Trust configures which identity provider can authenticate users for the relevant BTP context."
+  },
+  {
+    "id": "btp-15",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Plans",
+    "difficulty": "beginner",
+    "question": "A service offers several variants with different features and capacity models. What identifies the variant selected at provisioning time?",
+    "options": [
+      "Service key",
+      "Service plan",
+      "Application route",
+      "Space role"
+    ],
+    "correctIndex": 1,
+    "explanation": "The service plan specifies the variant of an offering used to provision the instance."
+  },
+  {
+    "id": "btp-16",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Instances",
+    "difficulty": "beginner",
+    "question": "A developer provisions a named managed database resource from a service plan. What has been created?",
+    "options": [
+      "Service entitlement",
+      "Role collection",
+      "Subscription directory",
+      "Service instance"
+    ],
+    "correctIndex": 3,
+    "explanation": "A service instance is a provisioned resource based on a service offering and plan."
+  },
+  {
+    "id": "btp-17",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Bindings",
+    "difficulty": "beginner",
+    "question": "A Cloud Foundry app must receive connection details for a managed service instance. What links the app to that instance?",
+    "options": [
+      "Directory assignment",
+      "Space quota",
+      "Route mapping",
+      "Service binding"
+    ],
+    "correctIndex": 3,
+    "explanation": "A binding connects the service instance to a consuming application and makes connection information available."
+  },
+  {
+    "id": "btp-18",
+    "domainSlug": "btp-architecture",
+    "topic": "Subscriptions",
+    "difficulty": "beginner",
+    "question": "A team wants to use a provider-hosted SaaS application offered by subscription in BTP. Which action onboards its subaccount?",
+    "options": [
+      "Create a Cloud Foundry route",
+      "Create a new buildpack",
+      "Add a Cloud Connector location",
+      "Subscribe to the application"
+    ],
+    "correctIndex": 3,
+    "explanation": "A subscription enables the consumer subaccount to use the provider's SaaS application under the selected plan."
+  },
+  {
+    "id": "btp-19",
+    "domainSlug": "btp-architecture",
+    "topic": "Development Tools",
+    "difficulty": "beginner",
+    "question": "A developer needs SAP's browser-based development environment with project-specific dev spaces. Which product provides it?",
+    "options": [
+      "SAP Cloud Connector",
+      "SAP Cloud Transport Management",
+      "SAP Business Application Studio",
+      "SAP Audit Log service"
+    ],
+    "correctIndex": 2,
+    "explanation": "Business Application Studio provides cloud development environments called dev spaces."
+  },
+  {
+    "id": "btp-20",
+    "domainSlug": "btp-architecture",
+    "topic": "Data Services",
+    "difficulty": "beginner",
+    "question": "A project needs SAP's managed cloud database for relational storage and in-memory processing. Which offering fits?",
+    "options": [
+      "SAP Event Mesh",
+      "SAP Build Work Zone",
+      "SAP HANA Cloud",
+      "SAP Cloud Identity Services"
+    ],
+    "correctIndex": 2,
+    "explanation": "SAP HANA Cloud provides a managed database that supports transactional and analytical processing."
+  },
+  {
+    "id": "btp-21",
+    "domainSlug": "btp-architecture",
+    "topic": "Eventing",
+    "difficulty": "beginner",
+    "question": "A new sales order should trigger asynchronous subscribers without the producer calling each one directly. Which BTP offering supports event distribution?",
+    "options": [
+      "SAP Event Mesh",
+      "SAP Destination service",
+      "SAP Authorization and Trust Management service",
+      "SAP Cloud Connector"
+    ],
+    "correctIndex": 0,
+    "explanation": "Event Mesh lets producers publish events that interested consumers can receive through messaging infrastructure."
+  },
+  {
+    "id": "btp-22",
+    "domainSlug": "btp-architecture",
+    "topic": "BTP Cockpit",
+    "difficulty": "beginner",
+    "question": "A platform administrator prefers a browser interface to inspect subaccounts, entitlements and service instances. Which interface fits?",
+    "options": [
+      "Cloud Foundry command line",
+      "SAP Cloud Connector local administration UI",
+      "SAP BTP cockpit",
+      "Application runtime logs"
+    ],
+    "correctIndex": 2,
+    "explanation": "The BTP cockpit provides web-based administration across global accounts, subaccounts and their resources."
+  },
+  {
+    "id": "btp-23",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "intermediate",
+    "question": "A developer is logged in to the right Cloud Foundry API but targeted the wrong space. Which command changes the target to space qa in org Retail?",
+    "options": [
+      "cf target -o qa -s Retail",
+      "cf target -o Retail -s qa",
+      "cf apps -o Retail -s qa",
+      "cf services Retail qa"
+    ],
+    "correctIndex": 1,
+    "explanation": "cf target selects the organization with -o and the space with -s for subsequent commands."
+  },
+  {
+    "id": "btp-24",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "intermediate",
+    "question": "A developer wants to list applications in the currently targeted space. Which CLI command gives that inventory?",
+    "options": [
+      "cf services",
+      "cf apps",
+      "cf orgs",
+      "cf routes"
+    ],
+    "correctIndex": 1,
+    "explanation": "cf apps lists applications in the targeted space along with their state and instance information."
+  },
+  {
+    "id": "btp-25",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "intermediate",
+    "question": "A team needs to inspect recent log entries for an app named orders. Which CLI command requests the recent log buffer?",
+    "options": [
+      "cf events orders",
+      "cf env orders",
+      "cf routes",
+      "cf logs orders --recent"
+    ],
+    "correctIndex": 3,
+    "explanation": "cf logs with --recent requests buffered application logs. Events describe lifecycle actions and env displays environment information."
+  },
+  {
+    "id": "btp-26",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "intermediate",
+    "question": "An application is staged from source without supplying a container image. What typically detects the language and prepares its runtime dependencies?",
+    "options": [
+      "Route",
+      "Space quota",
+      "Buildpack",
+      "Service broker credential"
+    ],
+    "correctIndex": 2,
+    "explanation": "A buildpack participates in staging and supplies runtime components and dependencies for the application."
+  },
+  {
+    "id": "btp-27",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "intermediate",
+    "question": "An application is running, but no public hostname is associated with it. Which Cloud Foundry object maps an HTTP address to an app?",
+    "options": [
+      "Service key",
+      "Buildpack",
+      "Route",
+      "Role template"
+    ],
+    "correctIndex": 2,
+    "explanation": "A route maps a host and domain, optionally with a path, to an application destination."
+  },
+  {
+    "id": "btp-28",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry",
+    "difficulty": "intermediate",
+    "question": "The orders app currently runs one instance. Which command requests three instances without changing memory per instance?",
+    "options": [
+      "cf scale orders -m 3G",
+      "cf scale orders -k 3G",
+      "cf restart orders",
+      "cf scale orders -i 3"
+    ],
+    "correctIndex": 3,
+    "explanation": "The -i flag sets the desired instance count. Memory and disk limits are separate options."
+  },
+  {
+    "id": "btp-29",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Bindings",
+    "difficulty": "intermediate",
+    "question": "In a standard Cloud Foundry binding that supplies credentials via environment variables, where should the app look for bound service details?",
+    "options": [
+      "VCAP_APPLICATION",
+      "PORT",
+      "CF_INSTANCE_INDEX",
+      "VCAP_SERVICES"
+    ],
+    "correctIndex": 3,
+    "explanation": "VCAP_SERVICES contains information for bound services. VCAP_APPLICATION holds metadata about the app itself."
+  },
+  {
+    "id": "btp-30",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Keys",
+    "difficulty": "intermediate",
+    "question": "An approved external tool needs its own credentials for a service instance that supports key creation. Which artifact can provide them without an app binding?",
+    "options": [
+      "Service key",
+      "Space quota",
+      "User role collection",
+      "Application route"
+    ],
+    "correctIndex": 0,
+    "explanation": "A service key supplies credentials for a service instance to a consumer outside an application binding. Protect it as a secret."
+  },
+  {
+    "id": "btp-31",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "intermediate",
+    "question": "A destination points to an internal ERP reachable through Cloud Connector. Which ProxyType selects that path?",
+    "options": [
+      "Internet",
+      "NoAuthentication",
+      "PrincipalPropagation",
+      "OnPremise"
+    ],
+    "correctIndex": 3,
+    "explanation": "OnPremise selects the private connectivity path. Authentication is configured separately."
+  },
+  {
+    "id": "btp-32",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "intermediate",
+    "question": "Cloud Connector exposes internal host erp.local:443 as virtual host orders:8443. Which host and port belong in the corresponding on-premise destination URL?",
+    "options": [
+      "erp.local:443",
+      "orders:443",
+      "orders:8443",
+      "erp.local:8443"
+    ],
+    "correctIndex": 2,
+    "explanation": "The destination addresses the virtual endpoint. Cloud Connector resolves it to the mapped internal host and port."
+  },
+  {
+    "id": "btp-33",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "intermediate",
+    "question": "A mapped HTTP system should expose only /api/orders and its children. Which control grants access to that path tree?",
+    "options": [
+      "An additional Cloud Foundry memory quota",
+      "A new global account directory",
+      "Cloud Connector resource path with subpaths enabled",
+      "A public route for the entire internal system"
+    ],
+    "correctIndex": 2,
+    "explanation": "Cloud Connector resource settings restrict which URL paths are reachable through a system mapping."
+  },
+  {
+    "id": "btp-34",
+    "domainSlug": "btp-architecture",
+    "topic": "Principal Propagation",
+    "difficulty": "intermediate",
+    "question": "An on-premise backend must apply authorizations for each signed-in employee instead of one shared technical user. Which connectivity approach preserves that identity?",
+    "options": [
+      "A shared Basic Authentication account",
+      "One client credentials token for all employees",
+      "Anonymous access through a destination",
+      "Principal propagation"
+    ],
+    "correctIndex": 3,
+    "explanation": "Principal propagation conveys the authenticated user identity to a suitably configured backend for user-specific checks."
+  },
+  {
+    "id": "btp-35",
+    "domainSlug": "btp-architecture",
+    "topic": "XSUAA",
+    "difficulty": "intermediate",
+    "question": "A Cloud Foundry application needs SAP BTP's Authorization and Trust Management service. Which service name commonly appears in its deployment configuration?",
+    "options": [
+      "destination",
+      "connectivity",
+      "application-logs",
+      "xsuaa"
+    ],
+    "correctIndex": 3,
+    "explanation": "xsuaa is the service offering for SAP Authorization and Trust Management, used for application authentication and authorization."
+  },
+  {
+    "id": "btp-36",
+    "domainSlug": "btp-architecture",
+    "topic": "XSUAA",
+    "difficulty": "intermediate",
+    "question": "A developer defines application-specific scopes and role templates for XSUAA. Which conventional security descriptor contains those definitions?",
+    "options": [
+      "package-lock.json",
+      "xs-app.json",
+      "manifest.yml route entries",
+      "xs-security.json"
+    ],
+    "correctIndex": 3,
+    "explanation": "xs-security.json describes security artifacts such as scopes and role templates. xs-app.json configures application router behavior."
+  },
+  {
+    "id": "btp-37",
+    "domainSlug": "btp-architecture",
+    "topic": "Authorization",
+    "difficulty": "intermediate",
+    "question": "A role template for an expense application exposes a country attribute. What can an administrator create from the template with country set to IN?",
+    "options": [
+      "An OAuth client secret",
+      "An application role",
+      "A service broker",
+      "A new application route"
+    ],
+    "correctIndex": 1,
+    "explanation": "A role is an instance of a role template and can carry configured attribute values."
+  },
+  {
+    "id": "btp-38",
+    "domainSlug": "btp-architecture",
+    "topic": "Application Routing",
+    "difficulty": "intermediate",
+    "question": "A browser application needs authenticated routing of /api requests to a configured backend destination. Which component handles this in a typical BTP application router setup?",
+    "options": [
+      "SAP Application Router",
+      "Cloud Foundry service broker",
+      "SAP Cloud Transport Management",
+      "Global account directory"
+    ],
+    "correctIndex": 0,
+    "explanation": "The application router can manage login and forward matching requests to configured destinations."
+  },
+  {
+    "id": "btp-39",
+    "domainSlug": "btp-architecture",
+    "topic": "Deployment",
+    "difficulty": "intermediate",
+    "question": "A solution packages a UI, an API module and managed service resources as a multitarget application. Which design-time file declares those modules and resources?",
+    "options": [
+      "xs-security.json",
+      "mta.yaml",
+      "xs-app.json",
+      "package-lock.json"
+    ],
+    "correctIndex": 1,
+    "explanation": "The MTA development descriptor declares modules, resources and their dependencies for the build."
+  },
+  {
+    "id": "btp-40",
+    "domainSlug": "btp-architecture",
+    "topic": "Transport",
+    "difficulty": "intermediate",
+    "question": "Approved application artifacts must move through a defined development, test and production landscape. Which BTP service manages transport nodes and routes?",
+    "options": [
+      "SAP Destination service",
+      "SAP Cloud Transport Management",
+      "SAP Event Mesh",
+      "SAP Job Scheduling service"
+    ],
+    "correctIndex": 1,
+    "explanation": "Cloud Transport Management organizes content transport across environments using nodes, routes and import queues."
+  },
+  {
+    "id": "btp-41",
+    "domainSlug": "btp-architecture",
+    "topic": "Entitlements",
+    "difficulty": "advanced",
+    "question": "A plan is available in the region and the global account owns quota, but the target subaccount has no allocation. What should the administrator check before provisioning?",
+    "options": [
+      "The route count of the consuming app",
+      "The target database password",
+      "The business user's default language",
+      "The plan assignment and quota for that subaccount"
+    ],
+    "correctIndex": 3,
+    "explanation": "Global availability alone does not allocate a metered plan to every subaccount. Check its assignment and available units."
+  },
+  {
+    "id": "btp-42",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Quota",
+    "difficulty": "advanced",
+    "question": "A space has a 4 GB memory limit. Other apps use 2 GB. A new app requests three instances at 1 GB each. How much additional space quota is needed at minimum?",
+    "options": [
+      "2 GB",
+      "3 GB",
+      "1 GB",
+      "5 GB"
+    ],
+    "correctIndex": 2,
+    "explanation": "Total requested memory is 2 plus 3 GB. The 5 GB total exceeds the limit by 1 GB."
+  },
+  {
+    "id": "btp-43",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Quota",
+    "difficulty": "advanced",
+    "question": "An organization has plenty of free memory, but a space with its own quota has reached its memory limit. Which change directly addresses this limit without shrinking workloads?",
+    "options": [
+      "Add more organization memory alone",
+      "Add a new route to the app",
+      "Raise the assigned space memory quota",
+      "Increase each instance's memory request"
+    ],
+    "correctIndex": 2,
+    "explanation": "A space quota can impose a tighter limit than the enclosing organization. Both limits must allow the requested allocation."
+  },
+  {
+    "id": "btp-44",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Deployment",
+    "difficulty": "advanced",
+    "question": "A buildpack change must take effect for an already staged application without pushing new source. Which command rebuilds the droplet using staging?",
+    "options": [
+      "cf restage orders",
+      "cf restart orders",
+      "cf start orders",
+      "cf map-route orders example.org"
+    ],
+    "correctIndex": 0,
+    "explanation": "Restaging runs staging again using the application bits. A restart normally reuses the staged droplet."
+  },
+  {
+    "id": "btp-45",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Access",
+    "difficulty": "advanced",
+    "question": "A user can administer BTP subaccount settings but cannot push apps into a particular Cloud Foundry space. Which role should be checked for deployment access?",
+    "options": [
+      "Space Auditor in that space",
+      "Org Auditor in the organization",
+      "Space Developer in that space",
+      "Billing Manager in the organization"
+    ],
+    "correctIndex": 2,
+    "explanation": "Application deployment is governed by Cloud Foundry space permissions. Space Developer provides application management capabilities."
+  },
+  {
+    "id": "btp-46",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Storage",
+    "difficulty": "advanced",
+    "question": "Files written to an app instance's local disk disappear after the instance is replaced. Where should durable shared uploads live?",
+    "options": [
+      "A different folder under the app working directory",
+      "A larger instance-local disk allocation",
+      "A temporary folder named after the route",
+      "A bound persistent storage service"
+    ],
+    "correctIndex": 3,
+    "explanation": "The local filesystem is tied to the instance lifecycle. Persistent external storage can outlive replacements and serve multiple instances."
+  },
+  {
+    "id": "btp-47",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "advanced",
+    "question": "A subaccount has two Cloud Connectors with distinct location IDs and the same virtual host mapping. Which destination property selects the intended connector?",
+    "options": [
+      "Authentication",
+      "URL.headers.Location",
+      "CloudConnectorLocationId",
+      "sap-client"
+    ],
+    "correctIndex": 2,
+    "explanation": "The location ID selects the connector associated with that subaccount and location. The virtual host then identifies its mapping."
+  },
+  {
+    "id": "btp-48",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "advanced",
+    "question": "The Cloud Connector tunnel is healthy and /api/orders works, but /api/orders/42 is denied by a resource rule exposing the exact path only. Which change is most targeted?",
+    "options": [
+      "Expose the entire root with every subpath",
+      "Allow subpaths for /api/orders",
+      "Create a second global account",
+      "Switch the destination to Internet"
+    ],
+    "correctIndex": 1,
+    "explanation": "An exact path rule can exclude child resources. Extending the specific orders path covers its children without exposing unrelated APIs."
+  },
+  {
+    "id": "btp-49",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "advanced",
+    "question": "An app resolves an OnPremise destination but lacks the proxy access needed for the Cloud Connector route. Which additional BTP service supplies that connectivity in the standard Cloud Foundry setup?",
+    "options": [
+      "Audit Log service",
+      "HTML5 Application Repository",
+      "Job Scheduling service",
+      "Connectivity service"
+    ],
+    "correctIndex": 3,
+    "explanation": "Destination lookup provides connection configuration. The Connectivity service supplies access to the on-premise proxy."
+  },
+  {
+    "id": "btp-50",
+    "domainSlug": "btp-architecture",
+    "topic": "Principal Propagation",
+    "difficulty": "advanced",
+    "question": "The backend receives a propagated certificate but cannot associate its subject with a local business user. Which configuration is directly relevant?",
+    "options": [
+      "Backend certificate-to-user mapping",
+      "Application instance count",
+      "Cloud Foundry route path",
+      "Destination timeout in milliseconds"
+    ],
+    "correctIndex": 0,
+    "explanation": "After trust is established the backend must map the propagated identity to an account it recognizes."
+  },
+  {
+    "id": "btp-51",
+    "domainSlug": "btp-architecture",
+    "topic": "Authorization",
+    "difficulty": "advanced",
+    "question": "A trusted identity provider sends the Employees group, but users receive no application roles. Which mapping connects group membership to roles in that subaccount?",
+    "options": [
+      "Directory to Cloud Foundry route",
+      "Destination to service plan",
+      "Space to billing account",
+      "Identity provider group to role collection"
+    ],
+    "correctIndex": 3,
+    "explanation": "A role collection mapping associates identity provider group membership with the BTP roles granted to users."
+  },
+  {
+    "id": "btp-52",
+    "domainSlug": "btp-architecture",
+    "topic": "Authorization",
+    "difficulty": "advanced",
+    "question": "An employee successfully signs in but a protected endpoint requires Orders.Write. What should the backend verify for this operation?",
+    "options": [
+      "The validated token carries the required scope",
+      "The token has a nonempty display name",
+      "The app has an assigned route",
+      "The user belongs to the global account's billing team"
+    ],
+    "correctIndex": 0,
+    "explanation": "Login identifies a user. The backend must also enforce the authorization required by the operation."
+  },
+  {
+    "id": "btp-53",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Lifecycle",
+    "difficulty": "advanced",
+    "question": "A service plan is entitled, yet an app has no connection credentials. The instance exists and supports binding. Which relationship is still needed for automatic credential injection?",
+    "options": [
+      "Another entitlement for the same plan",
+      "A directory containing the app name",
+      "A binding between the app and instance",
+      "A route from the instance to the cockpit"
+    ],
+    "correctIndex": 2,
+    "explanation": "An entitlement permits use and an instance provisions the resource. A binding supplies the consuming application with connection information."
+  },
+  {
+    "id": "btp-54",
+    "domainSlug": "btp-architecture",
+    "topic": "Destinations",
+    "difficulty": "advanced",
+    "question": "Development and production expose the same API at different URLs. Which arrangement lets a single app build use the right backend in each subaccount?",
+    "options": [
+      "Embed both credentials in the client bundle",
+      "Use one logical destination name with environment-specific values",
+      "Reuse a single production URL for testing",
+      "Change the application source at every promotion"
+    ],
+    "correctIndex": 1,
+    "explanation": "A stable destination name decouples application code from the URL and authentication settings maintained in each environment."
+  },
+  {
+    "id": "btp-55",
+    "domainSlug": "btp-architecture",
+    "topic": "Application Routing",
+    "difficulty": "advanced",
+    "question": "A browser calls a remote API directly and encounters cross-origin restrictions. The app already has an application router and authorized destination. Which pattern keeps browser traffic same-origin?",
+    "options": [
+      "Place the destination password in browser code",
+      "Call a relative router path forwarded to the destination",
+      "Increase the API app's memory quota",
+      "Resolve the remote host in a client-side configuration file"
+    ],
+    "correctIndex": 1,
+    "explanation": "A relative path goes to the application's own origin. The server-side router performs the remote request under its configured policy."
+  },
+  {
+    "id": "btp-56",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Health",
+    "difficulty": "advanced",
+    "question": "A web app listens on hardcoded port 8081 and fails its port health check on BTP Cloud Foundry. Which value should the process honor?",
+    "options": [
+      "The runtime PORT environment variable",
+      "The service broker's database port",
+      "The Cloud Foundry API HTTPS port",
+      "The route's external port only"
+    ],
+    "correctIndex": 0,
+    "explanation": "Cloud Foundry assigns the app a listening port and provides it through PORT. Traffic and port checks must reach that listener."
+  },
+  {
+    "id": "btp-57",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Routing",
+    "difficulty": "advanced",
+    "question": "A background queue worker processes messages but exposes no HTTP listener. Which Cloud Foundry configuration matches this design?",
+    "options": [
+      "A public route and an HTTP check on /",
+      "No route and a required port check",
+      "A wildcard route and a check on /login",
+      "No route and a process health check"
+    ],
+    "correctIndex": 3,
+    "explanation": "A process health check monitors whether the worker process remains running without requiring it to serve network requests."
+  },
+  {
+    "id": "btp-58",
+    "domainSlug": "btp-architecture",
+    "topic": "Multitenancy",
+    "difficulty": "advanced",
+    "question": "A SaaS provider needs notification when consumer subaccounts subscribe or unsubscribe to its registered BTP application. Which mechanism is designed for this lifecycle?",
+    "options": [
+      "SaaS Provisioning service subscription callbacks",
+      "Cloud Connector resource mappings",
+      "Cloud Foundry buildpack detection",
+      "Identity provider password rotation"
+    ],
+    "correctIndex": 0,
+    "explanation": "The SaaS Provisioning service invokes registered callbacks so the provider can provision or remove tenant-specific resources."
+  },
+  {
+    "id": "btp-59",
+    "domainSlug": "btp-architecture",
+    "topic": "Separation of Duties",
+    "difficulty": "advanced",
+    "question": "A finance reviewer must inspect deployment events and application information in one space without changing apps. Which standard Cloud Foundry space role fits?",
+    "options": [
+      "Space Auditor",
+      "Space Developer",
+      "Org Manager",
+      "Org Billing Manager"
+    ],
+    "correctIndex": 0,
+    "explanation": "Space Auditor provides read access to the space without the application modification rights of a developer."
+  },
+  {
+    "id": "btp-60",
+    "domainSlug": "btp-architecture",
+    "topic": "Architecture",
+    "difficulty": "advanced",
+    "question": "An ERP upgrade must leave a custom extension independently deployable. Which design best supports a side-by-side BTP extension?",
+    "options": [
+      "Patch ERP standard code for every feature",
+      "Write directly into private ERP tables",
+      "Package custom changes inside each ERP support update",
+      "Run the extension on BTP and consume released ERP APIs"
+    ],
+    "correctIndex": 3,
+    "explanation": "A separate deployment lifecycle and released interfaces reduce the extension's dependence on ERP implementation details."
+  },
+  {
+    "id": "btp-61",
+    "domainSlug": "btp-architecture",
+    "topic": "Multitenancy",
+    "difficulty": "professionals",
+    "question": "Two subscribers both have an invoice numbered 42. A shared application cache keyed by invoice number leaks results across subscribers. Which key addresses the isolation defect?",
+    "options": [
+      "Validated tenant ID plus invoice ID",
+      "Invoice ID plus provider region",
+      "Invoice ID plus shared application route",
+      "Invoice ID plus the current date"
+    ],
+    "correctIndex": 0,
+    "explanation": "Including the trusted tenant identity prevents collisions between subscribers using the same local identifiers. Authorization must still be enforced for each request."
+  },
+  {
+    "id": "btp-62",
+    "domainSlug": "btp-architecture",
+    "topic": "Multitenancy",
+    "difficulty": "professionals",
+    "question": "A SaaS app receives an authenticated request for tenant A with an arbitrary tenant B identifier in the JSON body. Which source should determine the tenant data partition?",
+    "options": [
+      "The verified tenant context from authentication",
+      "The tenant field in the request body",
+      "The last tenant served by the worker",
+      "The tenant display name in an optional query parameter"
+    ],
+    "correctIndex": 0,
+    "explanation": "Data access must be scoped to a trusted tenant context. Caller-supplied values cannot independently establish permission to switch tenants."
+  },
+  {
+    "id": "btp-63",
+    "domainSlug": "btp-architecture",
+    "topic": "Multitenancy",
+    "difficulty": "professionals",
+    "question": "A subscription callback times out after creating a tenant schema. On retry, how should provisioning avoid creating conflicting resources?",
+    "options": [
+      "Create a new schema name on every callback",
+      "Drop the existing schema whenever a retry occurs",
+      "Reconcile the existing resources by stable tenant ID",
+      "Skip all callbacks for previously seen email addresses"
+    ],
+    "correctIndex": 2,
+    "explanation": "An idempotent callback recognizes prior work and completes missing steps using the same tenant identifier."
+  },
+  {
+    "id": "btp-64",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Scaling",
+    "difficulty": "professionals",
+    "question": "Four app instances each open a pool of 12 database connections. The database permits 60 total and 12 are reserved for other workloads. How many more identical instances can run at full pool size?",
+    "options": [
+      "1",
+      "4",
+      "0",
+      "5"
+    ],
+    "correctIndex": 2,
+    "explanation": "The app can use 48 connections after the reservation. Four pools of 12 already consume that budget."
+  },
+  {
+    "id": "btp-65",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Scaling",
+    "difficulty": "professionals",
+    "question": "A service grows from two to six app instances. Users intermittently lose shopping carts held only in process memory. Which change keeps carts available across restarts and instances?",
+    "options": [
+      "Enable sticky sessions as the sole persistence mechanism",
+      "Persist carts in a shared store keyed by user and tenant",
+      "Increase each instance's local heap allocation",
+      "Store each cart in the instance's temporary directory"
+    ],
+    "correctIndex": 1,
+    "explanation": "A shared persistent store survives instance replacement and lets different instances serve the same authorized cart."
+  },
+  {
+    "id": "btp-66",
+    "domainSlug": "btp-architecture",
+    "topic": "Blue-Green Deployment",
+    "difficulty": "professionals",
+    "question": "Blue and green app versions will both use the same database during cutover. How should a required column rename be rolled out to allow rollback?",
+    "options": [
+      "Add the new column, support both versions, migrate and remove the old column later",
+      "Drop the old column before starting green",
+      "Rename the column immediately while blue still requires it",
+      "Recreate the schema each time the route changes"
+    ],
+    "correctIndex": 0,
+    "explanation": "An additive migration preserves compatibility while versions overlap. Remove old structures only after the rollback window closes."
+  },
+  {
+    "id": "btp-67",
+    "domainSlug": "btp-architecture",
+    "topic": "Blue-Green Deployment",
+    "difficulty": "professionals",
+    "question": "A team wants to test green before it receives requests on the live Cloud Foundry route. Which route sequence supports this?",
+    "options": [
+      "Test on a temporary route, map live to green, then remove live from blue",
+      "Remove the live route from blue before starting green",
+      "Map both versions to live before running any tests",
+      "Delete the live route and test green using the same deleted route"
+    ],
+    "correctIndex": 0,
+    "explanation": "A temporary route isolates the initial test. Mapping green before unmapping blue preserves live route coverage during the transition."
+  },
+  {
+    "id": "btp-68",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Quota",
+    "difficulty": "professionals",
+    "question": "Production uses 6 GB of a 10 GB organization limit. A parallel green deployment needs another 6 GB while blue remains live. What minimum extra quota allows the overlap?",
+    "options": [
+      "4 GB",
+      "6 GB",
+      "12 GB",
+      "2 GB"
+    ],
+    "correctIndex": 3,
+    "explanation": "The two versions need 12 GB together. The organization has 10 GB, leaving a 2 GB shortfall."
+  },
+  {
+    "id": "btp-69",
+    "domainSlug": "btp-architecture",
+    "topic": "Cloud Foundry Resilience",
+    "difficulty": "professionals",
+    "question": "A shared database briefly slows down. Every app instance fails a liveness endpoint that runs a costly database query and restarts simultaneously. What change reduces the restart cascade?",
+    "options": [
+      "Use a lightweight liveness check and monitor database readiness separately",
+      "Run a full database report on every health probe",
+      "Reduce the health check timeout during incidents",
+      "Open more database connections on every failed probe"
+    ],
+    "correctIndex": 0,
+    "explanation": "Restarting healthy processes cannot restore a shared database. Separate process health from dependency availability and traffic readiness."
+  },
+  {
+    "id": "btp-70",
+    "domainSlug": "btp-architecture",
+    "topic": "Eventing",
+    "difficulty": "professionals",
+    "question": "A BTP extension receives a duplicate OrderCreated event after acknowledging the first delivery too late. What best protects a database update from reapplication?",
+    "options": [
+      "Generate a new event ID on each delivery attempt",
+      "Record the event ID and the update in the same transaction",
+      "Acknowledge every event before processing it",
+      "Keep only the last event timestamp in process memory"
+    ],
+    "correctIndex": 1,
+    "explanation": "An atomic record of completed work lets the consumer recognize replayed events even after a restart. A unique constraint can arbitrate concurrent deliveries."
+  },
+  {
+    "id": "btp-71",
+    "domainSlug": "btp-architecture",
+    "topic": "Eventing",
+    "difficulty": "professionals",
+    "question": "A service commits an order to its database and then crashes before publishing the event. Which design closes the gap without requiring one transaction across the database and broker?",
+    "options": [
+      "Publish the event before validating the order",
+      "Commit the order and an outbox record together for later publishing",
+      "Keep pending events in a local in-memory queue until the broker responds",
+      "Wait for the next unrelated order to trigger a retry"
+    ],
+    "correctIndex": 1,
+    "explanation": "A transactional outbox durably records the intent to publish alongside the business change. Consumers should still tolerate duplicate deliveries."
+  },
+  {
+    "id": "btp-72",
+    "domainSlug": "btp-architecture",
+    "topic": "Eventing",
+    "difficulty": "professionals",
+    "question": "Inventory and billing must each receive every order event. Each service also runs several competing workers. Which queue design matches this?",
+    "options": [
+      "One shared queue consumed by all workers of both services",
+      "One unsubscribed queue per service with no event routing",
+      "One queue per worker so every worker processes every event",
+      "One subscribed queue per service with workers sharing their service's queue"
+    ],
+    "correctIndex": 3,
+    "explanation": "Separate subscribed queues give each service a copy. Workers on the same service queue divide the work within that service."
+  },
+  {
+    "id": "btp-73",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "professionals",
+    "question": "An internal ERP host moves to a new machine. The Cloud Connector virtual host, protocol and exposed paths can stay the same. Where should the infrastructure change be absorbed?",
+    "options": [
+      "Update the internal target of the Cloud Connector mapping",
+      "Rename every application's logical destination",
+      "Change every consumer to use the new private hostname",
+      "Create a new identity provider for the ERP host"
+    ],
+    "correctIndex": 0,
+    "explanation": "The virtual address decouples cloud consumers from internal routing. Keeping that address stable limits the change to the mapping and associated connectivity checks."
+  },
+  {
+    "id": "btp-74",
+    "domainSlug": "btp-architecture",
+    "topic": "Connectivity",
+    "difficulty": "professionals",
+    "question": "A Cloud Connector mapping works for one backend path, while a second path reaches ERP and returns an ERP-generated 403 for the propagated user. What should be checked first?",
+    "options": [
+      "Whether the Cloud Connector tunnel has ever connected",
+      "Whether the global account has a new directory",
+      "The backend user's authorization for the second resource",
+      "The memory limit of the application router"
+    ],
+    "correctIndex": 2,
+    "explanation": "An ERP-generated refusal confirms the request reached the backend. Check the resolved user and the permissions enforced for that resource."
+  },
+  {
+    "id": "btp-75",
+    "domainSlug": "btp-architecture",
+    "topic": "Service Credentials",
+    "difficulty": "professionals",
+    "question": "A partner tool uses a service key that must be retired. The broker supports independent keys. Which sequence minimizes disruption?",
+    "options": [
+      "Delete the service instance and recreate its data",
+      "Delete all current keys before testing a new one",
+      "Create a replacement, migrate and verify the tool, then remove the old key",
+      "Rename the old key and leave the credentials unchanged"
+    ],
+    "correctIndex": 2,
+    "explanation": "Separate keys let the consumer move to new credentials before the previous access is retired. Confirm the broker's revocation behavior."
+  },
+  {
+    "id": "btp-76",
+    "domainSlug": "btp-architecture",
+    "topic": "Identity Federation",
+    "difficulty": "professionals",
+    "question": "Two trusted identity providers issue the same email address for different people. A local authorization table uses email alone. Which key better distinguishes their federated identities under OpenID Connect?",
+    "options": [
+      "Email address in lowercase",
+      "Validated issuer and subject together",
+      "User display name and locale",
+      "The application's shared OAuth client ID"
+    ],
+    "correctIndex": 1,
+    "explanation": "The subject identifier is scoped to the issuer. Combining the two avoids conflating accounts from independent providers."
+  },
+  {
+    "id": "btp-77",
+    "domainSlug": "btp-architecture",
+    "topic": "Authorization",
+    "difficulty": "professionals",
+    "question": "A role collection assignment changed, but an application still receives an older self-contained token with the previous scopes. What best tests whether the new grant is effective?",
+    "options": [
+      "Restart the database while reusing the old token",
+      "Increase the lifetime of the existing token",
+      "Rebuild the UI with the new role name",
+      "Obtain a freshly issued token and inspect its authorized scopes"
+    ],
+    "correctIndex": 3,
+    "explanation": "A signed token captures claims at issuance. A fresh authorization context can reflect updated role assignments after propagation."
+  },
+  {
+    "id": "btp-78",
+    "domainSlug": "btp-architecture",
+    "topic": "Resilience",
+    "difficulty": "professionals",
+    "question": "A regional outage must allow recovery with at most 15 minutes of lost data and service restored within two hours. Which pair captures the targets?",
+    "options": [
+      "RTO 15 minutes and RPO 2 hours",
+      "RPO 2 hours and RTO 2 hours",
+      "RPO 15 minutes and RTO 2 hours",
+      "RPO 15 minutes and RTO 15 hours"
+    ],
+    "correctIndex": 2,
+    "explanation": "Recovery point objective measures tolerable data loss in time. Recovery time objective measures the time allowed to restore service."
+  },
+  {
+    "id": "btp-79",
+    "domainSlug": "btp-architecture",
+    "topic": "Regional Planning",
+    "difficulty": "professionals",
+    "question": "A standby BTP region supports the runtime but lacks a required managed service plan. What should the team do before accepting the disaster recovery design?",
+    "options": [
+      "Assume entitlements automatically enable the missing regional offering",
+      "Validate a supported substitute or choose a region with the required plan",
+      "Replicate only application binaries and defer dependency testing",
+      "Create identical space names to activate the missing service"
+    ],
+    "correctIndex": 1,
+    "explanation": "A working recovery environment requires provisionable dependencies as well as runtime capacity. Rehearse recovery with the selected services."
+  },
+  {
+    "id": "btp-80",
+    "domainSlug": "btp-architecture",
+    "topic": "Account Governance",
+    "difficulty": "professionals",
+    "question": "Different business units need separate administrators, identity trust settings and destination configurations. Which layout provides these boundaries within one commercial global account?",
+    "options": [
+      "Separate subaccounts, optionally grouped by directory",
+      "Separate Cloud Foundry spaces in the same subaccount only",
+      "Separate app routes using one shared subaccount configuration",
+      "Separate labels on apps in a shared space"
+    ],
+    "correctIndex": 0,
+    "explanation": "Subaccounts provide independent administration and configuration boundaries. Spaces alone still share subaccount-level trust and destinations."
+  }
+]
+

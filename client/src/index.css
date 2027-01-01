@@ -214,6 +214,18 @@ body {
   min-height: 100vh;
 }
 
+/* ── Prevent Accidental Text Selection on Interactive Controls ── */
+button,
+button *,
+[role="button"],
+nav a,
+nav a *,
+header a,
+header a * {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
 /* ── Focus Styles ──────────────────────────────────────── */
 :focus-visible {
   outline: 2px solid var(--color-primary-500);

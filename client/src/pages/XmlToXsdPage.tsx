@@ -47,7 +47,12 @@ export const XML_TO_XSD_FAQS = [
   {
     question: 'How do I convert XML to an XSD schema online for free?',
     answer:
-      'Paste your XML document into the left XML Input editor or upload an .xml file up to 5 MB, then click "Generate XSD". ToolSAP instantly infers element hierarchies, attributes, namespaces, and data types to produce a valid W3C XSD 1.0 schema ready to copy or download.',
+      'Paste your XML document into the left XML Input editor or upload an .xml file up to 5 MB, then click "Generate XSD". This free online XML to XSD converter instantly infers element hierarchies, attributes, namespaces, and data types to transform your XML into a valid W3C XSD 1.0 schema ready to copy or download without registration.',
+  },
+  {
+    question: 'Can I transform XML with namespaces, attributes, or SAP IDocs without uploading files?',
+    answer:
+      'Yes. ToolSAP is a 100% browser-based XML to XSD converter and schema generator. Your XML payloads — including SAP IDocs, SOAP envelopes, cXML, UBL, and multi-namespace documents — stay completely local in your browser and are never uploaded to any server.',
   },
   {
     question: 'Does this XML to XSD generator preserve leading zeros like 00123 or PO numbers?',
@@ -1201,10 +1206,10 @@ export function XmlToXsdPage() {
             Comparison
           </Badge>
           <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-            Why Developers Choose ToolSAP XML to XSD Generator
+            Why Developers Choose ToolSAP XML to XSD Converter &amp; Generator
           </h2>
           <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-            Purpose-built for enterprise accuracy and data privacy compared to generic online schema generators.
+            Built as a fast online XML schema generator and transformer for enterprise accuracy and data privacy compared to generic converters.
           </p>
         </div>
 
@@ -1258,10 +1263,10 @@ export function XmlToXsdPage() {
             Frequently Asked Questions
           </Badge>
           <h2 className="text-xl sm:text-2xl font-bold text-neutral-900 tracking-tight">
-            XML to XSD Generator FAQs
+            XML to XSD Converter &amp; Generator FAQs
           </h2>
           <p className="mt-2 text-sm text-neutral-600 leading-relaxed">
-            Common questions about generating XSD schemas from XML samples, SAP CPI compatibility, and browser privacy.
+            Common questions about converting and transforming XML into XSD schemas online, SAP CPI / Integration Suite compatibility, and browser privacy.
           </p>
         </div>
 
@@ -1334,28 +1339,40 @@ export function XmlToXsdPage() {
   return (
     <>
       <SEOHead
-        title="Free XML to XSD Generator for SAP CPI & Schemas Online | ToolSAP"
-        description="Convert XML samples into valid W3C XSD 1.0 schemas online for free. Built for SAP Cloud Integration (CPI) message mappings, IDocs, and SOAP — 100% in-browser privacy."
+        title="Free XML to XSD Converter & Generator Online for SAP | ToolSAP"
+        description="Free online XML to XSD converter & schema generator. Transform XML payloads into W3C XSD 1.0 for developers, SAP CPI, Integration Suite & IDocs in your browser."
         canonical="/tools/xml-to-xsd"
         keywords={[
           'xml to xsd',
-          'xml to xsd generator',
+          'xml to xsd converter',
           'xml to xsd converter online',
+          'free xml to xsd converter',
+          'online xml to xsd',
+          'free xml to xsd',
+          'xml to xsd generator',
+          'convert xml to xsd online',
           'generate xsd from xml',
+          'create xsd from xml',
+          'transform xml to xsd',
           'xml schema generator',
+          'xsd schema generator online',
+          'xml to xsd without uploading files',
+          'xml to xsd for sap',
+          'sap xml to xsd converter',
           'sap cpi xsd generator',
-          'sap integration suite xsd',
-          'sap message mapping schema',
-          'xsd generator online',
-          'free xml to xsd online',
-          'xml to xsd tool sap',
+          'xml to xsd for sap cpi',
+          'xml to xsd for sap integration suite',
+          'sap btp xml to xsd',
+          'sap message mapping xsd generator',
+          'sap idoc xml to xsd',
+          'soap xml to xsd converter',
           'toolsap',
         ]}
       />
 
       <ToolWorkspaceLayout
-        toolName="XML → XSD Generator"
-        toolDescription="Convert XML samples into production-ready W3C XML Schema (XSD 1.0) definitions for SAP Cloud Integration (CPI) Message Mappings, IDocs, and SOAP interfaces — 100% in-browser."
+        toolName="XML to XSD Converter"
+        toolDescription="Free online XML to XSD converter & W3C XSD 1.0 schema generator. Transform XML samples into strict XSD schemas for developers, SAP Cloud Integration (CPI) Message Mappings, BTP, IDocs, and SOAP — 100% in-browser."
         badgeLabel="100% In-Browser · Privacy-First"
         leftPane={leftPane}
         rightPane={rightPane}

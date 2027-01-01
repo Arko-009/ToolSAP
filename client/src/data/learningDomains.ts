@@ -322,27 +322,28 @@ const logisticsCategories: LearningCategory[] = [
 ];
 
 /**
- * 6 Major Learning Hub Sections (Domains / Tracks)
- * Customize titles, slugs, descriptions, or categories as needed.
+ * Core SAP Curriculum Topic Tracks
+ * Roadmaps, MCQs, and Interview Prep live in the 4-Pillar Launchpad (`learningPillars.ts`)
+ * so this grid stays strictly focused on SAP technical & functional curriculum tracks.
  */
+export const integrationDevelopmentDomain: LearningDomain = {
+  id: 'integration-development',
+  title: 'SAP Integration Suite & CPI',
+  slug: 'integration-development',
+  subtitle: 'Cloud Integration (CPI), Groovy, XSLT & APIs',
+  description: 'Master SAP Integration Suite — from BTP connectivity and iFlow routing through XPath, XSLT, Groovy scripting, adapters, and API management.',
+  icon: 'Workflow',
+  categories: integrationCategories,
+  status: 'coming-soon',
+  badge: 'Coming Soon',
+  level: 'All Levels',
+  highlights: ['iFlows & CPI', 'Groovy & XPath', 'Enterprise Adapters'],
+  accentColor: 'emerald',
+  order: 1,
+};
+
 export const learningDomains: LearningDomain[] = [
-  {
-    id: 'roadmaps',
-    title: 'SAP Roadmaps',
-    slug: 'roadmaps',
-    subtitle: 'Step-by-step career journeys across the SAP ecosystem.',
-    description: 'Explore structured visual roadmaps designed to guide your SAP career journey — from foundational concepts to advanced technologies and real-world project readiness.',
-    icon: 'Route',
-    categories: [],
-    status: 'available',
-    badge: 'Roadmaps',
-    level: 'All Career Levels',
-    highlights: ['SAP Functional', 'SAP Technical', 'SAP Development', 'Career Roadmaps'],
-    accentColor: 'emerald',
-    customFooterCount: 'Multiple Career Paths',
-    customCta: 'Explore Roadmaps →',
-    order: 1,
-  },
+  integrationDevelopmentDomain,
   {
     id: 'btp-architecture',
     title: 'SAP BTP & Cloud Architecture',
@@ -354,7 +355,7 @@ export const learningDomains: LearningDomain[] = [
     status: 'coming-soon',
     badge: 'Coming Soon',
     level: 'Intermediate',
-    highlights: ['Subaccounts & Quota', 'Cloud Foundry & Kyma', 'Cloud Connector', 'Event Mesh'],
+    highlights: ['Subaccounts & Quota', 'Cloud Connector', 'Event Mesh'],
     accentColor: 'sky',
     order: 2,
   },
@@ -369,7 +370,7 @@ export const learningDomains: LearningDomain[] = [
     status: 'coming-soon',
     badge: 'Coming Soon',
     level: 'Intermediate to Advanced',
-    highlights: ['Modern ABAP 7.5+', 'CDS Views', 'ABAP RAP Model', 'OData Publishing'],
+    highlights: ['Modern ABAP 7.5+', 'CDS Views', 'ABAP RAP Model'],
     accentColor: 'indigo',
     order: 3,
   },
@@ -384,7 +385,7 @@ export const learningDomains: LearningDomain[] = [
     status: 'coming-soon',
     badge: 'Coming Soon',
     level: 'Beginner to Intermediate',
-    highlights: ['UI5 Architecture', 'Fiori Elements', 'OData V4 Binding', 'BTP Workzone'],
+    highlights: ['UI5 Architecture', 'Fiori Elements', 'OData V4 Binding'],
     accentColor: 'purple',
     order: 4,
   },
@@ -399,7 +400,7 @@ export const learningDomains: LearningDomain[] = [
     status: 'coming-soon',
     badge: 'Coming Soon',
     level: 'Advanced',
-    highlights: ['ESR to CPI Mapping', 'Adapter Conversion', 'Java UDF to Groovy', 'Regression Testing'],
+    highlights: ['ESR to CPI Mapping', 'Adapter Conversion', 'UDF to Groovy'],
     accentColor: 'amber',
     order: 5,
   },
@@ -414,27 +415,11 @@ export const learningDomains: LearningDomain[] = [
     status: 'coming-soon',
     badge: 'Coming Soon',
     level: 'Beginner to Intermediate',
-    highlights: ['Procure-to-Pay (P2P)', 'Goods Movement MIGO', 'Invoice Check MIRO', 'B2B EDI IDocs'],
+    highlights: ['Procure-to-Pay (P2P)', 'Goods Movement MIGO', 'B2B EDI IDocs'],
     accentColor: 'teal',
     order: 6,
   },
 ];
-
-export const integrationDevelopmentDomain: LearningDomain = {
-  id: 'integration-development',
-  title: 'Integration Development',
-  slug: 'integration-development',
-  subtitle: 'SAP Integration Suite, Cloud Integration (CPI) & APIs',
-  description: 'Master SAP Integration Suite — from BTP fundamentals through advanced integration patterns, Groovy scripts, adapters, and API management.',
-  icon: 'Workflow',
-  categories: integrationCategories,
-  status: 'coming-soon',
-  badge: 'Coming Soon',
-  level: 'All Levels',
-  highlights: ['iFlows & CPI', 'Groovy Scripting', 'Enterprise Adapters', 'API Management'],
-  accentColor: 'emerald',
-  order: 99,
-};
 
 export function getAllLearningDomains(): LearningDomain[] {
   return learningDomains;

@@ -68,6 +68,22 @@ export const STATIC_PAGE_SEO: Record<string, RouteSeoData> = {
     keywords: ['SAP roadmaps', 'SAP career journey', 'SAP developer roadmap', 'SAP consultant roadmap'],
     structuredDataType: 'Article',
   },
+  '/learning/mcq-tests': {
+    path: '/learning/mcq-tests',
+    title: 'SAP BTP & CPI MCQ Practice Tests — Certification Prep | ToolSAP',
+    description: 'Practice SAP Integration Suite (CPI) and SAP BTP certification-style multiple-choice questions with instant explanations.',
+    canonical: '/learning/mcq-tests',
+    keywords: ['SAP BTP MCQ', 'SAP CPI practice test', 'SAP certification quiz'],
+    structuredDataType: 'Article',
+  },
+  '/learning/interviews': {
+    path: '/learning/interviews',
+    title: 'SAP Interview Prep — CPI, BTP & Integration Scenario Q&A | ToolSAP',
+    description: 'Master real-world SAP Integration Suite (CPI), BTP, Groovy, and Cloud Connector interview scenarios.',
+    canonical: '/learning/interviews',
+    keywords: ['SAP CPI interview questions', 'SAP BTP interview prep', 'SAP integration scenarios'],
+    structuredDataType: 'Article',
+  },
   '/about': {
     path: '/about',
     title: 'About ToolSAP — Developer Platform for SAP Professionals | ToolSAP',

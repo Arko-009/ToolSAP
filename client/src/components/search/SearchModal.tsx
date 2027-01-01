@@ -20,9 +20,10 @@ interface SearchResult {
 interface SearchModalProps {
   isOpen: boolean;
   onClose: () => void;
+  mode?: 'all' | 'learning' | 'tools';
 }
 
-export function SearchModal({ isOpen, onClose }: SearchModalProps) {
+export function SearchModal({ isOpen, onClose, mode = 'all' }: SearchModalProps) {
   const [query, setQuery] = useState('');
   const [selectedIndex, setSelectedIndex] = useState(0);
   const resultsContainerRef = useRef<HTMLDivElement>(null);
@@ -63,100 +64,106 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
   const allItems: SearchResult[] = useMemo(() => {
     const items: SearchResult[] = [];
 
-    // Tools
-    tools.forEach((t) => {
-      items.push({
-        id: `tool-${t.id}`,
-        title: t.name,
-        description: t.description || t.shortDescription,
-        type: 'tool',
-        url: t.status === 'available' ? `/tools/${t.slug}` : `/tools`,
-        badge: t.status === 'coming-soon' ? 'Coming Soon' : 'Available',
-        icon: Wrench,
+    // Tools (only outside dedicated Learning mode)
+    if (mode !== 'learning') {
+      tools.forEach((t) => {
+        items.push({
+          id: `tool-${t.id}`,
+          title: t.name,
+          description: t.description || t.shortDescription,
+          type: 'tool',
+          url: t.status === 'available' ? `/tools/${t.slug}` : `/tools`,
+          badge: t.status === 'coming-soon' ? 'Coming Soon' : 'Available',
+          icon: Wrench,
+        });
       });
-    });
+    }
 
-    // Major Learning Tracks
-    learningDomains.forEach((domain) => {
-      items.push({
-        id: `track-${domain.id}`,
-        title: domain.title,
-        description: domain.description,
-        type: 'learning',
-        url: `/learning/${domain.slug}`,
-        badge: 'Curriculum Track',
-        icon: Layers,
+    // Major Learning Tracks (excluded in dedicated Tools mode)
+    if (mode !== 'tools') {
+      learningDomains.forEach((domain) => {
+        items.push({
+          id: `track-${domain.id}`,
+          title: domain.title,
+          description: domain.description,
+          type: 'learning',
+          url: `/learning/${domain.slug}`,
+          badge: 'Curriculum Track',
+          icon: Layers,
+        });
       });
-    });
 
-    // Learning Categories
-    integrationCategories.forEach((cat) => {
-      items.push({
-        id: `learn-${cat.id}`,
-        title: cat.title,
-        description: cat.description,
-        type: 'learning',
-        url: `/learning/integration-development`,
-        badge: 'Integration Module',
-        icon: BookOpen,
+      // Learning Categories
+      integrationCategories.forEach((cat) => {
+        items.push({
+          id: `learn-${cat.id}`,
+          title: cat.title,
+          description: cat.description,
+          type: 'learning',
+          url: `/learning/integration-development`,
+          badge: 'Integration Module',
+          icon: BookOpen,
+        });
       });
-    });
 
-    // SAP Career Roadmaps
-    sapRoadmaps.forEach((roadmap) => {
-      items.push({
-        id: `roadmap-${roadmap.id}`,
-        title: roadmap.title,
-        description: roadmap.description,
-        type: 'learning',
-        url: `/learning/roadmaps/${roadmap.slug}`,
-        badge: `${roadmap.category} Roadmap`,
-        icon: Route,
+      // SAP Career Roadmaps
+      sapRoadmaps.forEach((roadmap) => {
+        items.push({
+          id: `roadmap-${roadmap.id}`,
+          title: roadmap.title,
+          description: roadmap.description,
+          type: 'learning',
+          url: `/learning/roadmaps/${roadmap.slug}`,
+          badge: `${roadmap.category} Roadmap`,
+          icon: Route,
+        });
       });
-    });
+    }
 
     // Main Navigation Pages
-    items.push(
-      {
-        id: 'nav-home',
-        title: 'Home Page',
-        description: 'Explore the ToolSAP integration developer platform.',
-        type: 'nav',
-        url: '/',
-        badge: 'Page',
-        icon: Layers,
-      },
-      {
-        id: 'nav-tools',
-        title: 'Developer Tools Hub',
-        description: 'All free browser-based SAP integration utilities.',
-        type: 'nav',
-        url: '/tools',
-        badge: 'Page',
-        icon: Wrench,
-      },
-      {
-        id: 'nav-learning',
-        title: 'Learning Hub',
-        description: 'Structured, practical SAP learning courses & paths.',
-        type: 'nav',
-        url: '/learning',
-        badge: 'Page',
-        icon: BookOpen,
-      },
-      {
-        id: 'nav-about',
-        title: 'About ToolSAP',
-        description: 'Our mission to help SAP integration developers build faster.',
-        type: 'nav',
-        url: '/about',
-        badge: 'Page',
-        icon: Layers,
-      }
-    );
+    if (mode === 'all') {
+      items.push(
+        {
+          id: 'nav-home',
+          title: 'Home Page',
+          description: 'Explore the ToolSAP integration developer platform.',
+          type: 'nav',
+          url: '/',
+          badge: 'Page',
+          icon: Layers,
+        },
+        {
+          id: 'nav-tools',
+          title: 'Developer Tools Hub',
+          description: 'All free browser-based SAP integration utilities.',
+          type: 'nav',
+          url: '/tools',
+          badge: 'Page',
+          icon: Wrench,
+        },
+        {
+          id: 'nav-learning',
+          title: 'Learning Hub',
+          description: 'Structured, practical SAP learning courses & paths.',
+          type: 'nav',
+          url: '/learning',
+          badge: 'Page',
+          icon: BookOpen,
+        },
+        {
+          id: 'nav-about',
+          title: 'About ToolSAP',
+          description: 'Our mission to help SAP integration developers build faster.',
+          type: 'nav',
+          url: '/about',
+          badge: 'Page',
+          icon: Layers,
+        }
+      );
+    }
 
     return items;
-  }, []);
+  }, [mode]);
 
   // Filter items based on query
   const filteredResults = useMemo(() => {
@@ -218,7 +225,14 @@ export function SearchModal({ isOpen, onClose }: SearchModalProps) {
         <div className="p-4 sm:p-5 border-b border-neutral-100 bg-neutral-50/50">
           <AnimatedSearchBar
             size="lg"
-            placeholder="Search tools, learning topics, or guides..."
+            accentTheme={mode === 'learning' ? 'emerald' : mode === 'tools' ? 'sky' : 'primary'}
+            placeholder={
+              mode === 'learning'
+                ? 'Search courses, tracks, BTP, CPI, roadmaps...'
+                : mode === 'tools'
+                  ? 'Search XML, XPath, XSD, XSLT, Groovy tools...'
+                  : 'Search tools, learning topics, or guides...'
+            }
             autoFocus
             showShortcut={false}
             value={query}

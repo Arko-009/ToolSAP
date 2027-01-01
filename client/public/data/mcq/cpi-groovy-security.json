@@ -1,0 +1,1256 @@
+[
+  {
+    "id": "cpi-gr-1",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "beginner",
+    "question": "In an SAP CPI Groovy script (`def Message processData(Message message)`), how do you safely read the incoming payload as a UTF-8 String?",
+    "options": [
+      "message.getPayloadText()",
+      "message.getBody(java.lang.String) as String",
+      "message.readXml()",
+      "message.getProperties().get(\"body\")"
+    ],
+    "correctIndex": 1,
+    "explanation": "`message.getBody(java.lang.String)` asks Apache Camel type converters to return the message body as a String cleanly without manually reading raw InputStreams.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-2",
+    "domainSlug": "integration-development",
+    "topic": "Groovy XML",
+    "difficulty": "intermediate",
+    "question": "Why is `XmlSlurper` generally preferred over `XmlParser` in SAP CPI Groovy scripts for read-heavy payload inspection?",
+    "options": [
+      "XmlSlurper is lazy-evaluated and uses less memory on large XML payloads",
+      "XmlParser cannot read attributes",
+      "XmlSlurper automatically calls OData APIs",
+      "XmlParser is deprecated in Java 8"
+    ],
+    "correctIndex": 0,
+    "explanation": "XmlSlurper evaluates GPath expressions lazily with a smaller memory footprint when reading fields, whereas XmlParser builds full in-memory Node objects upfront.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-3",
+    "domainSlug": "integration-development",
+    "topic": "Security Materials",
+    "difficulty": "intermediate",
+    "question": "Where should an API key or client secret be stored in SAP CPI so a Groovy script can retrieve it at runtime without hardcoding credentials in the script?",
+    "options": [
+      "Inside the iFlow Description field",
+      "Security Material → Secure Parameter (accessed via SecureStoreServiceFactory)",
+      "Inside an Exchange Property default value",
+      "In a public Value Mapping"
+    ],
+    "correctIndex": 1,
+    "explanation": "Credentials and API keys belong in Security Material (User Credentials / Secure Parameter / OAuth2 Client Credentials) and are fetched via `ITAFApiFactory.getService(SecureStoreService.class, null)`."
+  },
+  {
+    "id": "cpi-gr-4",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "beginner",
+    "question": "In an SAP BTP / CPI OAuth2 JWT access token, which standard claim tells you the exact UNIX timestamp when the token expires?",
+    "options": [
+      "iss",
+      "sub",
+      "exp",
+      "jti"
+    ],
+    "correctIndex": 2,
+    "explanation": "`exp` (Expiration Time) is the UNIX epoch timestamp after which the JWT must be rejected; `iat` is Issued At and `iss` is Issuer."
+  },
+  {
+    "id": "cpi-gr-5",
+    "domainSlug": "integration-development",
+    "topic": "Logging",
+    "difficulty": "intermediate",
+    "question": "What is a major risk of using `messageLog.addAttachmentAsString()` inside high-volume production iFlows without a debug property guard?",
+    "options": [
+      "It deletes the target receiver URL",
+      "It increases MPL persistence storage and exposes sensitive payload data in Monitoring to anyone with log read access",
+      "It disables HTTPS",
+      "It converts JSON to CSV"
+    ],
+    "correctIndex": 1,
+    "explanation": "Always gate payload attachments with an Externalized Parameter (e.g. `EnablePayloadLogging = false` in PROD) to protect PII/ERP data and avoid exhausting tenant MPL storage."
+  },
+  {
+    "id": "cpi-gr-6",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "beginner",
+    "question": "A script has built a replacement XML string named result. Which call sets the outgoing payload?",
+    "options": [
+      "message.getBody(result)",
+      "message.setBody(result)",
+      "message.setHeader('result', result)",
+      "message.setProperty('body', result)"
+    ],
+    "correctIndex": 1,
+    "explanation": "setBody replaces the message payload. A property named body would be separate from the payload.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-7",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "beginner",
+    "question": "An earlier step stored a property named Plant. Which call reads that property?",
+    "options": [
+      "message.getHeaders().get('Plant')",
+      "message.getBody(String)",
+      "message.getProperty('Plant')",
+      "message.setProperty('Plant', null)"
+    ],
+    "correctIndex": 2,
+    "explanation": "getProperty retrieves the value by its exchange property name.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-8",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "beginner",
+    "question": "A receiver reads a header called X-Order-ID. Which script statement sets that header to the value of id?",
+    "options": [
+      "message.setHeader('X-Order-ID', id)",
+      "message.setProperty('X-Order-ID', id)",
+      "message.setBody(id)",
+      "message.getHeaders().get(id)"
+    ],
+    "correctIndex": 0,
+    "explanation": "setHeader writes a named message header that the outbound adapter can be configured to forward.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-9",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "beginner",
+    "question": "A standard CPI processData function has modified its Message argument named message. What should the function return to continue the flow?",
+    "options": [
+      "return message.getHeaders()",
+      "return message",
+      "return message.getBody(String)",
+      "return true"
+    ],
+    "correctIndex": 1,
+    "explanation": "The script step expects the Message object carrying the updated body, headers and properties.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-10",
+    "domainSlug": "integration-development",
+    "topic": "Groovy JSON",
+    "difficulty": "beginner",
+    "question": "A script receives a JSON object as a string and needs to read its fields as a map. Which class parses it?",
+    "options": [
+      "JsonSlurper",
+      "JsonOutput",
+      "XmlSlurper",
+      "MarkupBuilder"
+    ],
+    "correctIndex": 0,
+    "explanation": "JsonSlurper parses JSON objects into map-like structures and JSON arrays into lists.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-11",
+    "domainSlug": "integration-development",
+    "topic": "Groovy JSON",
+    "difficulty": "beginner",
+    "question": "A map named order must become a JSON string with valid quoting. Which call serializes it?",
+    "options": [
+      "order.toString()",
+      "JsonOutput.toJson(order)",
+      "new JsonSlurper().parseText(order)",
+      "order.keySet().toString()"
+    ],
+    "correctIndex": 1,
+    "explanation": "JsonOutput serializes maps and nested values using JSON syntax and escaping.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-12",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "beginner",
+    "question": "A payload has been parsed into a list named lines. Which expression returns its number of entries?",
+    "options": [
+      "lines.size()",
+      "lines.sum()",
+      "lines.first()",
+      "lines.indices"
+    ],
+    "correctIndex": 0,
+    "explanation": "size returns the element count. sum combines the element values instead.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-13",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Strings",
+    "difficulty": "beginner",
+    "question": "An input code is '  IN01  '. Which call removes surrounding spaces while keeping IN01 intact?",
+    "options": [
+      "code.toLowerCase()",
+      "code.reverse()",
+      "code.trim()",
+      "code.take(4)"
+    ],
+    "correctIndex": 2,
+    "explanation": "trim removes the surrounding ordinary spaces without changing the letters and digits.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-14",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Maps",
+    "difficulty": "beginner",
+    "question": "A parsed record is [orderId:'7001', status:'NEW']. Which expression reads its orderId by key?",
+    "options": [
+      "record['7001']",
+      "record.keySet()",
+      "record['status']",
+      "record['orderId']"
+    ],
+    "correctIndex": 3,
+    "explanation": "Map lookup uses the field name as the key and returns the associated value.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-15",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Lists",
+    "difficulty": "beginner",
+    "question": "A JSON array becomes the Groovy list ['red','green','blue']. What is colors[1] for this list?",
+    "options": [
+      "red",
+      "blue",
+      "null",
+      "green"
+    ],
+    "correctIndex": 3,
+    "explanation": "Groovy list indexing starts at zero, so index one identifies the second entry.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-16",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "beginner",
+    "question": "A service accepts OAuth bearer access tokens. Which HTTP header normally carries the token?",
+    "options": [
+      "Accept",
+      "Authorization",
+      "Content-Encoding",
+      "Location"
+    ],
+    "correctIndex": 1,
+    "explanation": "The client sends Authorization with the Bearer scheme followed by the access token."
+  },
+  {
+    "id": "cpi-gr-17",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "beginner",
+    "question": "A nightly job acts as its own confidential client without an interactive user. Which grant fits this machine-to-machine call?",
+    "options": [
+      "Authorization code with user consent",
+      "Device authorization for a user",
+      "Client credentials",
+      "Implicit grant in a browser"
+    ],
+    "correctIndex": 2,
+    "explanation": "The client credentials grant lets a confidential client request access for its own authorized operations."
+  },
+  {
+    "id": "cpi-gr-18",
+    "domainSlug": "integration-development",
+    "topic": "TLS",
+    "difficulty": "beginner",
+    "question": "An integration calls a partner over HTTPS. Which protocol protects the HTTP exchange in transit?",
+    "options": [
+      "SMTP",
+      "OData",
+      "MIME",
+      "TLS"
+    ],
+    "correctIndex": 3,
+    "explanation": "HTTPS uses TLS to protect the confidentiality and integrity of the connection."
+  },
+  {
+    "id": "cpi-gr-19",
+    "domainSlug": "integration-development",
+    "topic": "SFTP Security",
+    "difficulty": "beginner",
+    "question": "An SFTP partner supplies a verified SSH host public key. Which CPI artifact records trusted SFTP server keys?",
+    "options": [
+      "SSH Known Hosts",
+      "OAuth2 Client Credentials",
+      "User Credentials",
+      "PGP Secret Keyring"
+    ],
+    "correctIndex": 0,
+    "explanation": "The known hosts file allows the SSH client to check the identity of the SFTP server."
+  },
+  {
+    "id": "cpi-gr-20",
+    "domainSlug": "integration-development",
+    "topic": "Access Control",
+    "difficulty": "beginner",
+    "question": "A support user only needs to view execution status. Which access choice follows least privilege?",
+    "options": [
+      "Grant tenant administration",
+      "Grant artifact edit and deploy rights",
+      "Share a developer's personal login",
+      "Grant the required monitoring permissions only"
+    ],
+    "correctIndex": 3,
+    "explanation": "Least privilege limits access to the capabilities required for the assigned work."
+  },
+  {
+    "id": "cpi-gr-21",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Strings",
+    "difficulty": "beginner",
+    "question": "With id set to 42, which Groovy literal interpolates id to produce PO-42?",
+    "options": [
+      "'PO-${id}'",
+      "'PO-id'",
+      "\"PO-${id}\"",
+      "\"PO-{id}\""
+    ],
+    "correctIndex": 2,
+    "explanation": "Double-quoted Groovy strings support dollar-brace interpolation. Single-quoted strings keep that text literal.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-22",
+    "domainSlug": "integration-development",
+    "topic": "Groovy XML",
+    "difficulty": "beginner",
+    "question": "A parsed XML node represents <Order id=\"19\"/>. Which GPath expression reads the id attribute as text?",
+    "options": [
+      "order.@id.text()",
+      "order.id.text()",
+      "order.name()",
+      "order.children().size()"
+    ],
+    "correctIndex": 0,
+    "explanation": "The @ syntax addresses an XML attribute. A plain property lookup would look for an id child.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-23",
+    "domainSlug": "integration-development",
+    "topic": "Secret Handling",
+    "difficulty": "beginner",
+    "question": "A real API token was accidentally included in a shared support ticket. What should the owner do first to stop its future use?",
+    "options": [
+      "Rename the ticket",
+      "Revoke the exposed token",
+      "Reformat the token as Base64",
+      "Remove the screenshot only"
+    ],
+    "correctIndex": 1,
+    "explanation": "Revocation invalidates the exposed credential. Removing a copy alone cannot invalidate copies already made."
+  },
+  {
+    "id": "cpi-gr-24",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Null Safety",
+    "difficulty": "intermediate",
+    "question": "An optional customer map can be null. Which expression reads its name and returns null if customer is null?",
+    "options": [
+      "customer.name",
+      "customer?.name",
+      "customer.name ?: null",
+      "customer.get('name')"
+    ],
+    "correctIndex": 1,
+    "explanation": "Safe navigation checks the receiver before accessing the property. An Elvis fallback would run only after the access.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-25",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "intermediate",
+    "question": "A list of line maps contains numeric qty fields. Which expression returns all lines with positive quantities?",
+    "options": [
+      "lines.find { it.qty > 0 }",
+      "lines.collect { it.qty > 0 }",
+      "lines.any { it.qty > 0 }",
+      "lines.findAll { it.qty > 0 }"
+    ],
+    "correctIndex": 3,
+    "explanation": "findAll retains every matching entry. find stops at the first and collect here would return booleans.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-26",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "intermediate",
+    "question": "A mapping needs one SKU string per input line in the same order. Which expression creates that list?",
+    "options": [
+      "lines.collect { it.sku }",
+      "lines.find { it.sku }",
+      "lines.any { it.sku }",
+      "lines.count { it.sku }"
+    ],
+    "correctIndex": 0,
+    "explanation": "collect builds a new list from the result of applying the closure to each input item.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-27",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "intermediate",
+    "question": "A script needs to know whether at least one item has status HOLD. Which call returns that boolean directly?",
+    "options": [
+      "items.every { it.status == 'HOLD' }",
+      "items.findAll { it.status == 'HOLD' }",
+      "items.collect { it.status == 'HOLD' }",
+      "items.any { it.status == 'HOLD' }"
+    ],
+    "correctIndex": 3,
+    "explanation": "any returns true when a matching item exists. every requires the condition for every item.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-28",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Truth",
+    "difficulty": "intermediate",
+    "question": "A property is the nonempty string 'false'. What does if (flag) do when flag contains this string in Groovy?",
+    "options": [
+      "Enters the false branch",
+      "Enters the true branch",
+      "Throws a type error",
+      "Converts the value to null"
+    ],
+    "correctIndex": 1,
+    "explanation": "Groovy treats nonempty strings as true in conditions. Compare a textual flag explicitly to the expected value.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-29",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Maps",
+    "difficulty": "intermediate",
+    "question": "A parsed map may contain the key discount with a null value. Which test distinguishes a present key from an absent one?",
+    "options": [
+      "data.discount != null",
+      "data.containsKey('discount')",
+      "data.discount as boolean",
+      "data.get('discount') != null"
+    ],
+    "correctIndex": 1,
+    "explanation": "containsKey checks membership independently of the associated value.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-30",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Numbers",
+    "difficulty": "intermediate",
+    "question": "The incoming amount is the string '19.95'. Which expression constructs a decimal value directly from those digits?",
+    "options": [
+      "new BigDecimal(amount)",
+      "Integer.parseInt(amount)",
+      "amount as Boolean",
+      "amount.toDouble().intValue()"
+    ],
+    "correctIndex": 0,
+    "explanation": "BigDecimal accepts decimal text directly and preserves the supplied decimal precision.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-31",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Strings",
+    "difficulty": "intermediate",
+    "question": "A partner sends codes separated by literal dots. Which call splits 'A.B.C' into A, B and C using a regular expression?",
+    "options": [
+      "code.split(/./)",
+      "code.split(/,/)",
+      "code.split(/:/)",
+      "code.split(/\\./)"
+    ],
+    "correctIndex": 3,
+    "explanation": "A plain dot matches almost any character in a regex. The backslash makes the dot literal.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-32",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "intermediate",
+    "question": "A script must inspect multiple incoming headers as a map. Which Message method returns them?",
+    "options": [
+      "getProperties()",
+      "getBody()",
+      "getHeaders()",
+      "getAttachments()"
+    ],
+    "correctIndex": 2,
+    "explanation": "getHeaders returns the message header map. Exchange properties and attachments have separate accessors.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-33",
+    "domainSlug": "integration-development",
+    "topic": "Groovy XML",
+    "difficulty": "intermediate",
+    "question": "An XML order contains two Line children with text A and B. Which GPath expression returns a list of the two text values?",
+    "options": [
+      "order.Line.text()",
+      "order.Line.collect { it.name() }",
+      "order.Line[0].text()",
+      "order.Line.collect { it.text() }"
+    ],
+    "correctIndex": 3,
+    "explanation": "Calling text on each node separately preserves the boundary between line values.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-34",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "intermediate",
+    "question": "A partner asks to restrict an access token to reading invoices. Which OAuth concept expresses the requested permissions?",
+    "options": [
+      "Scope",
+      "Redirect URI",
+      "Token expiration time",
+      "Client display name"
+    ],
+    "correctIndex": 0,
+    "explanation": "Scopes describe the permissions a client requests and the authorization server may grant."
+  },
+  {
+    "id": "cpi-gr-35",
+    "domainSlug": "integration-development",
+    "topic": "TLS",
+    "difficulty": "intermediate",
+    "question": "A partner requires mutual TLS. How does the integration authenticate itself to the server during the handshake?",
+    "options": [
+      "Echo the server certificate and its public key",
+      "Supply the partner's DNS name in a custom HTTP header",
+      "Send an OAuth scope and redirect URL on the first request",
+      "Present a client certificate and prove possession of its private key"
+    ],
+    "correctIndex": 3,
+    "explanation": "The client presents its certificate and proves possession of the corresponding private key. The private key stays local."
+  },
+  {
+    "id": "cpi-gr-36",
+    "domainSlug": "integration-development",
+    "topic": "Certificate Management",
+    "difficulty": "intermediate",
+    "question": "A partner needs to verify signatures created with your signing key pair. Which material can you provide for verification?",
+    "options": [
+      "The private signing key",
+      "The keystore password",
+      "The public signing certificate",
+      "The OAuth client secret"
+    ],
+    "correctIndex": 2,
+    "explanation": "A verifier uses the public key from a trusted certificate. The signing party retains sole control of its private key."
+  },
+  {
+    "id": "cpi-gr-37",
+    "domainSlug": "integration-development",
+    "topic": "Security Material",
+    "difficulty": "intermediate",
+    "question": "The same iFlow runs in development and production with different passwords. How can the design reference the right credentials consistently?",
+    "options": [
+      "Provision the same alias with tenant-specific credentials",
+      "Package both passwords in a script resource",
+      "Store production credentials in a mapping table",
+      "Use the developer's personal password everywhere"
+    ],
+    "correctIndex": 0,
+    "explanation": "A consistent alias lets each tenant resolve its own managed security material without embedding secret values in the flow."
+  },
+  {
+    "id": "cpi-gr-38",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Authentication",
+    "difficulty": "intermediate",
+    "question": "An API responds with 401 and a Bearer challenge indicating invalid_token. What should the client check first?",
+    "options": [
+      "Ordering of invoice lines",
+      "Validity of the supplied access token",
+      "The response JSON field names",
+      "The XML output indentation"
+    ],
+    "correctIndex": 1,
+    "explanation": "The challenge identifies an authentication problem such as an expired or otherwise invalid bearer token."
+  },
+  {
+    "id": "cpi-gr-39",
+    "domainSlug": "integration-development",
+    "topic": "Logging",
+    "difficulty": "intermediate",
+    "question": "An operator needs to correlate failures without seeing customer details. Which field is best suited to routine diagnostic logs?",
+    "options": [
+      "The full authorization header",
+      "The complete customer record",
+      "The user's session cookie",
+      "An opaque request correlation ID"
+    ],
+    "correctIndex": 3,
+    "explanation": "An opaque correlation ID connects related events without exposing the payload or access credentials."
+  },
+  {
+    "id": "cpi-gr-40",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Encoding",
+    "difficulty": "intermediate",
+    "question": "A receiver requires UTF-8 bytes. Which expression explicitly encodes a Groovy string named body using that charset?",
+    "options": [
+      "body.getBytes('UTF-8')",
+      "body.length()",
+      "body.toCharArray()",
+      "body.getBytes()"
+    ],
+    "correctIndex": 0,
+    "explanation": "Supplying UTF-8 selects the intended byte encoding independently of the platform default.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-41",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Truth",
+    "difficulty": "advanced",
+    "question": "A legitimate quantity of 0 becomes 1 after qty ?: 1. Which expression defaults only when qty is null?",
+    "options": [
+      "qty ? qty : 1",
+      "qty == null ? 1 : qty",
+      "qty ?: 1",
+      "qty == 0 ? 1 : qty"
+    ],
+    "correctIndex": 1,
+    "explanation": "Elvis uses Groovy truth, which treats numeric zero as false. An explicit null check preserves zero.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-42",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "advanced",
+    "question": "A script checks lines.every { it.valid } on an empty list. What is the result?",
+    "options": [
+      "false",
+      "null",
+      "true",
+      "IndexOutOfBoundsException"
+    ],
+    "correctIndex": 2,
+    "explanation": "No element violates the condition. Require a nonempty collection separately when the business rule demands at least one line.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-43",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "advanced",
+    "question": "A batch must be divided into lists by plant while retaining every record for each plant. Which expression returns the required map?",
+    "options": [
+      "rows.collectEntries { [(it.plant):it] }",
+      "rows.unique { it.plant }",
+      "rows.countBy { it.plant }",
+      "rows.groupBy { it.plant }"
+    ],
+    "correctIndex": 3,
+    "explanation": "groupBy collects all matching elements under each key. A single map entry per plant would lose repeated records.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-44",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "advanced",
+    "question": "A script must split a list into batches of at most 50 and retain the final partial batch. Which call does that directly?",
+    "options": [
+      "rows.take(50)",
+      "rows.drop(50)",
+      "rows.collate(50, false)",
+      "rows.collate(50)"
+    ],
+    "correctIndex": 3,
+    "explanation": "collate with a size creates sublists and keeps the remainder by default. Passing false discards the incomplete group.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-45",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Strings",
+    "difficulty": "advanced",
+    "question": "A semicolon-delimited record ends with two empty fields. Which call preserves both trailing fields when parsing a simple unquoted line?",
+    "options": [
+      "line.split(';')",
+      "line.tokenize(';')",
+      "line.split(';', -1)",
+      "line.split(';', 0)"
+    ],
+    "correctIndex": 2,
+    "explanation": "A negative split limit preserves trailing empty strings. A zero limit discards them and tokenize skips empty tokens.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-46",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Numbers",
+    "difficulty": "advanced",
+    "question": "A discount calculation must round 2.345 to 2.35 using decimal half-up rounding. Which BigDecimal operation fits?",
+    "options": [
+      "amount.setScale(2, RoundingMode.DOWN)",
+      "amount.setScale(2, RoundingMode.HALF_EVEN)",
+      "amount.setScale(2, RoundingMode.HALF_UP)",
+      "amount.setScale(3, RoundingMode.UP)"
+    ],
+    "correctIndex": 2,
+    "explanation": "At this midpoint HALF_UP rounds to 2.35. HALF_EVEN would choose 2.34 because the retained digit 4 is even.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-47",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "advanced",
+    "question": "A later mapping still needs the original list order. Which Groovy expression sorts a new list by price while preserving the source list order?",
+    "options": [
+      "lines.sort { it.price }",
+      "lines.clear()",
+      "lines.sort(false) { it.price }",
+      "lines.reverse(true)"
+    ],
+    "correctIndex": 2,
+    "explanation": "The false mutation argument tells sort to produce a separate list. Its elements still refer to the original objects.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-48",
+    "domainSlug": "integration-development",
+    "topic": "Groovy JSON",
+    "difficulty": "advanced",
+    "question": "An API expects a JSON numeric amount. Which Groovy map will serialize amount as a number with JsonOutput?",
+    "options": [
+      "[amount:'12.50']",
+      "[amount:12.50.toString()]",
+      "[amount:['12.50']]",
+      "[amount:new BigDecimal('12.50')]"
+    ],
+    "correctIndex": 3,
+    "explanation": "A BigDecimal serializes as a JSON number. Quoted text serializes as a JSON string and a list becomes an array.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-49",
+    "domainSlug": "integration-development",
+    "topic": "Groovy XML",
+    "difficulty": "advanced",
+    "question": "A large XML message only needs a few values. Which XmlSlurper approach avoids first copying the entire payload into a String when a Reader is available?",
+    "options": [
+      "parseText(message.getBody(String))",
+      "parseText(message.getBody(String).trim())",
+      "parse(message.getBody(Reader))",
+      "parseText(new String(message.getBody(byte[]), 'UTF-8'))"
+    ],
+    "correctIndex": 2,
+    "explanation": "Parsing from a Reader avoids an explicit full string conversion. The parser can still allocate memory for its internal representation.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-50",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Message API",
+    "difficulty": "advanced",
+    "question": "A script retrieves message.getBody(String), calls text.replace('OLD','NEW') and returns the message unchanged. Why is OLD still present?",
+    "options": [
+      "It discarded the new string and never set the body",
+      "replace only supports a single character",
+      "CPI ignores all string payloads",
+      "The header map overrides text replacements"
+    ],
+    "correctIndex": 0,
+    "explanation": "Strings are immutable. Capture the replacement and pass it to message.setBody to change the payload.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-51",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Exceptions",
+    "difficulty": "advanced",
+    "question": "A required field is missing and the iFlow's exception subprocess should handle it. What should the script do?",
+    "options": [
+      "Return the original Message after logging success",
+      "Throw an exception with a sanitized diagnostic",
+      "Set a local variable named error to true",
+      "Clear the body and return normally"
+    ],
+    "correctIndex": 1,
+    "explanation": "A thrown exception transfers control to configured error handling. Returning normally signals completion of the script step.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-52",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Dates",
+    "difficulty": "advanced",
+    "question": "A timestamp string includes an explicit UTC offset. Which Java time type directly represents the local date, time and that offset when parsed in Groovy?",
+    "options": [
+      "LocalDateTime",
+      "LocalDate",
+      "LocalTime",
+      "OffsetDateTime"
+    ],
+    "correctIndex": 3,
+    "explanation": "OffsetDateTime retains the offset needed to identify an instant. The local types omit it.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-53",
+    "domainSlug": "integration-development",
+    "topic": "JWT Claims",
+    "difficulty": "advanced",
+    "question": "A token intended for a reporting API is presented to an orders API. Which claim should the orders API check for its own identifier?",
+    "options": [
+      "iat",
+      "jti",
+      "aud",
+      "sub"
+    ],
+    "correctIndex": 2,
+    "explanation": "The audience claim identifies intended recipients. A token for an unrelated audience must be rejected."
+  },
+  {
+    "id": "cpi-gr-54",
+    "domainSlug": "integration-development",
+    "topic": "JWT Claims",
+    "difficulty": "advanced",
+    "question": "An API receives a token whose validity window begins ten minutes from now. Which registered claim expresses this lower time bound?",
+    "options": [
+      "nbf",
+      "exp",
+      "iss",
+      "azp"
+    ],
+    "correctIndex": 0,
+    "explanation": "The not-before claim specifies the time before which a token must not be accepted, subject to the configured clock tolerance."
+  },
+  {
+    "id": "cpi-gr-55",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "advanced",
+    "question": "A valid token produces HTTP 403 with insufficient_scope for an invoice update. Which action addresses the cause?",
+    "options": [
+      "Obtain an authorized token with the required write scope",
+      "Refresh the same read-only grant repeatedly",
+      "Extend the read token's lifetime",
+      "Change the Authorization header to a query parameter"
+    ],
+    "correctIndex": 0,
+    "explanation": "The resource requires a permission absent from the token. The client needs an appropriate grant and scope."
+  },
+  {
+    "id": "cpi-gr-56",
+    "domainSlug": "integration-development",
+    "topic": "TLS",
+    "difficulty": "advanced",
+    "question": "An HTTPS receiver connects by IP, but the trusted server certificate identifies only api.example.org by DNS name. What should the client use when that name resolves to the service?",
+    "options": [
+      "The matching DNS name with certificate checks enabled",
+      "The IP with a different HTTP Accept header",
+      "The IP with a longer connection timeout",
+      "The IP with another copy of the same trust anchor"
+    ],
+    "correctIndex": 0,
+    "explanation": "Server identity verification checks the requested host against the certificate. Trust in the issuer alone cannot resolve a name mismatch."
+  },
+  {
+    "id": "cpi-gr-57",
+    "domainSlug": "integration-development",
+    "topic": "SFTP Security",
+    "difficulty": "advanced",
+    "question": "A planned SFTP migration changes the host key. What should happen before updating the trusted entry?",
+    "options": [
+      "Accept whichever key appears on the first retry",
+      "Replace the SSH host key with the login password",
+      "Copy the client public key into the host entry",
+      "Verify the new key fingerprint through a trusted channel"
+    ],
+    "correctIndex": 3,
+    "explanation": "Independent confirmation ties the replacement key to the intended server before it is trusted."
+  },
+  {
+    "id": "cpi-gr-58",
+    "domainSlug": "integration-development",
+    "topic": "Credential Rotation",
+    "difficulty": "advanced",
+    "question": "A partner allows two client secrets to overlap. Which rollout minimizes downtime and retires the old secret?",
+    "options": [
+      "Revoke the old secret before provisioning a replacement",
+      "Keep both secrets active indefinitely after testing",
+      "Switch all clients before the partner activates the new secret",
+      "Provision the new secret, switch and test, then revoke the old one"
+    ],
+    "correctIndex": 3,
+    "explanation": "An overlap permits testing and a controlled switch. Revocation after migration ends use of the previous credential."
+  },
+  {
+    "id": "cpi-gr-59",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Encoding",
+    "difficulty": "advanced",
+    "question": "A UTF-8 body contains the single character € and no byte order mark. How many bytes does body.getBytes('UTF-8').length report?",
+    "options": [
+      "1",
+      "2",
+      "4",
+      "3"
+    ],
+    "correctIndex": 3,
+    "explanation": "The euro sign is U+20AC and its UTF-8 representation uses three bytes. Character counts and encoded byte counts can differ.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-60",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Maps",
+    "difficulty": "advanced",
+    "question": "A parsed map has a field called size with value 99 and one other field. Which expression returns the number of entries, 2?",
+    "options": [
+      "data.size",
+      "data.size()",
+      "data['size']",
+      "data.get('size')"
+    ],
+    "correctIndex": 1,
+    "explanation": "Method invocation calls the map's size operation. Property and key access read the value stored under size.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-61",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Concurrency",
+    "difficulty": "professionals",
+    "question": "A reused script holds the current customer's ID in a mutable static field. Concurrent messages occasionally use another customer's ID. Where should the script keep this per-call value?",
+    "options": [
+      "A static map under one shared key",
+      "A local variable inside processData",
+      "An unscoped script binding variable",
+      "A singleton field reset after each call"
+    ],
+    "correctIndex": 1,
+    "explanation": "Local variables belong to each invocation. Shared mutable fields can be overwritten by another execution before the first one finishes.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-62",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Streams",
+    "difficulty": "professionals",
+    "question": "A script consumes a non-resettable InputStream to compute a record count. The next step needs the same small payload. How can the script preserve the original bytes?",
+    "options": [
+      "Read to the end and set the consumed stream as the body",
+      "Read once into a byte array, count from it and restore that array as the body",
+      "Call getBody again on the same exhausted stream",
+      "Call reset on the stream without checking support"
+    ],
+    "correctIndex": 1,
+    "explanation": "A consumed one-shot stream cannot simply be read again. Retaining the exact bytes and restoring them is suitable for a bounded small payload.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-63",
+    "domainSlug": "integration-development",
+    "topic": "Groovy XML",
+    "difficulty": "professionals",
+    "question": "A script appends a child using XmlSlurper and needs to navigate the new structure immediately. Which approach provides an eagerly mutable tree for that task?",
+    "options": [
+      "Keep reading the original input string",
+      "Run the same GPath query on the unchanged source",
+      "Use XmlParser and update its Node tree",
+      "Convert the root's text value back to XML"
+    ],
+    "correctIndex": 2,
+    "explanation": "XmlParser builds a mutable tree whose changes are visible during navigation. XmlSlurper changes can require serialization and reparsing to become visible.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-64",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Collections",
+    "difficulty": "professionals",
+    "question": "A map of orders is copied with new LinkedHashMap(original). Updating copy.customer.name also changes original.customer.name. Why?",
+    "options": [
+      "LinkedHashMap interns all customer names",
+      "The constructor returns the original map instance",
+      "Groovy makes every nested map static",
+      "Both maps reference the same nested customer object"
+    ],
+    "correctIndex": 3,
+    "explanation": "The constructor makes a shallow copy. Copy nested mutable values separately when they must change independently.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-65",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Maps",
+    "difficulty": "professionals",
+    "question": "A lookup key was stored as an interpolated GString. Retrieval with a plain String of identical text misses it. What change makes hash-based lookup consistent?",
+    "options": [
+      "Normalize keys to String before insertion and lookup",
+      "Convert both keys to uppercase GStrings only on insertion",
+      "Use a LinkedHashMap to preserve insertion order",
+      "Increase the initial capacity of the map"
+    ],
+    "correctIndex": 0,
+    "explanation": "GString and String can have different hash codes despite equivalent text. A single key type gives consistent lookup behavior.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-66",
+    "domainSlug": "integration-development",
+    "topic": "Groovy JSON",
+    "difficulty": "professionals",
+    "question": "An inbound JSON field active may be true, false or absent. Absent means use the default true. Which expression preserves an explicit false?",
+    "options": [
+      "data.active ?: true",
+      "data.active ? true : true",
+      "data.containsKey('active') ? data.active : true",
+      "data.active == false ? true : data.active"
+    ],
+    "correctIndex": 2,
+    "explanation": "Checking membership separates a missing field from an explicit boolean false. A truth-based default would overwrite false.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-67",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Numbers",
+    "difficulty": "professionals",
+    "question": "An invoice reconciliation compares BigDecimal values 10.0 and 10.00. Which Java method test explicitly checks numeric equality regardless of scale?",
+    "options": [
+      "a.equals(b)",
+      "a.scale() == b.scale()",
+      "a.compareTo(b) == 0",
+      "a.toPlainString() == b.toPlainString()"
+    ],
+    "correctIndex": 2,
+    "explanation": "BigDecimal.compareTo compares numeric values. BigDecimal.equals also considers scale, so these representations differ under equals.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-68",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Dates",
+    "difficulty": "professionals",
+    "question": "A Groovy script uses DateTimeFormatter with YYYY-MM-dd and shows the wrong year near New Year. Which pattern gives a four-digit proleptic year, two-digit month and two-digit day of month in that order?",
+    "options": [
+      "YYYY-MM-dd",
+      "uuuu-MM-dd",
+      "YYYY-DD-mm",
+      "uuuu-MM-DD"
+    ],
+    "correctIndex": 1,
+    "explanation": "Uppercase Y is the week-based year and may cross a calendar boundary. Lowercase u gives the year and uppercase M the month.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-69",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Dates",
+    "difficulty": "professionals",
+    "question": "Two partner timestamps use different UTC offsets. Which comparison checks whether they identify the same instant after parsing as OffsetDateTime?",
+    "options": [
+      "a.toLocalDateTime() == b.toLocalDateTime()",
+      "a.toInstant() == b.toInstant()",
+      "a.offset == b.offset",
+      "a.toString() == b.toString()"
+    ],
+    "correctIndex": 1,
+    "explanation": "Converting to Instant puts both events on the same timeline. Equal local clock values alone can represent different instants.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-70",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Text",
+    "difficulty": "professionals",
+    "question": "A partner's replacement value may contain literal dollar signs and backslashes. A script must replace a fixed text marker, with no regex interpretation. Which method is simplest?",
+    "options": [
+      "text.replaceAll(marker, value)",
+      "text.replaceFirst(marker, value)",
+      "text.replace(marker, value)",
+      "text.split(marker).join('')"
+    ],
+    "correctIndex": 2,
+    "explanation": "String.replace treats the target and replacement as literal text. Regex replacement methods interpret special replacement characters.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-71",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Money",
+    "difficulty": "professionals",
+    "question": "A report must add extended line amounts after rounding each line to cents. Unit prices have extra precision. Which order implements that policy?",
+    "options": [
+      "Multiply each line, round each result, then sum",
+      "Round each unit price, multiply, then sum",
+      "Multiply each line, sum, then round once",
+      "Sum unit prices and multiply by total quantity"
+    ],
+    "correctIndex": 0,
+    "explanation": "Rounding at the line boundary implements the contract. Rounding per unit or after aggregation can change the final cents.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-72",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Error Handling",
+    "difficulty": "professionals",
+    "question": "A catch block adds safe context to a processing error. How should it keep the original exception available to restricted diagnostics?",
+    "options": [
+      "Throw a new exception with the original as cause",
+      "Throw only the original message as new text",
+      "Return a map containing the word failed",
+      "Replace the exception with an empty response"
+    ],
+    "correctIndex": 0,
+    "explanation": "Exception chaining preserves the causal stack for diagnostics. External responses should separately limit what details they disclose.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-73",
+    "domainSlug": "integration-development",
+    "topic": "Groovy Validation",
+    "difficulty": "professionals",
+    "question": "A payload contains repeated customer IDs. A script uses collectEntries keyed by ID and finds fewer output records. What should it do if duplicates violate the contract?",
+    "options": [
+      "Sort rows by ID before collectEntries",
+      "Convert the result to a TreeMap",
+      "Apply unique by ID before checking counts in the map",
+      "Check for repeated keys before constructing the map"
+    ],
+    "correctIndex": 3,
+    "explanation": "A map can keep only one value per key. Detect repetitions before overwriting evidence of duplicate input.",
+    "relatedToolSlug": "groovy-tester"
+  },
+  {
+    "id": "cpi-gr-74",
+    "domainSlug": "integration-development",
+    "topic": "Logging",
+    "difficulty": "professionals",
+    "question": "A debug switch hides message bodies but exception text still contains entire partner responses. Which production strategy reduces disclosure while retaining useful context?",
+    "options": [
+      "Log the raw exception and suppress the response status",
+      "Store exception text as a custom searchable header",
+      "Log an approved error code and correlation ID",
+      "Base64-encode the exception text in an attachment"
+    ],
+    "correctIndex": 2,
+    "explanation": "Partner errors can echo sensitive data. Choosing approved diagnostic fields prevents arbitrary response text from entering routine logs."
+  },
+  {
+    "id": "cpi-gr-75",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "professionals",
+    "question": "A shared token cache serves multiple tenants and APIs. A token for one resource is accidentally reused for another. Which cache key best isolates grants?",
+    "options": [
+      "Client display name and current hour",
+      "Token expiration minute and HTTP method",
+      "Tenant, issuer, client, resource and requested scopes",
+      "Region and response content type"
+    ],
+    "correctIndex": 2,
+    "explanation": "The cache must distinguish authorization contexts. Tokens obtained for distinct tenants, clients, resources or scopes are not interchangeable."
+  },
+  {
+    "id": "cpi-gr-76",
+    "domainSlug": "integration-development",
+    "topic": "OAuth2",
+    "difficulty": "professionals",
+    "question": "Many worker threads request a replacement token at the same instant as expiry. Which approach reduces token endpoint load without serving expired tokens?",
+    "options": [
+      "Give every thread an independent tight retry loop",
+      "Continue serving the old token until a request fails",
+      "Coordinate one refresh per grant and reuse the valid result",
+      "Request a fresh token for each individual business field"
+    ],
+    "correctIndex": 2,
+    "explanation": "Coordinating refreshes avoids concurrent duplicate requests. Check token validity with an appropriate safety margin before reuse."
+  },
+  {
+    "id": "cpi-gr-77",
+    "domainSlug": "integration-development",
+    "topic": "Certificate Rotation",
+    "difficulty": "professionals",
+    "question": "A partner pins your client certificate and supports overlapping registrations. Which sequence avoids a trust gap during renewal?",
+    "options": [
+      "Register the new public certificate, switch the key alias, verify, then retire the old registration",
+      "Delete the old registration, switch aliases, then request a new certificate",
+      "Switch aliases first and send the new public certificate after the migration",
+      "Replace the partner's server trust entry and leave the client alias unchanged"
+    ],
+    "correctIndex": 0,
+    "explanation": "The partner must recognize the new client identity before cutover. Overlap keeps the old identity available during verification."
+  },
+  {
+    "id": "cpi-gr-78",
+    "domainSlug": "integration-development",
+    "topic": "Security Material",
+    "difficulty": "professionals",
+    "question": "An iFlow resolves a password correctly from secure storage but exposes it in trace as an exchange property. What design limits this exposure when the adapter supports credential aliases?",
+    "options": [
+      "Let the adapter resolve the alias directly",
+      "Rename the property to a technical identifier",
+      "Copy the password into a header for fewer steps",
+      "Convert the password to bytes in a second property"
+    ],
+    "correctIndex": 0,
+    "explanation": "Adapter-managed credentials avoid introducing the secret into the message exchange where traces could capture it."
+  },
+  {
+    "id": "cpi-gr-79",
+    "domainSlug": "integration-development",
+    "topic": "Access Control",
+    "difficulty": "professionals",
+    "question": "A service authenticates users correctly but returns any order requested by ID. Which check must run before releasing an order?",
+    "options": [
+      "Verify only that a login session exists",
+      "Verify the caller's authorization for that specific order",
+      "Confirm the order ID has the expected length",
+      "Check that the request uses JSON"
+    ],
+    "correctIndex": 1,
+    "explanation": "Authentication establishes identity. Access to the requested record still depends on its ownership, tenant and relevant permissions."
+  },
+  {
+    "id": "cpi-gr-80",
+    "domainSlug": "integration-development",
+    "topic": "Groovy XML",
+    "difficulty": "professionals",
+    "question": "Order comments contain characters such as < and &. Building XML by string interpolation causes parsing failures. Which design safely preserves them as character data?",
+    "options": [
+      "Insert the comment with yieldUnescaped",
+      "Strip every punctuation character from the comment",
+      "Replace only the opening angle brackets",
+      "Use an XML builder's escaped text output"
+    ],
+    "correctIndex": 3,
+    "explanation": "An XML builder escapes reserved text characters during serialization. The receiving parser reconstructs the original character data.",
+    "relatedToolSlug": "groovy-tester"
+  }
+]
+

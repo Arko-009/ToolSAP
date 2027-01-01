@@ -1,0 +1,1203 @@
+[
+  {
+    "id": "cpi-if-1",
+    "domainSlug": "integration-development",
+    "topic": "Adapters",
+    "difficulty": "beginner",
+    "question": "When two integration flows deployed on the SAME SAP Cloud Integration (CPI) tenant need to communicate synchronously without going through the public network layer, which adapter should you use?",
+    "options": [
+      "HTTP Receiver / Sender",
+      "ProcessDirect",
+      "SOAP (SAP RM)",
+      "AS2"
+    ],
+    "correctIndex": 1,
+    "explanation": "ProcessDirect routes messages directly inside the same CPI tenant runtime without leaving the tenant network, giving lower latency and avoiding external firewall/OAuth roundtrips."
+  },
+  {
+    "id": "cpi-if-2",
+    "domainSlug": "integration-development",
+    "topic": "iFlow Shapes",
+    "difficulty": "beginner",
+    "question": "Which pair of SAP CPI palette elements is used to broadcast identical copies of a message to multiple parallel branches and later combine their results back into a single payload?",
+    "options": [
+      "Router + Filter",
+      "Iterating Splitter + Aggregator",
+      "Multicast + Gather",
+      "Content Modifier + Join"
+    ],
+    "correctIndex": 2,
+    "explanation": "Multicast sends copies of the same message to parallel branches (Parallel or Sequential), and Join + Gather merges the resulting branch payloads back together."
+  },
+  {
+    "id": "cpi-if-3",
+    "domainSlug": "integration-development",
+    "topic": "Content Modifier",
+    "difficulty": "intermediate",
+    "question": "In an SAP CPI iFlow, if you store a temporary correlation value in a Message Header instead of an Exchange Property and then call an external HTTP receiver, what happens by default?",
+    "options": [
+      "Headers are never sent to external HTTP receivers",
+      "Headers may be transmitted as outbound HTTP headers unless filtered in Allowed Headers / removed",
+      "Exchange Properties are automatically sent as HTTP headers",
+      "CPI converts all Headers to XML attributes automatically"
+    ],
+    "correctIndex": 1,
+    "explanation": "Message Headers propagate to outbound HTTP/SOAP transport headers (subject to runtime header rules), whereas Exchange Properties stay strictly internal to the iFlow execution."
+  },
+  {
+    "id": "cpi-if-4",
+    "domainSlug": "integration-development",
+    "topic": "Transport & Config",
+    "difficulty": "beginner",
+    "question": "Why are Externalized Parameters recommended for endpoint URLs, usernames, and timeouts in SAP CPI integration flows?",
+    "options": [
+      "They encrypt the XML payload automatically",
+      "They allow changing environment-specific values (DEV/QA/PROD) via Configure without modifying iFlow design",
+      "They bypass Cloud Connector checks",
+      "They convert XPath 1.0 expressions to XPath 3.1"
+    ],
+    "correctIndex": 1,
+    "explanation": "Externalized Parameters separate configuration from design so iFlows can be transported cleanly across DEV, QA, and PROD tenants without editing the flow."
+  },
+  {
+    "id": "cpi-if-5",
+    "domainSlug": "integration-development",
+    "topic": "Error Handling",
+    "difficulty": "intermediate",
+    "question": "You want an iFlow to catch an HTTP 500 failure from a target system, log the payload, and return a custom JSON error response with HTTP 400 to the caller. Which subprocess pattern should you use?",
+    "options": [
+      "Local Integration Process with Error End Event",
+      "Exception Subprocess ending with a Message End Event (after formatting the error body)",
+      "Exception Subprocess ending with an Escalation End Event",
+      "Timer Start Event with Retry"
+    ],
+    "correctIndex": 1,
+    "explanation": "Ending an Exception Subprocess with a Message End Event marks the message as handled/completed cleanly and returns the custom formatted payload to the synchronous sender."
+  },
+  {
+    "id": "cpi-if-6",
+    "domainSlug": "integration-development",
+    "topic": "Connectivity",
+    "difficulty": "intermediate",
+    "question": "When SAP CPI connects to an on-premise SAP S/4HANA system through SAP Cloud Connector using an HTTP receiver adapter, which Location ID must match between CPI and Cloud Connector?",
+    "options": [
+      "The S/4HANA SAP Client number (e.g. 100)",
+      "The Location ID configured in Cloud Connector Subaccount settings and the CPI adapter Location ID field",
+      "The Global Account GUID",
+      "The Message Processing Log ID"
+    ],
+    "correctIndex": 1,
+    "explanation": "If multiple Cloud Connectors are connected to the same BTP subaccount, the Location ID in the CPI HTTP/RFC/IDoc adapter routes traffic to the matching Cloud Connector instance."
+  },
+  {
+    "id": "cpi-if-7",
+    "domainSlug": "integration-development",
+    "topic": "Sender Adapters",
+    "difficulty": "beginner",
+    "question": "A partner pushes orders to an HTTPS endpoint exposed by your iFlow. Which channel accepts them?",
+    "options": [
+      "HTTPS sender",
+      "HTTP receiver",
+      "SFTP sender",
+      "SOAP receiver"
+    ],
+    "correctIndex": 0,
+    "explanation": "The sender side accepts inbound messages. An HTTPS sender exposes an endpoint that the partner can call."
+  },
+  {
+    "id": "cpi-if-8",
+    "domainSlug": "integration-development",
+    "topic": "Receiver Adapters",
+    "difficulty": "beginner",
+    "question": "An iFlow must upload a file to a partner's SSH file server. Which channel delivers it?",
+    "options": [
+      "SFTP sender",
+      "SFTP receiver",
+      "FTP receiver",
+      "HTTPS sender"
+    ],
+    "correctIndex": 1,
+    "explanation": "SFTP transfers files over SSH. A receiver channel writes the outbound file to the remote server."
+  },
+  {
+    "id": "cpi-if-9",
+    "domainSlug": "integration-development",
+    "topic": "Scheduling",
+    "difficulty": "beginner",
+    "question": "A report must start every morning even if no message arrives. Which start event fits?",
+    "options": [
+      "Message",
+      "Timer",
+      "Error",
+      "Escalation"
+    ],
+    "correctIndex": 1,
+    "explanation": "A Timer starts the integration process on a schedule without waiting for an external sender."
+  },
+  {
+    "id": "cpi-if-10",
+    "domainSlug": "integration-development",
+    "topic": "Routing",
+    "difficulty": "beginner",
+    "question": "Domestic orders go to one ERP and exports go to another. Which step selects a path based on the destination country?",
+    "options": [
+      "Gather",
+      "Router",
+      "Multicast",
+      "Splitter"
+    ],
+    "correctIndex": 1,
+    "explanation": "A Router evaluates conditions on the message to choose a matching route."
+  },
+  {
+    "id": "cpi-if-11",
+    "domainSlug": "integration-development",
+    "topic": "Content Modifier",
+    "difficulty": "beginner",
+    "question": "A receiver requires a fixed Content-Type header. Which step can set it directly without a script?",
+    "options": [
+      "XML Validator",
+      "Content Modifier",
+      "Join",
+      "General Splitter"
+    ],
+    "correctIndex": 1,
+    "explanation": "The Message Header tab of a Content Modifier lets you create or update a header with a constant."
+  },
+  {
+    "id": "cpi-if-12",
+    "domainSlug": "integration-development",
+    "topic": "Request Reply",
+    "difficulty": "beginner",
+    "question": "An order needs a live credit decision before processing can continue. Which step calls the service and waits for its answer?",
+    "options": [
+      "Send",
+      "Write Variables",
+      "Request Reply",
+      "Data Store Write"
+    ],
+    "correctIndex": 2,
+    "explanation": "Request Reply makes a synchronous call and makes the response available to subsequent steps."
+  },
+  {
+    "id": "cpi-if-13",
+    "domainSlug": "integration-development",
+    "topic": "Local Processes",
+    "difficulty": "beginner",
+    "question": "Two branches in one iFlow share address normalization logic. Which step invokes a Local Integration Process containing that logic?",
+    "options": [
+      "Request Reply",
+      "Gather",
+      "Process Call",
+      "Poll Enrich"
+    ],
+    "correctIndex": 2,
+    "explanation": "A Process Call invokes reusable processing steps defined locally within the same integration flow."
+  },
+  {
+    "id": "cpi-if-14",
+    "domainSlug": "integration-development",
+    "topic": "Message Mapping",
+    "difficulty": "beginner",
+    "question": "An analyst wants to connect source and target schema fields visually and apply conversion functions. Which editor fits?",
+    "options": [
+      "Content Modifier",
+      "Router",
+      "Message Mapping",
+      "XML Validator"
+    ],
+    "correctIndex": 2,
+    "explanation": "Graphical message mapping connects source and target nodes and supports functions along those connections."
+  },
+  {
+    "id": "cpi-if-15",
+    "domainSlug": "integration-development",
+    "topic": "Conversion",
+    "difficulty": "beginner",
+    "question": "A partner sends JSON, but the next step needs an XML tree. Which converter should run first?",
+    "options": [
+      "XML to JSON",
+      "JSON to XML",
+      "CSV to XML",
+      "XML to CSV"
+    ],
+    "correctIndex": 1,
+    "explanation": "The converter name lists input first and output second. JSON to XML provides the tree required by the next step."
+  },
+  {
+    "id": "cpi-if-16",
+    "domainSlug": "integration-development",
+    "topic": "Validation",
+    "difficulty": "beginner",
+    "question": "A purchase order must conform to an XSD before reaching ERP. Which step checks the payload against that contract?",
+    "options": [
+      "XML to CSV Converter",
+      "Message Digest",
+      "Content Enricher",
+      "XML Validator"
+    ],
+    "correctIndex": 3,
+    "explanation": "The XML Validator checks the instance against the supplied schema, including required elements and data types."
+  },
+  {
+    "id": "cpi-if-17",
+    "domainSlug": "integration-development",
+    "topic": "Monitoring",
+    "difficulty": "beginner",
+    "question": "A support analyst has a message ID and needs to see whether that execution failed. Where should they look?",
+    "options": [
+      "Manage Security Material",
+      "Manage Keystore",
+      "Design Integration Content",
+      "Monitor Message Processing"
+    ],
+    "correctIndex": 3,
+    "explanation": "Message processing logs record execution status and diagnostic information for individual messages."
+  },
+  {
+    "id": "cpi-if-18",
+    "domainSlug": "integration-development",
+    "topic": "Value Mapping",
+    "difficulty": "beginner",
+    "question": "Supplier codes differ between two systems. Which reusable artifact stores corresponding identifiers across agencies and schemes?",
+    "options": [
+      "Value Mapping",
+      "Message Type",
+      "Integration Package",
+      "ProcessDirect endpoint"
+    ],
+    "correctIndex": 0,
+    "explanation": "Value Mapping maintains equivalent values for identifiers used by different systems."
+  },
+  {
+    "id": "cpi-if-19",
+    "domainSlug": "integration-development",
+    "topic": "Splitting",
+    "difficulty": "beginner",
+    "question": "A file contains 200 order nodes. ERP accepts one order per call. Which pattern breaks the file into individual messages?",
+    "options": [
+      "Aggregator",
+      "Splitter",
+      "Multicast",
+      "Join"
+    ],
+    "correctIndex": 1,
+    "explanation": "A Splitter creates messages from parts of the input. Multicast sends copies of the input to branches."
+  },
+  {
+    "id": "cpi-if-20",
+    "domainSlug": "integration-development",
+    "topic": "Deployment",
+    "difficulty": "beginner",
+    "question": "An edited iFlow is saved in the design workspace. Which action makes the revised design available for execution on the tenant?",
+    "options": [
+      "Export the package",
+      "Deploy the iFlow",
+      "Save a new version",
+      "Copy the artifact"
+    ],
+    "correctIndex": 1,
+    "explanation": "Deployment installs the design on the runtime. Saving a version records a design revision."
+  },
+  {
+    "id": "cpi-if-21",
+    "domainSlug": "integration-development",
+    "topic": "Mail Adapter",
+    "difficulty": "beginner",
+    "question": "A flow must send an email notification via SMTP after an import. Which adapter belongs on the outbound channel?",
+    "options": [
+      "Mail sender",
+      "HTTP sender",
+      "Mail receiver",
+      "SFTP receiver"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Mail receiver sends outbound mail using SMTP. A Mail sender retrieves incoming mail."
+  },
+  {
+    "id": "cpi-if-22",
+    "domainSlug": "integration-development",
+    "topic": "OData",
+    "difficulty": "beginner",
+    "question": "A target exposes an OData V2 entity set. Which adapter is designed to model operations against that service's metadata?",
+    "options": [
+      "SOAP sender",
+      "JMS receiver",
+      "ProcessDirect sender",
+      "OData V2 receiver"
+    ],
+    "correctIndex": 3,
+    "explanation": "The OData V2 receiver supports modeling requests using the service metadata and its entity sets."
+  },
+  {
+    "id": "cpi-if-23",
+    "domainSlug": "integration-development",
+    "topic": "Encoding",
+    "difficulty": "beginner",
+    "question": "An API requires binary attachment bytes represented as Base64 text in JSON. Which operation produces the text?",
+    "options": [
+      "Base64 Decode",
+      "ZIP Compress",
+      "Base64 Encode",
+      "XML to JSON"
+    ],
+    "correctIndex": 2,
+    "explanation": "Base64 encoding represents bytes using a text alphabet. Decoding reverses that operation."
+  },
+  {
+    "id": "cpi-if-24",
+    "domainSlug": "integration-development",
+    "topic": "Splitter Types",
+    "difficulty": "intermediate",
+    "question": "A receiver expects each Item with the enclosing Order and the header preceding the items. Which splitter preserves this structure?",
+    "options": [
+      "Iterating Splitter",
+      "Parallel Multicast",
+      "General Splitter",
+      "Sequential Multicast"
+    ],
+    "correctIndex": 2,
+    "explanation": "The General Splitter includes the surrounding envelope and preceding header in each split message."
+  },
+  {
+    "id": "cpi-if-25",
+    "domainSlug": "integration-development",
+    "topic": "Splitter Types",
+    "difficulty": "intermediate",
+    "question": "An API accepts only the selected Record element as the document root. Which step emits each matching Record without its Batch wrapper?",
+    "options": [
+      "General Splitter",
+      "Content Enricher",
+      "Iterating Splitter",
+      "Gather"
+    ],
+    "correctIndex": 2,
+    "explanation": "The Iterating Splitter emits the selected fragments without copying their enclosing elements."
+  },
+  {
+    "id": "cpi-if-26",
+    "domainSlug": "integration-development",
+    "topic": "Multicast",
+    "difficulty": "intermediate",
+    "question": "Three independent services all need the original request. They may run concurrently. Which step expresses this directly?",
+    "options": [
+      "Sequential Multicast",
+      "Router",
+      "Looping Process Call",
+      "Parallel Multicast"
+    ],
+    "correctIndex": 3,
+    "explanation": "Parallel Multicast dispatches copies to all configured branches so calls can overlap."
+  },
+  {
+    "id": "cpi-if-27",
+    "domainSlug": "integration-development",
+    "topic": "Routing",
+    "difficulty": "intermediate",
+    "question": "A Router recognizes three company codes. Which route should capture any unrecognized code for manual review?",
+    "options": [
+      "Default route",
+      "First company route",
+      "A second copy of the last route",
+      "A multicast branch"
+    ],
+    "correctIndex": 0,
+    "explanation": "The default path handles a message when none of the configured conditions match."
+  },
+  {
+    "id": "cpi-if-28",
+    "domainSlug": "integration-development",
+    "topic": "JMS",
+    "difficulty": "intermediate",
+    "question": "A producer iFlow must place an order on a JMS queue for a later consumer. Which adapter writes the order?",
+    "options": [
+      "JMS receiver",
+      "JMS sender",
+      "ProcessDirect receiver",
+      "Data Store sender"
+    ],
+    "correctIndex": 0,
+    "explanation": "The queue is the destination from the producer's perspective. The JMS receiver writes to it and a JMS sender consumes from it."
+  },
+  {
+    "id": "cpi-if-29",
+    "domainSlug": "integration-development",
+    "topic": "Data Store",
+    "difficulty": "intermediate",
+    "question": "A job must retrieve exactly one stored invoice using a known entry ID. Which Data Store operation fits?",
+    "options": [
+      "Get",
+      "Select",
+      "Write",
+      "Delete"
+    ],
+    "correctIndex": 0,
+    "explanation": "Get addresses a particular entry by ID. Select reads a set of entries from the store."
+  },
+  {
+    "id": "cpi-if-30",
+    "domainSlug": "integration-development",
+    "topic": "ProcessDirect",
+    "difficulty": "intermediate",
+    "question": "A caller uses a ProcessDirect receiver but the target iFlow never gets invoked. Which pair of values identifies the intended internal endpoint?",
+    "options": [
+      "Both package names",
+      "Receiver address and target sender address",
+      "Both artifact versions",
+      "Caller message ID and target flow ID"
+    ],
+    "correctIndex": 1,
+    "explanation": "ProcessDirect resolves the consumer by the address registered on its sender channel."
+  },
+  {
+    "id": "cpi-if-31",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Methods",
+    "difficulty": "intermediate",
+    "question": "An API documents a read-only product lookup at /products/42. Which HTTP method requests its current representation?",
+    "options": [
+      "PATCH",
+      "DELETE",
+      "POST",
+      "GET"
+    ],
+    "correctIndex": 3,
+    "explanation": "GET retrieves the resource representation. PATCH requests a partial change and DELETE requests removal."
+  },
+  {
+    "id": "cpi-if-32",
+    "domainSlug": "integration-development",
+    "topic": "Content Modifier",
+    "difficulty": "intermediate",
+    "question": "A property named OrderId already exists. Which Simple expression reads that property in a Content Modifier body template?",
+    "options": [
+      "${header.OrderId}",
+      "${body.OrderId}",
+      "${property.OrderId}",
+      "${header.property.OrderId}"
+    ],
+    "correctIndex": 2,
+    "explanation": "The property prefix selects an exchange property. A header with the same name is a separate value."
+  },
+  {
+    "id": "cpi-if-33",
+    "domainSlug": "integration-development",
+    "topic": "Enrichment",
+    "difficulty": "intermediate",
+    "question": "An order needs product descriptions from a lookup service while retaining the order data. Which step is designed to combine the original and lookup messages?",
+    "options": [
+      "Send",
+      "XML Validator",
+      "General Splitter",
+      "Content Enricher"
+    ],
+    "correctIndex": 3,
+    "explanation": "Content Enricher calls the lookup resource and combines the returned information with the original payload."
+  },
+  {
+    "id": "cpi-if-34",
+    "domainSlug": "integration-development",
+    "topic": "Error Handling",
+    "difficulty": "intermediate",
+    "question": "An exception subprocess sends an alert. Which end event explicitly leaves the execution in Failed status?",
+    "options": [
+      "Error End",
+      "Message End",
+      "Escalation End",
+      "Normal End"
+    ],
+    "correctIndex": 0,
+    "explanation": "Error End reports a failed execution after the exception handling steps have run."
+  },
+  {
+    "id": "cpi-if-35",
+    "domainSlug": "integration-development",
+    "topic": "SFTP",
+    "difficulty": "intermediate",
+    "question": "An inbound file must remain available for audit and leave the polling directory after successful processing. Which post-processing action fits?",
+    "options": [
+      "Move it to an archive directory",
+      "Delete it",
+      "Leave it in place",
+      "Rename the receiver channel"
+    ],
+    "correctIndex": 0,
+    "explanation": "Moving the processed file preserves its contents and removes it from the active input directory."
+  },
+  {
+    "id": "cpi-if-36",
+    "domainSlug": "integration-development",
+    "topic": "Data Store",
+    "difficulty": "intermediate",
+    "question": "One iFlow writes records and another iFlow on the tenant must read the same store. Which visibility should they use?",
+    "options": [
+      "Global",
+      "Integration Flow",
+      "Local Integration Process",
+      "Current exchange"
+    ],
+    "correctIndex": 0,
+    "explanation": "Global visibility allows different integration flows on the tenant to access a named data store."
+  },
+  {
+    "id": "cpi-if-37",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Headers",
+    "difficulty": "intermediate",
+    "question": "A service returns XML but labels it as application/json. Which response header should the service fix to describe the body format?",
+    "options": [
+      "Accept",
+      "Content-Length",
+      "Location",
+      "Content-Type"
+    ],
+    "correctIndex": 3,
+    "explanation": "Content-Type describes the representation carried in the message. Accept describes the formats a client can receive."
+  },
+  {
+    "id": "cpi-if-38",
+    "domainSlug": "integration-development",
+    "topic": "OData",
+    "difficulty": "intermediate",
+    "question": "A customer lookup needs only ID and Name from each entity. Which OData query option requests those fields?",
+    "options": [
+      "$select",
+      "$filter",
+      "$orderby",
+      "$skip"
+    ],
+    "correctIndex": 0,
+    "explanation": "$select projects the named properties. $filter restricts which entities qualify."
+  },
+  {
+    "id": "cpi-if-39",
+    "domainSlug": "integration-development",
+    "topic": "Message Mapping",
+    "difficulty": "intermediate",
+    "question": "A source field contains the parts of a name in separate nodes. Which mapping function combines the strings into a single display name?",
+    "options": [
+      "splitByValue",
+      "removeContexts",
+      "concat",
+      "exists"
+    ],
+    "correctIndex": 2,
+    "explanation": "Concatenation appends the input strings. A separator can be supplied between the name parts."
+  },
+  {
+    "id": "cpi-if-40",
+    "domainSlug": "integration-development",
+    "topic": "Monitoring",
+    "difficulty": "intermediate",
+    "question": "A deployed endpoint seems unavailable. Where can an operator check the iFlow runtime status and exposed endpoints together?",
+    "options": [
+      "Manage Integration Content",
+      "Manage Keystore",
+      "Monitor Message Processing attachments",
+      "Design package documentation"
+    ],
+    "correctIndex": 0,
+    "explanation": "Manage Integration Content shows deployed artifacts, their runtime state and applicable endpoint details."
+  },
+  {
+    "id": "cpi-if-41",
+    "domainSlug": "integration-development",
+    "topic": "Splitter Grouping",
+    "difficulty": "advanced",
+    "question": "An Iterating Splitter matches 53 lines and groups them in sets of 20. How many split messages are produced?",
+    "options": [
+      "2",
+      "20",
+      "3",
+      "53"
+    ],
+    "correctIndex": 2,
+    "explanation": "Two groups contain 20 lines each. The remaining 13 form a third message."
+  },
+  {
+    "id": "cpi-if-42",
+    "domainSlug": "integration-development",
+    "topic": "Split Processing",
+    "difficulty": "advanced",
+    "question": "A splitter currently continues after a failed item. Which setting requests termination on an unhandled split exception?",
+    "options": [
+      "Streaming",
+      "Grouping",
+      "Stop On Exception",
+      "Parallel Processing"
+    ],
+    "correctIndex": 2,
+    "explanation": "Stop On Exception stops further splitting on failure. It cannot undo deliveries already completed."
+  },
+  {
+    "id": "cpi-if-43",
+    "domainSlug": "integration-development",
+    "topic": "Multicast Results",
+    "difficulty": "advanced",
+    "question": "Two multicast branches meet at a Join. The next mapping needs a combined XML body. Which missing step defines how to merge the payloads?",
+    "options": [
+      "Router before Join",
+      "Gather after Join",
+      "Splitter after Join",
+      "Join before each branch"
+    ],
+    "correctIndex": 1,
+    "explanation": "Join synchronizes routes. Gather applies the configured combination strategy to their messages."
+  },
+  {
+    "id": "cpi-if-44",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Errors",
+    "difficulty": "advanced",
+    "question": "A receiver returns a useful JSON body with HTTP 422. The main path must inspect it using a Router. Which HTTP receiver change enables this?",
+    "options": [
+      "Enable Throw Exception on Failure",
+      "Clear Throw Exception on Failure",
+      "Set Accept to text/plain",
+      "Shorten the connection timeout"
+    ],
+    "correctIndex": 1,
+    "explanation": "Disabling the exception for HTTP failure responses allows the flow to inspect the response code and body."
+  },
+  {
+    "id": "cpi-if-45",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Errors",
+    "difficulty": "advanced",
+    "question": "An HTTP receiver passes non-2xx responses to the main path. Which header carries the returned numeric status for routing?",
+    "options": [
+      "CamelHttpMethod",
+      "CamelHttpQuery",
+      "CamelHttpUri",
+      "CamelHttpResponseCode"
+    ],
+    "correctIndex": 3,
+    "explanation": "CamelHttpResponseCode holds the HTTP response status. The other headers describe the request."
+  },
+  {
+    "id": "cpi-if-46",
+    "domainSlug": "integration-development",
+    "topic": "Aggregation",
+    "difficulty": "advanced",
+    "question": "Shipment lines for many deliveries arrive as separate messages in arbitrary order. Which Aggregator setting keeps each delivery's lines together?",
+    "options": [
+      "Completion timeout alone",
+      "Identical sender address",
+      "A different unique message ID per line",
+      "Correlation expression using delivery ID"
+    ],
+    "correctIndex": 3,
+    "explanation": "Correlation assigns incoming messages to groups. All lines of one delivery need the same grouping key."
+  },
+  {
+    "id": "cpi-if-47",
+    "domainSlug": "integration-development",
+    "topic": "Looping",
+    "difficulty": "advanced",
+    "question": "A local process fetches a page and sets a flag indicating whether another page exists. Which step can invoke it repeatedly while the flag stays true?",
+    "options": [
+      "Idempotent Process Call",
+      "Sequential Multicast",
+      "Looping Process Call",
+      "Parallel Multicast"
+    ],
+    "correctIndex": 2,
+    "explanation": "A Looping Process Call reevaluates a condition after executing the local process to decide whether to repeat."
+  },
+  {
+    "id": "cpi-if-48",
+    "domainSlug": "integration-development",
+    "topic": "Data Store",
+    "difficulty": "advanced",
+    "question": "Daily runs write the same entry ID for a current inventory snapshot. The newest snapshot must replace the previous one. Which Write setting fits?",
+    "options": [
+      "Disable Overwrite Existing Message",
+      "Enable Overwrite Existing Message",
+      "Generate a fresh ID per run",
+      "Change the visibility on each run"
+    ],
+    "correctIndex": 1,
+    "explanation": "Overwrite allows the existing entry at the stable key to be replaced."
+  },
+  {
+    "id": "cpi-if-49",
+    "domainSlug": "integration-development",
+    "topic": "Exchange Properties",
+    "difficulty": "advanced",
+    "question": "Request Reply replaces the request with a response. A later step needs the original small XML string. What should happen before the call?",
+    "options": [
+      "Save the body in an exchange property",
+      "Save the response code as a header",
+      "Add a Join before the call",
+      "Read the original from the response body"
+    ],
+    "correctIndex": 0,
+    "explanation": "A property can retain a snapshot of the original body while Request Reply supplies the new message body."
+  },
+  {
+    "id": "cpi-if-50",
+    "domainSlug": "integration-development",
+    "topic": "OData",
+    "difficulty": "advanced",
+    "question": "A query must return only orders whose Status is Open and sort by CreatedAt descending. Which query options express both requirements?",
+    "options": [
+      "$select and $expand",
+      "$filter and $orderby",
+      "$top and $skip",
+      "$count and $select"
+    ],
+    "correctIndex": 1,
+    "explanation": "$filter restricts the entity set and $orderby controls the order of the matching entities."
+  },
+  {
+    "id": "cpi-if-51",
+    "domainSlug": "integration-development",
+    "topic": "Mapping Contexts",
+    "difficulty": "advanced",
+    "question": "A mapping sees item queues separated by parent order. Which function deliberately flattens the queue by removing those context changes?",
+    "options": [
+      "splitByValue",
+      "createIf",
+      "exists",
+      "removeContexts"
+    ],
+    "correctIndex": 3,
+    "explanation": "removeContexts discards group boundaries. A later step cannot rely on those boundaries to recover parent membership."
+  },
+  {
+    "id": "cpi-if-52",
+    "domainSlug": "integration-development",
+    "topic": "Splitter Memory",
+    "difficulty": "advanced",
+    "question": "A large batch needlessly waits for all split parts to be prepared before processing begins. Which splitter option allows incremental processing?",
+    "options": [
+      "Streaming",
+      "Stop On Exception",
+      "Sequential Multicast",
+      "A longer timeout"
+    ],
+    "correctIndex": 0,
+    "explanation": "Streaming allows parts to be processed as they are produced, reducing the need to prepare the entire set up front."
+  },
+  {
+    "id": "cpi-if-53",
+    "domainSlug": "integration-development",
+    "topic": "JMS Ordering",
+    "difficulty": "advanced",
+    "question": "A business queue needs one active consumer at a time for ordered processing. Which JMS queue access type fits?",
+    "options": [
+      "Exclusive",
+      "Non-exclusive with five consumers",
+      "Non-exclusive with parallel workers",
+      "One independent queue per worker"
+    ],
+    "correctIndex": 0,
+    "explanation": "Exclusive access serializes consumption from the queue. Concurrent workers can finish out of order."
+  },
+  {
+    "id": "cpi-if-54",
+    "domainSlug": "integration-development",
+    "topic": "SFTP Coordination",
+    "difficulty": "advanced",
+    "question": "An upstream writer creates a marker only after closing each data file. Which read lock strategy uses this signal?",
+    "options": [
+      "None",
+      "Content Change",
+      "Rename",
+      "Done File Expected"
+    ],
+    "correctIndex": 3,
+    "explanation": "Done File Expected waits for a matching completion marker, so producer and consumer must agree on the marker name."
+  },
+  {
+    "id": "cpi-if-55",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Semantics",
+    "difficulty": "advanced",
+    "question": "A timed-out request may have reached the server. Which method is defined as idempotent when replacing a known resource with identical content?",
+    "options": [
+      "PUT",
+      "POST to a creation endpoint",
+      "PATCH that increments a counter",
+      "POST to append an event"
+    ],
+    "correctIndex": 0,
+    "explanation": "Repeating the same PUT has the same intended effect on the resource as performing it once."
+  },
+  {
+    "id": "cpi-if-56",
+    "domainSlug": "integration-development",
+    "topic": "Encoding",
+    "difficulty": "advanced",
+    "question": "A query parameter value is the literal text A&B. Which representation keeps the ampersand inside a single value in a conventional URL query?",
+    "options": [
+      "name=A&B",
+      "name=A&amp;B",
+      "name=A%3DB",
+      "name=A%26B"
+    ],
+    "correctIndex": 3,
+    "explanation": "Percent encoding represents the data character & as %26. A raw ampersand commonly separates query parameters."
+  },
+  {
+    "id": "cpi-if-57",
+    "domainSlug": "integration-development",
+    "topic": "Exception Handling",
+    "difficulty": "advanced",
+    "question": "An exception handler needs the caught exception object for classification. Which exchange property should the script read?",
+    "options": [
+      "CamelExceptionCaught",
+      "CamelHttpMethod",
+      "CamelFileName",
+      "CamelSplitIndex"
+    ],
+    "correctIndex": 0,
+    "explanation": "CamelExceptionCaught provides the captured exception in the exception handling path."
+  },
+  {
+    "id": "cpi-if-58",
+    "domainSlug": "integration-development",
+    "topic": "Content Enrichment",
+    "difficulty": "advanced",
+    "question": "A lookup returns products in a different order from the invoice lines. Which enrichment strategy avoids assigning the wrong description?",
+    "options": [
+      "Pair the two lists by position",
+      "Use the invoice date as the only key",
+      "Match the product key on both sides",
+      "Copy the first description to each line"
+    ],
+    "correctIndex": 2,
+    "explanation": "A shared product identifier links each result to the right line independently of response ordering."
+  },
+  {
+    "id": "cpi-if-59",
+    "domainSlug": "integration-development",
+    "topic": "XPath Routing",
+    "difficulty": "advanced",
+    "question": "The XML route checks /Order/Flag = 'Y'. What happens for a well-formed Order with no Flag when all other conditions are false and a default is defined?",
+    "options": [
+      "The Flag route runs",
+      "Parsing fails on the absent element",
+      "All routes run",
+      "The default route runs"
+    ],
+    "correctIndex": 3,
+    "explanation": "An absent Flag supplies no matching node. No condition succeeds, so the Router selects its default path."
+  },
+  {
+    "id": "cpi-if-60",
+    "domainSlug": "integration-development",
+    "topic": "Adapter Direction",
+    "difficulty": "advanced",
+    "question": "A flow periodically retrieves new files from a remote SFTP folder, then posts each to an HTTPS API. Which pair reflects the message direction?",
+    "options": [
+      "SFTP receiver and HTTPS sender",
+      "SFTP receiver and HTTP receiver",
+      "SFTP sender and HTTPS sender",
+      "SFTP sender and HTTP receiver"
+    ],
+    "correctIndex": 3,
+    "explanation": "The SFTP poll brings data into the flow even though it initiates a connection. The outbound HTTP call delivers the data."
+  },
+  {
+    "id": "cpi-if-61",
+    "domainSlug": "integration-development",
+    "topic": "Idempotency",
+    "difficulty": "professionals",
+    "question": "ERP commits an invoice but its response is lost. An Idempotent Process Call sees a failure. What best prevents a second posting on retry?",
+    "options": [
+      "Generate a fresh UUID per attempt",
+      "Increase the response timeout alone",
+      "Have ERP enforce a stable posting key",
+      "Mark all timeouts as successes"
+    ],
+    "correctIndex": 2,
+    "explanation": "A lost acknowledgement leaves the caller uncertain. The system committing the posting can recognize a replay using a persisted business key."
+  },
+  {
+    "id": "cpi-if-62",
+    "domainSlug": "integration-development",
+    "topic": "Idempotency",
+    "difficulty": "professionals",
+    "question": "Two companies reuse invoice numbers and each invoice can have multiple revisions. Which key suppresses retries while admitting each legitimate revision?",
+    "options": [
+      "Invoice number, revision and retry count",
+      "Company and invoice number",
+      "Processing timestamp and message ID",
+      "Company, invoice number and revision"
+    ],
+    "correctIndex": 3,
+    "explanation": "The composite key identifies one business revision across retries and separates otherwise identical invoice numbers."
+  },
+  {
+    "id": "cpi-if-63",
+    "domainSlug": "integration-development",
+    "topic": "Splitter Design",
+    "difficulty": "professionals",
+    "question": "A Batch contains Header, repeated Item elements and then a Trailer sibling. A General Splitter on Item loses the checksum from Trailer. How should the flow retain it?",
+    "options": [
+      "Group each Item with the following sibling by setting Grouping to 2",
+      "Switch to an Iterating Splitter",
+      "Save the checksum in a property before the split",
+      "Enable parallel processing"
+    ],
+    "correctIndex": 2,
+    "explanation": "Siblings following the split point are omitted from the envelope. Capturing the checksum beforehand makes it available during item processing."
+  },
+  {
+    "id": "cpi-if-64",
+    "domainSlug": "integration-development",
+    "topic": "JMS Recovery",
+    "difficulty": "professionals",
+    "question": "An exclusive queue is stuck retrying one malformed order. Later orders must stay in sequence. Which response preserves that requirement?",
+    "options": [
+      "Add parallel consumers to overtake the failed order",
+      "Purge the queue and resume ingestion",
+      "Move later orders to a faster queue",
+      "Fix the error and retry the blocked order"
+    ],
+    "correctIndex": 3,
+    "explanation": "Strict order means later messages must wait. Resolving the failure preserves their relative processing order."
+  },
+  {
+    "id": "cpi-if-65",
+    "domainSlug": "integration-development",
+    "topic": "Partial Failure",
+    "difficulty": "professionals",
+    "question": "A batch posts lines 1 through 9 successfully before line 10 fails. Replaying the file duplicates accepted lines. Which design supports safe recovery?",
+    "options": [
+      "Mark the batch complete before line 1",
+      "Increase the splitter group size",
+      "Retry every line under a new batch ID",
+      "Track successful postings by batch ID and line ID"
+    ],
+    "correctIndex": 3,
+    "explanation": "A stable line key lets recovery distinguish committed work from unfinished work inside the same batch."
+  },
+  {
+    "id": "cpi-if-66",
+    "domainSlug": "integration-development",
+    "topic": "Aggregation",
+    "difficulty": "professionals",
+    "question": "A timed aggregation closes after receiving 8 of 10 required parts. A downstream posting requires all 10. Which check prevents an incomplete posting?",
+    "options": [
+      "Treat any timeout as completion of all parts",
+      "Check that the last received part is nonempty",
+      "Compare distinct received part IDs to the expected set",
+      "Count the number of retries"
+    ],
+    "correctIndex": 2,
+    "explanation": "A timeout bounds waiting. Only checking the expected membership establishes whether all required parts arrived."
+  },
+  {
+    "id": "cpi-if-67",
+    "domainSlug": "integration-development",
+    "topic": "Concurrency",
+    "difficulty": "professionals",
+    "question": "An endpoint permits four simultaneous requests. Three flow instances can each launch four calls in parallel. Why are throttling errors still possible?",
+    "options": [
+      "The combined concurrency can reach twelve",
+      "Each instance can issue only one call",
+      "Four calls are shared across all instances automatically",
+      "The endpoint counts only sequential requests"
+    ],
+    "correctIndex": 0,
+    "explanation": "A per-instance limit applies independently. Coordinating capacity across callers is necessary for a shared target limit."
+  },
+  {
+    "id": "cpi-if-68",
+    "domainSlug": "integration-development",
+    "topic": "HTTP Retries",
+    "difficulty": "professionals",
+    "question": "A partner responds with 429 and Retry-After in seconds during bursts. Which policy best respects its capacity?",
+    "options": [
+      "Immediately fan out retries across workers",
+      "Retry every 10 ms until success",
+      "Discard all queued messages on the first 429",
+      "Defer retries for at least that interval and bound attempts"
+    ],
+    "correctIndex": 3,
+    "explanation": "The service provides a minimum wait. Bounded retries reduce repeated load when capacity remains constrained."
+  },
+  {
+    "id": "cpi-if-69",
+    "domainSlug": "integration-development",
+    "topic": "Asynchronous Delivery",
+    "difficulty": "professionals",
+    "question": "An API acknowledges orders immediately after durable enqueue. What can the response truthfully confirm at that point?",
+    "options": [
+      "The order was accepted for later processing",
+      "ERP assigned a final document number",
+      "All downstream validations passed",
+      "The queue consumer completed its transaction"
+    ],
+    "correctIndex": 0,
+    "explanation": "Enqueue success confirms acceptance. A separate status or callback must convey the eventual business result."
+  },
+  {
+    "id": "cpi-if-70",
+    "domainSlug": "integration-development",
+    "topic": "Pagination",
+    "difficulty": "professionals",
+    "question": "An OData service supplies an opaque next link containing a skip token. How should a paging loop avoid missing records?",
+    "options": [
+      "Increment the token as an integer",
+      "Follow each next link until none remains",
+      "Reuse the first page whenever the page is full",
+      "Sort the token characters before the next call"
+    ],
+    "correctIndex": 1,
+    "explanation": "A server-driven continuation can encode internal state. Following it preserves the server's paging semantics."
+  },
+  {
+    "id": "cpi-if-71",
+    "domainSlug": "integration-development",
+    "topic": "Exception Handling",
+    "difficulty": "professionals",
+    "question": "A queue consumer catches a downstream failure and finishes normally after logging. The queue treats the work as successful. How can the flow request failure-based redelivery?",
+    "options": [
+      "Write the error to the log and end the subprocess normally",
+      "Let the failure roll back the receive transaction",
+      "Set a custom Failed text header only",
+      "Return a successful empty body"
+    ],
+    "correctIndex": 1,
+    "explanation": "Transactional redelivery depends on failure reaching the transaction boundary. A handled exception can allow acknowledgement."
+  },
+  {
+    "id": "cpi-if-72",
+    "domainSlug": "integration-development",
+    "topic": "File Delivery",
+    "difficulty": "professionals",
+    "question": "An SFTP receiver writes a large export while a partner polls for *.csv. The server supports atomic rename. How can the partner avoid reading a partial export?",
+    "options": [
+      "Open the final CSV before producing rows",
+      "Write a .tmp file, close it, then rename it to .csv",
+      "Poll more frequently and use the first visible .csv file",
+      "Append directly to yesterday's CSV"
+    ],
+    "correctIndex": 1,
+    "explanation": "The final name becomes visible to the poller only after the complete file has been closed and renamed."
+  },
+  {
+    "id": "cpi-if-73",
+    "domainSlug": "integration-development",
+    "topic": "Ordering",
+    "difficulty": "professionals",
+    "question": "Parallel split calls return in different orders each run. A report must reproduce input order while keeping parallel calls. What should the design carry through each result?",
+    "options": [
+      "Time at which each receiver acknowledged the item",
+      "Random request UUID only",
+      "Alphabetical name of the receiver",
+      "The item's position in the original input"
+    ],
+    "correctIndex": 3,
+    "explanation": "A sequence assigned before dispatch records the original position even if completion order changes."
+  },
+  {
+    "id": "cpi-if-74",
+    "domainSlug": "integration-development",
+    "topic": "Operational Recovery",
+    "difficulty": "professionals",
+    "question": "A Data Store entry expires after 24 hours, but support may replay a job three days later. What should change to meet that recovery window?",
+    "options": [
+      "Increase the HTTP connect timeout",
+      "Increase the polling rate only",
+      "Extend retention past three days",
+      "Rename the store after each delivery"
+    ],
+    "correctIndex": 2,
+    "explanation": "A replay needs the original data to be available throughout the recovery period. A one-day retention period leaves a gap."
+  },
+  {
+    "id": "cpi-if-75",
+    "domainSlug": "integration-development",
+    "topic": "Batch Integrity",
+    "difficulty": "professionals",
+    "question": "A file contains 100 lines with IDs 1 through 100. Gather receives 100 responses, yet ID 48 appears twice and ID 49 is absent. Which assertion detects this?",
+    "options": [
+      "Check each expected ID occurs exactly once",
+      "Check response count equals 100",
+      "Check the highest ID equals 100",
+      "Check both boundary IDs exist"
+    ],
+    "correctIndex": 0,
+    "explanation": "Counts and endpoints can hide replacements. Validating multiplicity for each ID detects both missing and repeated replies."
+  },
+  {
+    "id": "cpi-if-76",
+    "domainSlug": "integration-development",
+    "topic": "Fault Isolation",
+    "difficulty": "professionals",
+    "question": "A mandatory accounting update and optional analytics delivery share a synchronous path. Analytics downtime must never delay accounting. Which change isolates the slow call?",
+    "options": [
+      "Run analytics first in Sequential Multicast",
+      "Wait for both branches at a Join",
+      "Increase the analytics timeout",
+      "Queue analytics work for a separate consumer"
+    ],
+    "correctIndex": 3,
+    "explanation": "A separate consumer lets the analytics service recover independently of the accounting request after the handoff succeeds."
+  },
+  {
+    "id": "cpi-if-77",
+    "domainSlug": "integration-development",
+    "topic": "Dynamic Routing",
+    "difficulty": "professionals",
+    "question": "Partners send a region code that should select one of three approved receiver endpoints. What is the safest routing design?",
+    "options": [
+      "Use the incoming string as the target URI",
+      "Forward the caller's Host header as the destination",
+      "Look up the region in a fixed list of approved targets",
+      "Append the raw region to a host name"
+    ],
+    "correctIndex": 2,
+    "explanation": "An explicit lookup restricts outbound calls to approved targets and gives unknown input a defined error path."
+  },
+  {
+    "id": "cpi-if-78",
+    "domainSlug": "integration-development",
+    "topic": "Error Classification",
+    "difficulty": "professionals",
+    "question": "A destination returns 503 during maintenance and 422 for invalid quantities. Which recovery rule minimizes futile calls while preserving orders?",
+    "options": [
+      "Bound retries for 503 and flag 422 for correction",
+      "Retry both responses with the same unbounded policy",
+      "Discard all orders with either status",
+      "Change quantities automatically until accepted"
+    ],
+    "correctIndex": 0,
+    "explanation": "Temporary unavailability can resolve over time. A validation failure typically requires corrected business input."
+  },
+  {
+    "id": "cpi-if-79",
+    "domainSlug": "integration-development",
+    "topic": "Streaming",
+    "difficulty": "professionals",
+    "question": "A streaming splitter feeds a Gather that builds one enormous XML document. Memory still peaks near completion. Which redesign addresses that peak?",
+    "options": [
+      "Send smaller batches if supported",
+      "Increase the parallelism of both splitter and receiver",
+      "Collect every part in a second property",
+      "Add a full-body log before delivery"
+    ],
+    "correctIndex": 0,
+    "explanation": "Reassembling the entire document can consume substantial memory. Bounded batches limit how much output must coexist."
+  },
+  {
+    "id": "cpi-if-80",
+    "domainSlug": "integration-development",
+    "topic": "Monitoring",
+    "difficulty": "professionals",
+    "question": "A sender retries under a new transport message ID each time. Support needs to find all attempts for one purchase order. What should be indexed for search?",
+    "options": [
+      "A newly generated random ID only",
+      "The worker start timestamp only",
+      "A stable business correlation ID",
+      "The HTTP status alone"
+    ],
+    "correctIndex": 2,
+    "explanation": "A searchable correlation value shared across attempts links separate execution logs while each keeps its own message ID."
+  }
+]
+

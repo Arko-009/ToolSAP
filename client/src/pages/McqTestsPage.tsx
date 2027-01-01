@@ -166,12 +166,19 @@ export function McqTestsPage() {
       <SEOHead
         title={
           activePack
-            ? `${activePack.title} — SAP MCQ Practice Test | ToolSAP`
-            : 'SAP MCQ Practice Tests — Topic-Wise Quizzes | ToolSAP'
+            ? `${activePack.title} — SAP BTP & Integration Suite MCQ Quiz | ToolSAP`
+            : 'SAP BTP & Integration Suite MCQ Quiz — Questions, Answers & Practice Tests | ToolSAP'
         }
-        description="Topic-wise SAP MCQ practice tests for SAP Integration Suite (CPI), BTP, ABAP, and Fiori with instant answers and explanations."
+        description="Free online SAP BTP and SAP Integration Suite (CPI) MCQ questions and answers. Practice topic-wise quizzes or take timed certification-style tests with instant explanations."
         canonical="/learning/mcq-tests"
-        keywords={['SAP MCQ', 'SAP CPI quiz', 'SAP BTP practice test', 'SAP certification questions']}
+        keywords={[
+          'SAP BTP MCQ questions and answers',
+          'SAP BTP Integration Suite quiz',
+          'SAP BTP Integration Suite MCQ quiz',
+          'SAP CPI practice test',
+          'SAP Integration Suite mock test',
+          'SAP certification MCQ',
+        ]}
       />
 
       {/* Compact Directory Header (no bloated 2-line subtitle, no redundant back button) */}
